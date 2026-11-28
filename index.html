@@ -1078,6 +1078,28 @@ footer{
         </div>
         <button class="btn" id="adminLoginBtn" type="submit">Login as Admin</button>
       </form>
+      <p class="small muted" style="margin-top:12px;text-align:right">
+        <a href="#" onclick="openForgotPassword();return false">Forgot password?</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ADMIN RESET PASSWORD (opened via the reset link sent to the admin's email) -->
+  <section id="page-adminReset" class="hidden">
+    <div class="panel" style="max-width:430px;margin:auto">
+      <h2>Set New Admin Password</h2>
+      <p class="muted small">You followed a password reset link. Enter a new password below.</p>
+      <form onsubmit="submitNewAdminPassword(event)">
+        <div class="form-group">
+          <label>New Password</label>
+          <input class="field" id="newAdminPassword" type="password" minlength="6" required autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input class="field" id="confirmAdminPassword" type="password" minlength="6" required autocomplete="new-password">
+        </div>
+        <button class="btn" id="newAdminPasswordBtn" type="submit">Update Password</button>
+      </form>
     </div>
   </section>
 
@@ -1554,13 +1576,122 @@ function setBtnBusy(btn, busy) {
 }
 
 /************************************************************
+ * FORGOT PASSWORD (Admin) — Supabase Auth email reset flow
+ ************************************************************/
+
+function openForgotPassword() {
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.innerHTML = `
+    <div class="modal-box" style="text-align:left">
+      <h3 style="text-align:center">Forgot Password</h3>
+      <p style="text-align:center">Enter your admin email and we'll send you a link to reset your password.</p>
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input class="field" id="forgotEmailInput" type="email" required autocomplete="username" placeholder="you@example.com">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" data-act="cancel">Cancel</button>
+        <button class="btn" type="button" id="forgotSendBtn" data-act="send">Send Reset Link</button>
+      </div>
+    </div>
+  `;
+
+  function close() {
+    overlay.remove();
+  }
+
+  overlay.addEventListener("click", async e => {
+    if (e.target === overlay) { close(); return; }
+
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (!act) return;
+
+    if (act === "cancel") { close(); return; }
+
+    if (act === "send") {
+      const emailField = overlay.querySelector("#forgotEmailInput");
+      const email = emailField.value.trim();
+
+      if (!email) {
+        showMessage("Please enter your admin email.", "error");
+        emailField.focus();
+        return;
+      }
+
+      const btn = overlay.querySelector("#forgotSendBtn");
+      setBtnBusy(btn, true);
+
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+
+        if (error) throw new Error(error.message);
+
+        showMessage("Password reset link sent. Please check your email.", "success");
+        close();
+
+      } catch (err) {
+        showMessage(err.message, "error");
+        setBtnBusy(btn, false);
+      }
+    }
+  });
+
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.querySelector("#forgotEmailInput")?.focus(), 60);
+}
+
+async function submitNewAdminPassword(event) {
+  event.preventDefault();
+
+  const pass = document.getElementById("newAdminPassword").value;
+  const confirmPass = document.getElementById("confirmAdminPassword").value;
+
+  if (pass.length < 6) {
+    showMessage("Password must be at least 6 characters.", "error");
+    return;
+  }
+
+  if (pass !== confirmPass) {
+    showMessage("Passwords do not match.", "error");
+    return;
+  }
+
+  const btn = document.getElementById("newAdminPasswordBtn");
+  setBtnBusy(btn, true);
+
+  try {
+    const { error } = await sb.auth.updateUser({ password: pass });
+    if (error) throw new Error(error.message);
+
+    showMessage("Password updated successfully. Please login again.", "success");
+
+    await sb.auth.signOut();
+    isAdmin = false;
+    sessionStorage.removeItem("canteen_admin");
+
+    document.getElementById("newAdminPassword").value = "";
+    document.getElementById("confirmAdminPassword").value = "";
+
+    showPage("adminLogin");
+
+  } catch (err) {
+    showMessage(err.message, "error");
+  } finally {
+    setBtnBusy(btn, false);
+  }
+}
+
+/************************************************************
  * PAGE NAVIGATION
  ************************************************************/
 
 function showPage(page, navButton) {
   const pages = [
     "home","cart","checkout","success","orders",
-    "account","login","register","adminLogin","admin"
+    "account","login","register","adminLogin","adminReset","admin"
   ];
 
   pages.forEach(p => {
@@ -3028,11 +3159,17 @@ sb.channel("public:chat_messages")
   .subscribe();
 
 // Keep the local isAdmin flag in sync if the Supabase session ends
-// in another tab, or expires, etc.
+// in another tab, or expires, etc. Also handles the password-recovery
+// link the admin clicks from their "forgot password" email: Supabase
+// fires PASSWORD_RECOVERY once it reads the recovery token from the
+// URL, and we send the admin straight to the reset-password page.
 sb.auth.onAuthStateChange((event) => {
   if (event === "SIGNED_OUT") {
     isAdmin = false;
     sessionStorage.removeItem("canteen_admin");
+  }
+  if (event === "PASSWORD_RECOVERY") {
+    showPage("adminReset");
   }
 });
 
