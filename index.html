@@ -1297,7 +1297,9 @@ let adminChatBusy = false;
 let lastInboxSig = "";
 let editingImageData = "";
 let currentMenuImage = "";
-
+let isPasswordRecovery =
+  new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type") === "recovery" ||
+  new URLSearchParams(window.location.search).get("type") === "recovery";
 /************************************************************
  * API HELPERS — same shape as before (apiGet/apiPost), now
  * backed by Supabase instead of Google Sheets/Apps Script.
@@ -3169,8 +3171,9 @@ sb.auth.onAuthStateChange((event) => {
     sessionStorage.removeItem("canteen_admin");
   }
   if (event === "PASSWORD_RECOVERY") {
-    showPage("adminReset");
-  }
+  isPasswordRecovery = true;
+  showPage("adminReset");
+}
 });
 
 /************************************************************
@@ -3226,11 +3229,13 @@ async function initializeApp() {
     loadCustomerChat(true);
   }
 
-  if (isAdmin) {
-    showPage("admin");
-  } else if (wantsStaffAccess) {
-    showPage("adminLogin");
-  }
+  if (isPasswordRecovery) {
+    showPage("adminReset");
+} else if (isAdmin) {
+  showPage("admin");
+} else if (wantsStaffAccess) {
+  showPage("adminLogin");
+}
 }
 
 document.addEventListener("visibilitychange",() => {
