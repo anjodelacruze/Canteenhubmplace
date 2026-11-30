@@ -405,7 +405,32 @@ function openMenuModal(item=null){
 function closeMenuModal(){document.getElementById("menuModal").classList.remove("show")}
 function editMenu(id){const item=allMenu.find(m=>m.id===id);if(item)openMenuModal(item)}
 
-document.getElementById("menuForm").addEventListener("submit",async e=>{
+let selectedMenuImage = null;
+
+document.getElementById("itemImageFile").addEventListener("change", e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+  if (!allowed.includes(file.type)) {
+    alert("JPG, PNG, WEBP or GIF images only.");
+    e.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Maximum image size is 5 MB.");
+    e.target.value = "";
+    return;
+  }
+
+  selectedMenuImage = file;
+
+  const preview = document.getElementById("itemImagePreview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
   e.preventDefault();
   const id=document.getElementById("itemId").value;
   const item={
