@@ -387,8 +387,14 @@ function renderMenu(){
 document.getElementById("menuSearch").addEventListener("input",renderMenu);
 document.getElementById("canteenFilter").addEventListener("change",renderMenu);
 
+
+let selectedMenuImage = null;
+
 function openMenuModal(item=null){
   document.getElementById("menuForm").reset();
+
+  selectedMenuImage = null;
+
   document.getElementById("itemId").value=item?.id||"";
   document.getElementById("modalTitle").textContent=item?"Edit menu item":"Add menu item";
   document.getElementById("itemName").value=item?.name||"";
@@ -400,57 +406,118 @@ function openMenuModal(item=null){
   document.getElementById("itemAvailable").checked=item?.available??true;
   document.getElementById("itemTrackStock").checked=item?.track_stock??false;
   document.getElementById("itemStock").value=item?.stock_qty??0;
+
+  document.getElementById("itemImageFile").value="";
+
+  const preview=document.getElementById("itemImagePreview");
+
+  if(item?.image_url){
+    preview.src=item.image_url;
+    preview.style.display="block";
+  }else{
+    preview.src="";
+    preview.style.display="none";
+  }
+
   document.getElementById("menuModal").classList.add("show");
 }
-function closeMenuModal(){document.getElementById("menuModal").classList.remove("show")}
-function editMenu(id){const item=allMenu.find(m=>m.id===id);if(item)openMenuModal(item)}
 
-let selectedMenuImage = null;
+function closeMenuModal(){
+  document.getElementById("menuModal").classList.remove("show");
+}
 
-document.getElementById("itemImageFile").addEventListener("change", e => {
-  const file = e.target.files?.[0];
-  if (!file) return;
+function editMenu(id){
+  const item=allMenu.find(m=>m.id===id);
+  if(item)openMenuModal(item);
+}
 
-  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+document.getElementById("itemImageFile").addEventListener("change",e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
 
-  if (!allowed.includes(file.type)) {
+  const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+
+  if(!allowed.includes(file.type)){
     alert("JPG, PNG, WEBP or GIF images only.");
-    e.target.value = "";
+    e.target.value="";
     return;
   }
 
-  if (file.size > 5 * 1024 * 1024) {
+  if(file.size>5*1024*1024){
     alert("Maximum image size is 5 MB.");
-    e.target.value = "";
+    e.target.value="";
     return;
   }
 
-  selectedMenuImage = file;
+  selectedMenuImage=file;
 
-  const preview = document.getElementById("itemImagePreview");
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
+  const preview=document.getElementById("itemImagePreview");
+  preview.src=URL.createObjectURL(file);
+  preview.style.display="block";
 });
+
+document.getElementById("menuForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const id=document.getElementById("itemId").value;
-  const item={
-    name:document.getElementById("itemName").value.trim(),
-    canteen:document.getElementById("itemCanteen").value,
-    category:document.getElementById("itemCategory").value.trim()||null,
-    description:document.getElementById("itemDescription").value.trim()||null,
-    price:Number(document.getElementById("itemPrice").value),
-    image_url:document.getElementById("itemImage").value.trim()||null,
-    available:document.getElementById("itemAvailable").checked,
-    track_stock:document.getElementById("itemTrackStock").checked,
-    stock_qty:Number(document.getElementById("itemStock").value||0),
-    updated_at:new Date().toISOString()
-  };
-  const result=id?await db.from("menu_items").update(item).eq("id",id):await db.from("menu_items").insert(item);
-  if(result.error){notice("Could not save menu item: "+result.error.message,true);return;}
-  closeMenuModal();notice(id?"Menu item updated.":"Menu item added.");await loadMenu();
+
+  const saveButton=e.submitter;
+  if(saveButton)saveButton.disabled=true;
+
+  try{
+    const id=document.getElementById("itemId").value;
+    let imageUrl=document.getElementById("itemImage").value.trim()||null;
+
+    if(selectedMenuImage){
+      const file=selectedMenuImage;
+      const extension=file.type.split("/")[1].replace("jpeg","jpg");
+      const path=`menu/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+
+      const {error:uploadError}=await db.storage
+        .from("menu-images")
+        .upload(path,file,{
+          contentType:file.type,
+          upsert:false
+        });
+
+      if(uploadError)throw uploadError;
+
+      const {data:publicData}=db.storage
+        .from("menu-images")
+        .getPublicUrl(path);
+
+      imageUrl=publicData.publicUrl;
+    }
+
+    const item={
+      name:document.getElementById("itemName").value.trim(),
+      canteen:document.getElementById("itemCanteen").value,
+      category:document.getElementById("itemCategory").value.trim()||null,
+      description:document.getElementById("itemDescription").value.trim()||null,
+      price:Number(document.getElementById("itemPrice").value),
+      image_url:imageUrl,
+      available:document.getElementById("itemAvailable").checked,
+      track_stock:document.getElementById("itemTrackStock").checked,
+      stock_qty:Number(document.getElementById("itemStock").value||0),
+      updated_at:new Date().toISOString()
+    };
+
+    const result=id
+      ?await db.from("menu_items").update(item).eq("id",id)
+      :await db.from("menu_items").insert(item);
+
+    if(result.error)throw result.error;
+
+    selectedMenuImage=null;
+    closeMenuModal();
+    notice(id?"Menu item updated successfully.":"Menu item added successfully.");
+    await loadMenu();
+
+  }catch(error){
+    notice("Could not save menu item: "+error.message,true);
+  }finally{
+    if(saveButton)saveButton.disabled=false;
+  }
 });
 
-async function toggleMenu(id,available){
   const {error}=await db.from("menu_items").update({available,updated_at:new Date().toISOString()}).eq("id",id);
   if(error){notice("Could not update availability: "+error.message,true);return;}
   notice("Menu availability updated.");await loadMenu();
