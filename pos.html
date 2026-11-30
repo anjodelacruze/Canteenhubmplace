@@ -298,11 +298,12 @@ async function checkAccess(){
  if(roleError){notice("Role check failed: "+roleError.message,"error");return false}
 
  role=roleValue(data);
- if(!["cashier","admin"].includes(role)){
+ if(role !== "cashier"){
   alert("Cashier POS access only.");
-  location.replace(role==="manager"?"manager.html":"login.html");
+  location.replace(role === "admin" ? "admin.html" :
+                   role === "manager" ? "manager.html" : "login.html");
   return false;
- }
+}
  $("staffLabel").textContent=role.toUpperCase();
  return true;
 }
