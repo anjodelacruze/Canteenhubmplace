@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#124c37">
+<title>Canteen Hub | Staff Login</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --green:#176b4a;
+  --dark:#124c37;
+  --light:#e9f6ef;
+  --bg:#f3f8f5;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  min-height:100vh;
+  font-family:Inter,sans-serif;
+  background:
+    radial-gradient(circle at top left,#d8f0e2,transparent 42%),
+    var(--bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+  color:#173c2d;
+}
+.login-wrap {
+  width:100%;
+  max-width:430px;
+}
+.brand {
+  text-align:center;
+  margin-bottom:25px;
+}
+.logo {
+  width:65px;
+  height:65px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#17895c,#0e5c3f);
+  color:white;
+  display:grid;
+  place-items:center;
+  font-family:Poppins,sans-serif;
+  font-weight:800;
+  font-size:23px;
+  margin:auto auto 13px;
+  box-shadow:0 9px 24px #176b4a35;
+}
+.brand h1 {
+  font-family:Poppins,sans-serif;
+  font-size:23px;
+  margin:0;
+  color:var(--dark);
+}
+.brand p {
+  color:#71877b;
+  font-size:12px;
+  margin:6px 0;
+  letter-spacing:1.5px;
+}
+.card {
+  background:white;
+  border:1px solid #e4eee7;
+  border-radius:23px;
+  padding:27px;
+  box-shadow:0 15px 45px #174b3020;
+}
+.card h2 {
+  margin:0 0 7px;
+  font-family:Poppins,sans-serif;
+  font-size:23px;
+}
+.subtitle {
+  color:#829187;
+  font-size:13px;
+  margin-bottom:25px;
+}
+label {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  margin:17px 0 8px;
+}
+.input-wrap { position:relative; }
+input {
+  width:100%;
+  border:1px solid #dce8df;
+  border-radius:12px;
+  padding:15px;
+  font:14px Inter,sans-serif;
+  outline:none;
+  background:#fbfdfb;
+  color:#173c2d;
+}
+input:focus {
+  border-color:#17895c;
+  box-shadow:0 0 0 3px #17895c15;
+}
+.password {
+  padding-right:65px;
+}
+.show {
+  position:absolute;
+  right:13px;
+  top:50%;
+  transform:translateY(-50%);
+  border:0;
+  background:none;
+  color:#17895c;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.forgot {
+  text-align:right;
+  margin-top:12px;
+}
+.forgot button {
+  border:0;
+  background:none;
+  color:#17895c;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.login-btn {
+  margin-top:23px;
+  width:100%;
+  padding:16px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(135deg,#17895c,#0e5c3f);
+  color:white;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 7px 17px #176b4a30;
+}
+.login-btn:disabled {
+  opacity:.65;
+  cursor:wait;
+}
+.message {
+  display:none;
+  padding:12px;
+  margin-top:16px;
+  border-radius:10px;
+  font-size:12px;
+  line-height:1.5;
+}
+.message.error {
+  display:block;
+  color:#a52e2e;
+  background:#fff0f0;
+}
+.message.success {
+  display:block;
+  color:#176b4a;
+  background:#e9f6ef;
+}
+.footer {
+  text-align:center;
+  color:#9aa99f;
+  font-size:11px;
+  margin-top:22px;
+}
+.secure {
+  text-align:center;
+  color:#819589;
+  font-size:11px;
+  margin-top:17px;
+}
+</style>
+</head>
+
+<body>
+<div class="login-wrap">
+
+  <div class="brand">
+    <div class="logo">CH</div>
+    <h1>Canteen Hub</h1>
+    <p>MPLACE MANAGEMENT SYSTEM</p>
+  </div>
+
+  <div class="card">
+    <h2>Welcome back!</h2>
+    <div class="subtitle">Sign in to your staff account.</div>
+
+    <form id="loginForm">
+      <label for="email">EMAIL ADDRESS</label>
+      <input
+        id="email"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">PASSWORD</label>
+      <div class="input-wrap">
+        <input
+          id="password"
+          class="password"
+          type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+        <button class="show" type="button" id="togglePassword">Show</button>
+      </div>
+
+      <div class="forgot">
+        <button type="button" id="forgotBtn">Forgot password?</button>
+      </div>
+
+      <button class="login-btn" id="loginBtn" type="submit">
+        SIGN IN
+      </button>
+
+      <div id="message" class="message"></div>
+    </form>
+
+    <div class="secure">🔒 Secure staff access powered by Supabase</div>
+  </div>
+
+  <div class="footer">
+    © 2026 Canteen Hub Mplace · All rights reserved
+  </div>
+</div>
+
+<script>
+/* =====================================
+   CANTEEN HUB SUPABASE CONFIGURATION
+===================================== */
+
+const SUPABASE_URL =
+  "https://gnshodnqpxuxupfvnkoc.supabase.co";
+
+// Replace this with your existing Supabase
+// Publishable key (or legacy anon public key).
+// NEVER use the secret/service_role key here.
+const SUPABASE_ANON_KEY =
+  "PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE";
+
+const { createClient } = supabase;
+
+const db = createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+/* =====================================
+   LOGIN ELEMENTS
+===================================== */
+
+const form = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginBtn = document.getElementById("loginBtn");
+const message = document.getElementById("message");
+
+function showMessage(text, type="error") {
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+function setLoading(loading) {
+  loginBtn.disabled = loading;
+  loginBtn.textContent = loading ? "PLEASE WAIT..." : "SIGN IN";
+}
+
+document.getElementById("togglePassword").onclick = () => {
+  const hidden = passwordInput.type === "password";
+  passwordInput.type = hidden ? "text" : "password";
+  document.getElementById("togglePassword").textContent =
+    hidden ? "Hide" : "Show";
+};
+
+/* =====================================
+   ROLE DETECTION
+   Existing Supabase RPC: pos_my_role
+===================================== */
+
+function extractRole(data) {
+  if (typeof data === "string") return data.toLowerCase();
+
+  if (Array.isArray(data) && data.length) {
+    return extractRole(data[0]);
+  }
+
+  if (data && typeof data === "object") {
+    const value =
+      data.role ||
+      data.pos_my_role ||
+      data.my_role;
+
+    if (typeof value === "string") {
+      return value.toLowerCase();
+    }
+  }
+
+  return "";
+}
+
+async function getStaffRole() {
+  const { data, error } = await db.rpc("pos_my_role");
+
+  if (error) throw error;
+
+  return extractRole(data);
+}
+
+/* =====================================
+   LOGIN
+===================================== */
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (SUPABASE_ANON_KEY.includes("PASTE_YOUR")) {
+    showMessage("Please configure your Supabase public key first.");
+    return;
+  }
+
+  setLoading(true);
+  showMessage("Signing in...", "success");
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    const role = await getStaffRole();
+
+    if (role === "admin") {
+      location.replace("admin.html");
+    } else if (role === "manager") {
+      location.replace("manager.html");
+    } else if (role === "cashier") {
+      location.replace("pos.html");
+    } else {
+      await db.auth.signOut();
+      throw new Error(
+        "Your account has no valid staff role. Please contact the administrator."
+      );
+    }
+
+  } catch (error) {
+    showMessage(error.message || "Unable to sign in.");
+    setLoading(false);
+  }
+});
+
+/* =====================================
+   PASSWORD RESET
+===================================== */
+
+document.getElementById("forgotBtn").onclick = async () => {
+  const email = emailInput.value.trim();
+
+  if (!email) {
+    showMessage("Enter your email address first.");
+    emailInput.focus();
+    return;
+  }
+
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+
+    if (error) throw error;
+
+    showMessage(
+      "Password reset instructions have been sent if the account exists.",
+      "success"
+    );
+
+  } catch (error) {
+    showMessage(error.message);
+  }
+};
+
+/* =====================================
+   EXISTING SESSION CHECK
+===================================== */
+
+async function checkExistingSession() {
+  try {
+    const { data } = await db.auth.getSession();
+
+    if (!data.session) return;
+
+    const role = await getStaffRole();
+
+    if (role === "admin") {
+      location.replace("admin.html");
+    } else if (role === "manager") {
+      location.replace("manager.html");
+    } else if (role === "cashier") {
+      location.replace("pos.html");
+    }
+  } catch (error) {
+    console.error("Session check:", error.message);
+  }
+}
+
+checkExistingSession();
+</script>
+</body>
+</html>
