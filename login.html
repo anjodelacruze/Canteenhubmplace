@@ -379,20 +379,26 @@ document.getElementById("forgotBtn").onclick = async () => {
     return;
   }
 
+  const forgotBtn = document.getElementById("forgotBtn");
+  forgotBtn.disabled = true;
+
   try {
     const { error } = await db.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + location.pathname
+      redirectTo:
+        "https://anjodelacruze.github.io/Canteenhubmplace/reset-password.html"
     });
 
     if (error) throw error;
 
     showMessage(
-      "Password reset instructions have been sent if the account exists.",
+      "Password reset email sent. Check your inbox and spam folder.",
       "success"
     );
 
   } catch (error) {
     showMessage(error.message);
+  } finally {
+    forgotBtn.disabled = false;
   }
 };
 
