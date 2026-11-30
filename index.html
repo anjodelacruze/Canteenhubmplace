@@ -272,15 +272,15 @@ const peso=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2
 const SESSION_KEY="canteen_customer_token";
 const USER_KEY="canteen_customer_user";
 
-const MENU_CATEGORIES=[
- {name:"Rice Meals",label:"🍛 Rice Meals"},
- {name:"Noodles & Pasta",label:"🍜 Noodles & Pasta"},
- {name:"Snacks & Meryenda",label:"🥪 Snacks & Meryenda"},
- {name:"Drinks",label:"🥤 Drinks"},
- {name:"Desserts",label:"🍧 Desserts"}
-];
+const CATEGORY_ICONS={
+ "Rice Meals":"🍛",
+ "Noodles & Pasta":"🍜",
+ "Snacks & Meryenda":"🥪",
+ "Drinks":"🥤",
+ "Desserts":"🍧"
+};
 
-let menu=[],cart={},activeCategory="",payment="Cash",customer=null;
+let menu=[],categories=[],cart={},activeCategory="",payment="Cash",customer=null;
 let customerToken=localStorage.getItem(SESSION_KEY)||"";
 
 function esc(v){
@@ -297,30 +297,61 @@ function hideNotice(id){$(id).className="notice"}
 function openModal(id){$(id).classList.add("show")}
 function closeModal(id){$(id).classList.remove("show")}
 
-/* CATEGORY ASSIGNMENT */
-function getMenuCategory(item){
- const name=String(item.name||"").toLowerCase();
- const dbCategory=String(item.category||"").trim().toLowerCase();
+/* DYNAMIC CATEGORIES FROM SUPABASE */
 
- const exact=MENU_CATEGORIES.find(c=>
-  c.name.toLowerCase()===dbCategory
- );
- if(exact)return exact.name;
+function categoryLabel(name){
+ const icon=CATEGORY_ICONS[name]||"🍽️";
+ return icon+" "+name;
+}
 
- const drinks=/coke|coca cola|royal|sprite|water|mineral|juice|iced tea|gulaman|sago|coffee|kape|milo|chocolate drink|soft drink|softdrink|pineapple|orange juice|lemonade|milk tea|milkshake|bottled water|kopiko|nescafe/;
- const desserts=/halo.?halo|mais con yelo|saba con yelo|leche flan|buko pandan|fruit salad|ice cream|ice candy|sorbetes|maja blanca|banana pudding|taho/;
- const noodles=/pancit|bihon|palabok|canton|spaghetti|carbonara|noodle|macaroni|lasagna|pasta/;
- const snacks=/sandwich|burger|cheeseburger|hotdog|turon|banana cue|camote cue|puto|kutsinta|empanada|siopao|siomai|chips|biscuit|skyflakes|fita|cream.?o|rebisco|chichirya|fries|french fries|nachos|fishball|kikiam| kwek.?kwek| kwek/;
+async function loadCategories(){
+ const {data,error}=await db
+  .from("menu_categories")
+  .select("name,sort_order")
+  .order("sort_order")
+  .order("name");
 
- if(drinks.test(name))return "Drinks";
- if(desserts.test(name))return "Desserts";
- if(noodles.test(name))return "Noodles & Pasta";
- if(snacks.test(name))return "Snacks & Meryenda";
+ if(error){
+  console.error("Category loading error:",error);
+  categories=[];
+  renderCategories();
+  return false;
+ }
 
- return "Rice Meals";
+ categories=(data||[])
+  .map(x=>String(x.name||"").trim())
+  .filter(Boolean);
+
+ if(activeCategory&&!categories.includes(activeCategory)){
+  activeCategory="";
+ }
+
+ renderCategories();
+ return true;
+}
+
+function renderCategories(){
+ $("categories").innerHTML=
+  '<button class="cat '+(!activeCategory?"active":"")+'" data-cat="">All Items</button>'+
+  categories.map(name=>
+   `<button class="cat ${activeCategory===name?"active":""}" data-cat="${esc(name)}">${esc(categoryLabel(name))}</button>`
+  ).join("");
+
+ document.querySelectorAll(".cat").forEach(b=>{
+  b.addEventListener("click",()=>{
+   activeCategory=b.dataset.cat;
+
+   document.querySelectorAll(".cat").forEach(x=>
+    x.classList.toggle("active",x===b)
+   );
+
+   renderMenu();
+  });
+ });
 }
 
 /* NAVIGATION */
+
 function setPanel(panel){
  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
  $(panel).classList.add("active");
@@ -340,6 +371,7 @@ document.querySelectorAll(".nav-btn").forEach(b=>
 );
 
 /* CUSTOMER AUTH */
+
 function openAuth(mode){
  closeModal("cartModal");
 
@@ -518,8 +550,11 @@ function renderAccount(){
 }
 
 /* MENU */
+
 async function loadMenu(){
  $("menuGrid").innerHTML='<div class="empty">Loading menu...</div>';
+
+ await loadCategories();
 
  const {data,error}=await db.from("menu_items")
   .select("id,name,description,price,category,image_url,available,track_stock,stock_qty")
@@ -535,27 +570,10 @@ async function loadMenu(){
 
  menu=(data||[]).map(item=>({
   ...item,
-  displayCategory:getMenuCategory(item)
+  displayCategory:String(item.category||"").trim()
  }));
 
- $("categories").innerHTML=
-  '<button class="cat active" data-cat="">All Items</button>'+
-  MENU_CATEGORIES.map(c=>
-   `<button class="cat" data-cat="${esc(c.name)}">${esc(c.label)}</button>`
-  ).join("");
-
- document.querySelectorAll(".cat").forEach(b=>{
-  b.addEventListener("click",()=>{
-   activeCategory=b.dataset.cat;
-
-   document.querySelectorAll(".cat").forEach(x=>
-    x.classList.toggle("active",x===b)
-   );
-
-   renderMenu();
-  });
- });
-
+ renderCategories();
  renderMenu();
 }
 
@@ -591,15 +609,14 @@ function renderMenu(){
    ?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`
    :'<div class="placeholder">🍽️</div>';
 
-  const category=MENU_CATEGORIES.find(c=>c.name===x.displayCategory);
-  const categoryLabel=category?category.label:x.displayCategory;
+  const categoryText=categoryLabel(x.displayCategory||"Uncategorized");
 
   return `
    <article class="item">
     <div class="item-img">${image}</div>
 
     <div class="item-body">
-     <div class="item-canteen">${esc(categoryLabel)}</div>
+     <div class="item-canteen">${esc(categoryText)}</div>
 
      <div class="item-name">${esc(x.name)}</div>
 
@@ -625,6 +642,7 @@ function renderMenu(){
 $("search").addEventListener("input",renderMenu);
 
 /* CART */
+
 function addToCart(id){
  const item=menu.find(x=>String(x.id)===String(id));
  if(!item)return;
@@ -710,6 +728,7 @@ $("cartFab").addEventListener("click",openCart);
 $("headerCart").addEventListener("click",openCart);
 
 /* PAYMENT */
+
 document.querySelectorAll(".pay").forEach(b=>
  b.addEventListener("click",()=>{
   payment=b.dataset.pay;
@@ -721,6 +740,7 @@ document.querySelectorAll(".pay").forEach(b=>
 );
 
 /* CHECKOUT */
+
 async function checkout(){
  if(!Object.keys(cart).length){
   showNotice("cartNotice","Your cart is empty.","error");
@@ -785,6 +805,7 @@ async function checkout(){
 $("checkoutBtn").addEventListener("click",checkout);
 
 /* CUSTOMER ORDERS */
+
 async function loadOrders(){
  if(!customerToken){
   $("ordersList").innerHTML=
@@ -838,6 +859,7 @@ $("viewOrderBtn").addEventListener("click",()=>{
 });
 
 /* START WEBSITE */
+
 async function init(){
  await restoreCustomer();
  await loadMenu();
