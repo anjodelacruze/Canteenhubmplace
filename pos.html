@@ -61,8 +61,27 @@ input,select{border:1px solid var(--border);border-radius:9px;
 .item{background:white;border:1px solid var(--border);border-radius:14px;
  overflow:hidden;min-width:0;transition:.18s}
 .item:active{transform:scale(.98)}
-.item-img{height:125px;background:#edf4ef;display:grid;place-items:center;overflow:hidden}
-.item-img img{width:100%;height:100%;object-fit:cover}
+
+/* FOOD IMAGE - CIRCULAR AND FULL IMAGE */
+.item-img{
+ height:125px;
+ background:#eaf7f0;
+ display:grid;
+ place-items:center;
+ overflow:hidden;
+}
+.item-img img{
+ width:110px;
+ height:110px;
+ aspect-ratio:1/1;
+ border-radius:50%;
+ object-fit:contain;
+ background:white;
+ padding:5px;
+ border:3px solid #d2ebdc;
+ box-shadow:0 4px 12px #10583c18;
+ display:block;
+}
 .item-placeholder{font-size:35px}
 .item-body{padding:12px}
 .item-name{font-weight:800;font-size:13px;line-height:1.3;min-height:33px}
@@ -123,12 +142,14 @@ input,select{border:1px solid var(--border);border-radius:9px;
 .receipt .center{text-align:center}
 .receipt-row{display:flex;justify-content:space-between;gap:8px}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
+
 @media(max-width:850px){
  main{padding:14px}
  .layout{grid-template-columns:1fr}
  .right{position:static}
  .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .item-img{height:115px}
+ .item-img img{width:100px;height:100px}
  .cart-items{max-height:250px}
 }
 @media(min-width:851px){
@@ -138,6 +159,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
  .menu-grid{gap:8px}
  .item-body{padding:9px}
  .item-img{height:100px}
+ .item-img img{width:85px;height:85px}
  .item-name{font-size:12px}
  .brand h2{font-size:13px}
 }
@@ -303,7 +325,7 @@ async function checkAccess(){
   location.replace(role === "admin" ? "admin.html" :
                    role === "manager" ? "manager.html" : "login.html");
   return false;
-}
+ }
  $("staffLabel").textContent=role.toUpperCase();
  return true;
 }
