@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#10583c">
 <title>Canteen Hub Mplace | Order Online</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{--g:#168456;--d:#10583c;--l:#eaf7f0;--bg:#f5f8f6;--w:#fff;--t:#19372b;--m:#829087;--b:#e5ece8;--r:#d94747}
 *{box-sizing:border-box}
@@ -37,22 +38,25 @@ main{max-width:1200px;margin:auto;padding:22px 18px 110px}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}
 .toolbar input{flex:1;min-width:170px}
 input,textarea,select{border:1px solid var(--b);border-radius:10px;padding:12px;background:white;color:var(--t);font-size:12px;min-width:0;width:100%}
-.categories{display:flex;gap:8px;overflow:auto;padding:3px 0 15px}
-.cat{white-space:nowrap;border:1px solid var(--b);background:white;color:#66776e;border-radius:30px;padding:9px 15px;font-size:11px;font-weight:800}
+.categories{display:flex;gap:9px;overflow:auto;padding:5px 0 17px;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;border:1px solid var(--b);background:white;color:#66776e;border-radius:30px;padding:10px 15px;font-size:11px;font-weight:800;transition:.2s}
 .cat.active{background:var(--g);border-color:var(--g);color:white}
+.cat:active{transform:scale(.96)}
 .menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
-.item{background:white;border:1px solid var(--b);border-radius:15px;overflow:hidden;min-width:0;transition:.2s}
+.item{background:white;border:1px solid var(--b);border-radius:15px;overflow:hidden;min-width:0;transition:transform .2s ease,box-shadow .2s ease}
+.item:hover{transform:translateY(-3px);box-shadow:0 8px 22px #10583c12}
 .item-img{height:155px;background:#edf5ef;display:grid;place-items:center;overflow:hidden}
 .item-img img{width:100%;height:100%;object-fit:cover}
 .placeholder{font-size:45px}
 .item-body{padding:13px}
-.item-canteen{font-size:9px;color:var(--g);font-weight:900;text-transform:uppercase}
-.item-name{font-size:13px;font-weight:850;margin:6px 0;min-height:34px;line-height:1.3}
+.item-canteen{display:inline-block;font-size:9px;color:var(--g);font-weight:900;background:#eaf7f0;padding:5px 8px;border-radius:20px;letter-spacing:.3px}
+.item-name{font-size:13px;font-weight:850;margin:8px 0 6px;min-height:34px;line-height:1.3}
 .item-desc{font-size:10px;color:var(--m);min-height:26px;line-height:1.4}
 .item-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:12px}
 .price{font-size:16px;font-weight:950;color:var(--g)}
 .add{border:0;background:var(--l);color:var(--d);border-radius:9px;padding:9px 12px;font-size:11px;font-weight:900}
-.add:disabled{opacity:.4}
+.add:disabled{opacity:.4;cursor:not-allowed}
 .empty{padding:35px 15px;text-align:center;color:var(--m);font-size:12px;grid-column:1/-1}
 .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
 .info-card{background:white;border:1px solid var(--b);border-radius:14px;padding:17px}
@@ -97,6 +101,8 @@ input,textarea,select{border:1px solid var(--b);border-radius:10px;padding:12px;
 .order-total{font-size:14px;font-weight:900;color:var(--g);margin-top:8px}
 .account-card{background:white;border:1px solid var(--b);border-radius:15px;padding:20px}
 footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
+.link{border:0;background:none;color:var(--g);font-size:11px;font-weight:900;text-decoration:underline;padding:4px}
+button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:900px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){
  main{padding:14px 13px 110px}
@@ -117,8 +123,8 @@ footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
 @media(max-width:360px){.hero-art{display:none}.item-img{height:105px}}
 </style>
 </head>
-<body>
 
+<body>
 <header>
  <div class="brand">
   <div class="logo">CH</div>
@@ -136,7 +142,7 @@ footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
   <div class="hero-content">
    <div class="tag">WELCOME TO CANTEEN HUB</div>
    <h1>Your favorite meals,<br>just a few taps away.</h1>
-   <p>Order delicious food from Canteen 1 and Canteen 2. Easy ordering, convenient checkout and order tracking.</p>
+   <p>Discover delicious meals, refreshing drinks and tasty snacks. Easy ordering, convenient checkout and order tracking.</p>
    <button class="btn" style="background:white;color:#10583c" onclick="document.getElementById('menuSection').scrollIntoView({behavior:'smooth'})">Explore Menu ↓</button>
   </div>
   <div class="hero-art">🍱</div>
@@ -144,21 +150,21 @@ footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
 
  <div id="menuSection">
   <div class="section-head">
-   <div><h2>Explore Our Menu</h2><p>Freshly listed items from our canteens</p></div>
+   <div><h2>Explore Our Menu</h2><p>Freshly prepared food, snacks and drinks</p></div>
    <span id="menuCount" style="font-size:11px;color:var(--m)">Loading...</span>
   </div>
+
   <div class="toolbar">
    <input id="search" placeholder="🔍 Search food or drinks...">
-   <select id="canteenFilter" style="max-width:155px">
-    <option value="">All Canteens</option>
-    <option value="Canteen 1">Canteen 1</option>
-    <option value="Canteen 2">Canteen 2</option>
-   </select>
   </div>
+
   <div class="categories" id="categories">
    <button class="cat active" data-cat="">All Items</button>
   </div>
-  <div class="menu-grid" id="menuGrid"><div class="empty">Loading menu...</div></div>
+
+  <div class="menu-grid" id="menuGrid">
+   <div class="empty">Loading menu...</div>
+  </div>
  </div>
 
  <div class="info-grid">
@@ -198,19 +204,25 @@ footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
   <h2 id="authTitle">Customer Login</h2>
   <p id="authSubtitle">Login to order and track your food.</p>
   <div id="authNotice" class="notice"></div>
+
   <div id="registerNameWrap" style="display:none">
    <label class="field-label">FULL NAME</label>
    <input id="registerName" placeholder="Enter your full name">
   </div>
+
   <label class="field-label">PHONE NUMBER</label>
   <input id="authPhone" type="tel" placeholder="09XXXXXXXXX">
+
   <label class="field-label">PASSWORD</label>
   <input id="authPassword" type="password" placeholder="Enter password">
+
   <div id="confirmPasswordWrap" style="display:none">
    <label class="field-label">CONFIRM PASSWORD</label>
    <input id="confirmPassword" type="password" placeholder="Confirm password">
   </div>
+
   <button class="btn primary full" id="authSubmit" style="margin-top:17px">Login</button>
+
   <div id="authSwitch" style="text-align:center;margin-top:15px;font-size:11px">
    No account yet? <button class="link" onclick="openAuth('register')">Create Account</button>
   </div>
@@ -225,13 +237,16 @@ footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
   <div id="cartNotice" class="notice"></div>
   <div class="cart-list" id="cartList"><div class="empty">Your cart is empty.</div></div>
   <div class="total-line"><span>Total</span><strong id="cartTotal">₱0.00</strong></div>
+
   <label class="field-label">PAYMENT METHOD</label>
   <div class="pay-options">
    <button class="pay active" data-pay="Cash">💵 Cash</button>
    <button class="pay" data-pay="GCash">📱 GCash</button>
   </div>
+
   <label class="field-label">ORDER NOTES / INSTRUCTIONS</label>
   <textarea id="orderNotes" rows="2" placeholder="Optional instructions..."></textarea>
+
   <button class="btn primary full" id="checkoutBtn" style="margin-top:15px">Place Order</button>
  </div>
 </div>
@@ -253,242 +268,583 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const $=id=>document.getElementById(id);
 const peso=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+
 const SESSION_KEY="canteen_customer_token";
 const USER_KEY="canteen_customer_user";
+
+const MENU_CATEGORIES=[
+ {name:"Rice Meals",label:"🍛 Rice Meals"},
+ {name:"Noodles & Pasta",label:"🍜 Noodles & Pasta"},
+ {name:"Snacks & Meryenda",label:"🥪 Snacks & Meryenda"},
+ {name:"Drinks",label:"🥤 Drinks"},
+ {name:"Desserts",label:"🍧 Desserts"}
+];
 
 let menu=[],cart={},activeCategory="",payment="Cash",customer=null;
 let customerToken=localStorage.getItem(SESSION_KEY)||"";
 
 function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
+
 function showNotice(id,msg,type="success"){
- $(id).textContent=msg;$(id).className="notice show "+type;
+ $(id).textContent=msg;
+ $(id).className="notice show "+type;
 }
 function hideNotice(id){$(id).className="notice"}
 function openModal(id){$(id).classList.add("show")}
 function closeModal(id){$(id).classList.remove("show")}
 
+/* CATEGORY ASSIGNMENT */
+function getMenuCategory(item){
+ const name=String(item.name||"").toLowerCase();
+ const dbCategory=String(item.category||"").trim().toLowerCase();
+
+ const exact=MENU_CATEGORIES.find(c=>
+  c.name.toLowerCase()===dbCategory
+ );
+ if(exact)return exact.name;
+
+ const drinks=/coke|coca cola|royal|sprite|water|mineral|juice|iced tea|gulaman|sago|coffee|kape|milo|chocolate drink|soft drink|softdrink|pineapple|orange juice|lemonade|milk tea|milkshake|bottled water|kopiko|nescafe/;
+ const desserts=/halo.?halo|mais con yelo|saba con yelo|leche flan|buko pandan|fruit salad|ice cream|ice candy|sorbetes|maja blanca|banana pudding|taho/;
+ const noodles=/pancit|bihon|palabok|canton|spaghetti|carbonara|noodle|macaroni|lasagna|pasta/;
+ const snacks=/sandwich|burger|cheeseburger|hotdog|turon|banana cue|camote cue|puto|kutsinta|empanada|siopao|siomai|chips|biscuit|skyflakes|fita|cream.?o|rebisco|chichirya|fries|french fries|nachos|fishball|kikiam| kwek.?kwek| kwek/;
+
+ if(drinks.test(name))return "Drinks";
+ if(desserts.test(name))return "Desserts";
+ if(noodles.test(name))return "Noodles & Pasta";
+ if(snacks.test(name))return "Snacks & Meryenda";
+
+ return "Rice Meals";
+}
+
+/* NAVIGATION */
 function setPanel(panel){
  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
  $(panel).classList.add("active");
- document.querySelectorAll(".nav-btn").forEach(x=>x.classList.toggle("active",x.dataset.panel===panel));
+
+ document.querySelectorAll(".nav-btn").forEach(x=>
+  x.classList.toggle("active",x.dataset.panel===panel)
+ );
+
  window.scrollTo({top:0,behavior:"smooth"});
+
  if(panel==="ordersPanel")loadOrders();
  if(panel==="accountPanel")renderAccount();
 }
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>setPanel(b.dataset.panel)));
 
+document.querySelectorAll(".nav-btn").forEach(b=>
+ b.addEventListener("click",()=>setPanel(b.dataset.panel))
+);
+
+/* CUSTOMER AUTH */
 function openAuth(mode){
  closeModal("cartModal");
+
  const reg=mode==="register";
+
  $("authTitle").textContent=reg?"Create Customer Account":"Customer Login";
  $("authSubtitle").textContent=reg?"Register to start ordering.":"Login to order and track your food.";
+
  $("registerNameWrap").style.display=reg?"block":"none";
  $("confirmPasswordWrap").style.display=reg?"block":"none";
+
  $("authSubmit").textContent=reg?"Create Account":"Login";
+
  $("authSwitch").innerHTML=reg
   ?'Already have an account? <button class="link" onclick="openAuth(\'login\')">Login</button>'
   :'No account yet? <button class="link" onclick="openAuth(\'register\')">Create Account</button>';
+
  hideNotice("authNotice");
  openModal("authModal");
 }
-$("accountBtn").addEventListener("click",()=>customer?setPanel("accountPanel"):openAuth("login"));
+
+$("accountBtn").addEventListener("click",()=>
+ customer?setPanel("accountPanel"):openAuth("login")
+);
 
 async function submitAuth(){
- const phone=$("authPhone").value.trim(),password=$("authPassword").value;
+ const phone=$("authPhone").value.trim();
+ const password=$("authPassword").value;
  const reg=$("registerNameWrap").style.display!=="none";
- if(!phone||!password){showNotice("authNotice","Enter your phone number and password.","error");return}
- if(password.length<6){showNotice("authNotice","Password must be at least 6 characters.","error");return}
- $("authSubmit").disabled=true;$("authSubmit").textContent="Please wait...";
- let result;
- if(reg){
-  const name=$("registerName").value.trim();
-  if(!name){showNotice("authNotice","Enter your full name.","error");$("authSubmit").disabled=false;$("authSubmit").textContent="Create Account";return}
-  if(password!==$("confirmPassword").value){showNotice("authNotice","Passwords do not match.","error");$("authSubmit").disabled=false;$("authSubmit").textContent="Create Account";return}
-  result=await db.rpc("register_customer",{p_name:name,p_phone:phone,p_password:password});
- }else{
-  result=await db.rpc("login_customer",{p_phone:phone,p_password:password});
+
+ if(!phone||!password){
+  showNotice("authNotice","Enter your phone number and password.","error");
+  return;
  }
- $("authSubmit").disabled=false;$("authSubmit").textContent=reg?"Create Account":"Login";
- if(result.error){showNotice("authNotice",result.error.message,"error");return}
+
+ if(password.length<6){
+  showNotice("authNotice","Password must be at least 6 characters.","error");
+  return;
+ }
+
+ $("authSubmit").disabled=true;
+ $("authSubmit").textContent="Please wait...";
+
+ let result;
+
+ try{
+  if(reg){
+   const name=$("registerName").value.trim();
+
+   if(!name){
+    showNotice("authNotice","Enter your full name.","error");
+    $("authSubmit").disabled=false;
+    $("authSubmit").textContent="Create Account";
+    return;
+   }
+
+   if(password!==$("confirmPassword").value){
+    showNotice("authNotice","Passwords do not match.","error");
+    $("authSubmit").disabled=false;
+    $("authSubmit").textContent="Create Account";
+    return;
+   }
+
+   result=await db.rpc("register_customer",{
+    p_name:name,
+    p_phone:phone,
+    p_password:password
+   });
+  }else{
+   result=await db.rpc("login_customer",{
+    p_phone:phone,
+    p_password:password
+   });
+  }
+ }catch(e){
+  result={error:e};
+ }
+
+ $("authSubmit").disabled=false;
+ $("authSubmit").textContent=reg?"Create Account":"Login";
+
+ if(result.error){
+  showNotice("authNotice",result.error.message||"Something went wrong.","error");
+  return;
+ }
+
  const data=result.data||{};
- if(!data.token||!data.user){showNotice("authNotice","Unexpected login response. Please try again.","error");return}
- customerToken=data.token;customer=data.user;
+
+ if(!data.token||!data.user){
+  showNotice("authNotice","Unexpected login response. Please try again.","error");
+  return;
+ }
+
+ customerToken=data.token;
+ customer=data.user;
+
  localStorage.setItem(SESSION_KEY,customerToken);
  localStorage.setItem(USER_KEY,JSON.stringify(customer));
- closeModal("authModal");updateHeader();renderAccount();
+
+ closeModal("authModal");
+ updateHeader();
+ renderAccount();
 }
+
 $("authSubmit").addEventListener("click",submitAuth);
 
 async function restoreCustomer(){
  const saved=localStorage.getItem(USER_KEY);
- if(saved){try{customer=JSON.parse(saved)}catch(e){customer=null}}
- if(!customerToken){customer=null;updateHeader();return}
- const {data,error}=await db.rpc("customer_get_my_orders",{p_token:customerToken});
- if(error){
-  customer=null;customerToken="";
-  localStorage.removeItem(SESSION_KEY);localStorage.removeItem(USER_KEY);
- }
- updateHeader();
-}
-function updateHeader(){$("accountBtn").textContent=customer?"My Account":"Login"}
 
-async function logoutCustomer(){
- if(customerToken)await db.rpc("logout_customer",{p_token:customerToken});
- customer=null;customerToken="";
- localStorage.removeItem(SESSION_KEY);localStorage.removeItem(USER_KEY);
- updateHeader();renderAccount();setPanel("homePanel");
-}
-function renderAccount(){
- if(!customer){
-  $("accountContent").innerHTML='<p>Please login or create an account to order food and track your orders.</p><button class="btn primary" onclick="openAuth(\'login\')">Login / Register</button>';
+ if(saved){
+  try{customer=JSON.parse(saved)}
+  catch(e){customer=null}
+ }
+
+ if(!customerToken){
+  customer=null;
+  updateHeader();
   return;
  }
+
+ try{
+  const {error}=await db.rpc("customer_get_my_orders",{
+   p_token:customerToken
+  });
+
+  if(error){
+   customer=null;
+   customerToken="";
+   localStorage.removeItem(SESSION_KEY);
+   localStorage.removeItem(USER_KEY);
+  }
+ }catch(e){
+  customer=null;
+  customerToken="";
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(USER_KEY);
+ }
+
+ updateHeader();
+}
+
+function updateHeader(){
+ $("accountBtn").textContent=customer?"My Account":"Login";
+}
+
+async function logoutCustomer(){
+ if(customerToken){
+  await db.rpc("logout_customer",{p_token:customerToken});
+ }
+
+ customer=null;
+ customerToken="";
+
+ localStorage.removeItem(SESSION_KEY);
+ localStorage.removeItem(USER_KEY);
+
+ updateHeader();
+ renderAccount();
+ setPanel("homePanel");
+}
+
+function renderAccount(){
+ if(!customer){
+  $("accountContent").innerHTML=
+   '<p>Please login or create an account to order food and track your orders.</p><button class="btn primary" onclick="openAuth(\'login\')">Login / Register</button>';
+  return;
+ }
+
  $("accountContent").innerHTML=`
   <div style="font-size:35px">👤</div>
   <h3 style="margin:8px 0">${esc(customer.name)}</h3>
   <p style="font-size:12px;color:var(--m)">${esc(customer.phone)}</p>
   <button class="btn secondary" onclick="setPanel('ordersPanel')">My Orders</button>
-  <button class="btn danger" onclick="logoutCustomer()">Logout</button>`;
+  <button class="btn danger" onclick="logoutCustomer()">Logout</button>
+ `;
 }
 
+/* MENU */
 async function loadMenu(){
  $("menuGrid").innerHTML='<div class="empty">Loading menu...</div>';
+
  const {data,error}=await db.from("menu_items")
-  .select("id,name,description,price,category,image_url,canteen,available,track_stock,stock_qty")
-  .eq("available",true).order("name");
+  .select("id,name,description,price,category,image_url,available,track_stock,stock_qty")
+  .eq("available",true)
+  .order("name");
+
  if(error){
+  console.error("Menu loading error:",error);
   $("menuGrid").innerHTML='<div class="empty">Unable to load menu. Please refresh.</div>';
   $("menuCount").textContent="Menu unavailable";
   return;
  }
- menu=data||[];
- const categories=[...new Set(menu.map(x=>x.category).filter(Boolean))];
- $("categories").innerHTML='<button class="cat active" data-cat="">All Items</button>'+
-  categories.map(c=>`<button class="cat" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
- document.querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{
-  activeCategory=b.dataset.cat;
-  document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));
-  renderMenu();
+
+ menu=(data||[]).map(item=>({
+  ...item,
+  displayCategory:getMenuCategory(item)
  }));
+
+ $("categories").innerHTML=
+  '<button class="cat active" data-cat="">All Items</button>'+
+  MENU_CATEGORIES.map(c=>
+   `<button class="cat" data-cat="${esc(c.name)}">${esc(c.label)}</button>`
+  ).join("");
+
+ document.querySelectorAll(".cat").forEach(b=>{
+  b.addEventListener("click",()=>{
+   activeCategory=b.dataset.cat;
+
+   document.querySelectorAll(".cat").forEach(x=>
+    x.classList.toggle("active",x===b)
+   );
+
+   renderMenu();
+  });
+ });
+
  renderMenu();
 }
+
 function renderMenu(){
- const search=$("search").value.trim().toLowerCase(),canteen=$("canteenFilter").value;
+ const search=$("search").value.trim().toLowerCase();
+
  const list=menu.filter(x=>
-  (!search||String(x.name||"").toLowerCase().includes(search)||String(x.description||"").toLowerCase().includes(search))&&
-  (!canteen||x.canteen===canteen)&&(!activeCategory||x.category===activeCategory)
+  (
+   !search||
+   String(x.name||"").toLowerCase().includes(search)||
+   String(x.description||"").toLowerCase().includes(search)
+  )&&
+  (
+   !activeCategory||
+   x.displayCategory===activeCategory
+  )
  );
+
  $("menuCount").textContent=list.length+" items";
- if(!list.length){$("menuGrid").innerHTML='<div class="empty">No available items found.</div>';return}
+
+ if(!list.length){
+  $("menuGrid").innerHTML=
+   '<div class="empty">No available items found.</div>';
+  return;
+ }
+
  $("menuGrid").innerHTML=list.map(x=>{
-  const tracked=!!x.track_stock,stock=Number(x.stock_qty||0),soldOut=tracked&&stock<=0;
-  const image=x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`:'<div class="placeholder">🍽️</div>';
-  return `<article class="item">
-   <div class="item-img">${image}</div>
-   <div class="item-body">
-    <div class="item-canteen">${esc(x.canteen||"Canteen Hub")}</div>
-    <div class="item-name">${esc(x.name)}</div>
-    <div class="item-desc">${esc(x.description||"Freshly prepared for you.")}</div>
-    <div class="item-bottom">
-     <span class="price">${peso(x.price)}</span>
-     <button class="add" ${soldOut?"disabled":""} onclick="addToCart('${esc(x.id)}')">${soldOut?"Sold Out":"+ Add"}</button>
+  const tracked=!!x.track_stock;
+  const stock=Number(x.stock_qty||0);
+  const soldOut=tracked&&stock<=0;
+
+  const image=x.image_url
+   ?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`
+   :'<div class="placeholder">🍽️</div>';
+
+  const category=MENU_CATEGORIES.find(c=>c.name===x.displayCategory);
+  const categoryLabel=category?category.label:x.displayCategory;
+
+  return `
+   <article class="item">
+    <div class="item-img">${image}</div>
+
+    <div class="item-body">
+     <div class="item-canteen">${esc(categoryLabel)}</div>
+
+     <div class="item-name">${esc(x.name)}</div>
+
+     <div class="item-desc">
+      ${esc(x.description||"Freshly prepared for you.")}
+     </div>
+
+     <div class="item-bottom">
+      <span class="price">${peso(x.price)}</span>
+
+      <button class="add"
+       ${soldOut?"disabled":""}
+       onclick="addToCart('${esc(x.id)}')">
+       ${soldOut?"Sold Out":"+ Add"}
+      </button>
+     </div>
     </div>
-   </div>
-  </article>`;
+   </article>
+  `;
  }).join("");
 }
-$("search").addEventListener("input",renderMenu);
-$("canteenFilter").addEventListener("change",renderMenu);
 
+$("search").addEventListener("input",renderMenu);
+
+/* CART */
 function addToCart(id){
- const item=menu.find(x=>String(x.id)===String(id));if(!item)return;
+ const item=menu.find(x=>String(x.id)===String(id));
+ if(!item)return;
+
  const qty=cart[id]?.qty||0;
- if(item.track_stock&&qty+1>Number(item.stock_qty||0)){alert("Not enough stock available.");return}
- cart[id]={item,qty:qty+1};renderCart();
-}
-function changeCartQty(id,delta){
- if(!cart[id])return;
- const next=cart[id].qty+delta;
- if(next<=0)delete cart[id];
- else{
-  const item=cart[id].item;
-  if(item.track_stock&&next>Number(item.stock_qty||0)){alert("Not enough stock available.");return}
-  cart[id].qty=next;
+
+ if(item.track_stock&&qty+1>Number(item.stock_qty||0)){
+  alert("Not enough stock available.");
+  return;
  }
+
+ cart[id]={item,qty:qty+1};
  renderCart();
 }
-function cartTotal(){return Object.values(cart).reduce((s,x)=>s+Number(x.item.price)*x.qty,0)}
-function cartCount(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
+
+function changeCartQty(id,delta){
+ if(!cart[id])return;
+
+ const next=cart[id].qty+delta;
+
+ if(next<=0){
+  delete cart[id];
+ }else{
+  const item=cart[id].item;
+
+  if(item.track_stock&&next>Number(item.stock_qty||0)){
+   alert("Not enough stock available.");
+   return;
+  }
+
+  cart[id].qty=next;
+ }
+
+ renderCart();
+}
+
+function cartTotal(){
+ return Object.values(cart).reduce(
+  (s,x)=>s+Number(x.item.price)*x.qty,0
+ );
+}
+
+function cartCount(){
+ return Object.values(cart).reduce((s,x)=>s+x.qty,0);
+}
+
 function renderCart(){
- const rows=Object.entries(cart),count=cartCount();
- $("cartCount").textContent=count;$("headerCount").textContent=count;
- if(!rows.length)$("cartList").innerHTML='<div class="empty">Your cart is empty.</div>';
- else $("cartList").innerHTML=rows.map(([id,x])=>`
-  <div class="cart-row">
-   <div><div class="cart-name">${esc(x.item.name)}</div><div class="cart-price">${peso(x.item.price)} each · ${peso(x.item.price*x.qty)}</div></div>
-   <div class="qty"><button onclick="changeCartQty('${esc(id)}',-1)">−</button><span>${x.qty}</span><button onclick="changeCartQty('${esc(id)}',1)">+</button></div>
-  </div>`).join("");
+ const rows=Object.entries(cart);
+ const count=cartCount();
+
+ $("cartCount").textContent=count;
+ $("headerCount").textContent=count;
+
+ if(!rows.length){
+  $("cartList").innerHTML='<div class="empty">Your cart is empty.</div>';
+ }else{
+  $("cartList").innerHTML=rows.map(([id,x])=>`
+   <div class="cart-row">
+    <div>
+     <div class="cart-name">${esc(x.item.name)}</div>
+     <div class="cart-price">${peso(x.item.price)} each · ${peso(x.item.price*x.qty)}</div>
+    </div>
+
+    <div class="qty">
+     <button onclick="changeCartQty('${esc(id)}',-1)">−</button>
+     <span>${x.qty}</span>
+     <button onclick="changeCartQty('${esc(id)}',1)">+</button>
+    </div>
+   </div>
+  `).join("");
+ }
+
  $("cartTotal").textContent=peso(cartTotal());
 }
-function openCart(){renderCart();hideNotice("cartNotice");openModal("cartModal")}
+
+function openCart(){
+ renderCart();
+ hideNotice("cartNotice");
+ openModal("cartModal");
+}
+
 $("cartFab").addEventListener("click",openCart);
 $("headerCart").addEventListener("click",openCart);
 
-document.querySelectorAll(".pay").forEach(b=>b.addEventListener("click",()=>{
- payment=b.dataset.pay;
- document.querySelectorAll(".pay").forEach(x=>x.classList.toggle("active",x===b));
-}));
+/* PAYMENT */
+document.querySelectorAll(".pay").forEach(b=>
+ b.addEventListener("click",()=>{
+  payment=b.dataset.pay;
 
+  document.querySelectorAll(".pay").forEach(x=>
+   x.classList.toggle("active",x===b)
+  );
+ })
+);
+
+/* CHECKOUT */
 async function checkout(){
- if(!Object.keys(cart).length){showNotice("cartNotice","Your cart is empty.","error");return}
- if(!customer||!customerToken){openAuth("login");return}
- const items=Object.entries(cart).map(([id,x])=>({id,qty:x.qty}));
- const btn=$("checkoutBtn");btn.disabled=true;btn.textContent="Placing Order...";
- const {data,error}=await db.rpc("customer_create_order",{
-  p_token:customerToken,p_items:items,p_payment:payment,p_notes:$("orderNotes").value.trim()
- });
- btn.disabled=false;btn.textContent="Place Order";
- if(error){showNotice("cartNotice",error.message,"error");return}
- const orderId=data?.orderId;
- if(!orderId){
-  showNotice("cartNotice","Order response was incomplete. Check My Orders before trying again.","error");
+ if(!Object.keys(cart).length){
+  showNotice("cartNotice","Your cart is empty.","error");
   return;
  }
- cart={};$("orderNotes").value="";renderCart();closeModal("cartModal");
- $("successOrderId").textContent="ORDER #"+orderId;
- openModal("successModal");await loadOrders();await loadMenu();
+
+ if(!customer||!customerToken){
+  openAuth("login");
+  return;
+ }
+
+ const items=Object.entries(cart).map(([id,x])=>({
+  id,
+  qty:x.qty
+ }));
+
+ const btn=$("checkoutBtn");
+ btn.disabled=true;
+ btn.textContent="Placing Order...";
+
+ try{
+  const {data,error}=await db.rpc("customer_create_order",{
+   p_token:customerToken,
+   p_items:items,
+   p_payment:payment,
+   p_notes:$("orderNotes").value.trim()
+  });
+
+  btn.disabled=false;
+  btn.textContent="Place Order";
+
+  if(error){
+   showNotice("cartNotice",error.message,"error");
+   return;
+  }
+
+  const orderId=data?.orderId;
+
+  if(!orderId){
+   showNotice("cartNotice","Order response was incomplete. Check My Orders before trying again.","error");
+   return;
+  }
+
+  cart={};
+  $("orderNotes").value="";
+  renderCart();
+
+  closeModal("cartModal");
+  $("successOrderId").textContent="ORDER #"+orderId;
+  openModal("successModal");
+
+  await loadOrders();
+  await loadMenu();
+
+ }catch(e){
+  btn.disabled=false;
+  btn.textContent="Place Order";
+  showNotice("cartNotice",e.message||"Unable to place order. Please try again.","error");
+ }
 }
+
 $("checkoutBtn").addEventListener("click",checkout);
 
+/* CUSTOMER ORDERS */
 async function loadOrders(){
  if(!customerToken){
-  $("ordersList").innerHTML='<div class="empty">Please login to view your orders.<br><br><button class="btn primary" onclick="openAuth(\'login\')">Login</button></div>';return;
+  $("ordersList").innerHTML=
+   '<div class="empty">Please login to view your orders.<br><br><button class="btn primary" onclick="openAuth(\'login\')">Login</button></div>';
+  return;
  }
- const {data,error}=await db.rpc("customer_get_my_orders",{p_token:customerToken});
- if(error){$("ordersList").innerHTML='<div class="empty">Unable to load orders. Please login again.</div>';return}
+
+ const {data,error}=await db.rpc("customer_get_my_orders",{
+  p_token:customerToken
+ });
+
+ if(error){
+  $("ordersList").innerHTML=
+   '<div class="empty">Unable to load orders. Please login again.</div>';
+  return;
+ }
+
  const orders=data?.orders||[];
- if(!orders.length){$("ordersList").innerHTML='<div class="empty">No orders yet. Start ordering your favorite food!</div>';return}
+
+ if(!orders.length){
+  $("ordersList").innerHTML=
+   '<div class="empty">No orders yet. Start ordering your favorite food!</div>';
+  return;
+ }
+
  $("ordersList").innerHTML=orders.slice().reverse().map(o=>`
   <article class="order-card">
    <div class="order-top">
     <span class="order-id">ORDER #${esc(String(o.id).slice(0,8).toUpperCase())}</span>
     <span class="status">${esc(o.status)}</span>
    </div>
-   <div class="order-meta">${esc(o.date)} · ${esc(o.payment||"")}</div>
-   <div class="order-items">${(o.items||[]).map(i=>`${esc(i.name)} × ${esc(i.qty)} — ${peso(i.price*i.qty)}`).join("<br>")}</div>
-   ${o.note?`<div class="order-meta">Note: ${esc(o.note)}</div>`:""}
-   <div class="order-total">Total: ${peso(o.total)}</div>
-  </article>`).join("");
-}
-$("viewOrderBtn").addEventListener("click",()=>{closeModal("successModal");setPanel("ordersPanel")});
 
+   <div class="order-meta">${esc(o.date)} · ${esc(o.payment||"")}</div>
+
+   <div class="order-items">
+    ${(o.items||[]).map(i=>
+     `${esc(i.name)} × ${esc(i.qty)} — ${peso(i.price*i.qty)}`
+    ).join("<br>")}
+   </div>
+
+   ${o.note?`<div class="order-meta">Note: ${esc(o.note)}</div>`:""}
+
+   <div class="order-total">Total: ${peso(o.total)}</div>
+  </article>
+ `).join("");
+}
+
+$("viewOrderBtn").addEventListener("click",()=>{
+ closeModal("successModal");
+ setPanel("ordersPanel");
+});
+
+/* START WEBSITE */
 async function init(){
  await restoreCustomer();
  await loadMenu();
- renderCart();renderAccount();
+ renderCart();
+ renderAccount();
 }
+
 init();
 </script>
 </body>
