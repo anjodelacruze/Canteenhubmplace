@@ -103,10 +103,16 @@ td{font-weight:500}
 .modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
 .notice{padding:12px;border-radius:10px;background:var(--light);color:var(--green);font-size:12px;margin-bottom:14px;display:none}
 .notice.error{background:#fff0f0;color:#b83232}
-.menu-actions{display:flex;gap:6px}
+.menu-actions{display:flex;gap:6px;flex-wrap:wrap}
 .mobile-menu{display:none;border:0;background:var(--light);color:var(--dark);border-radius:9px;padding:9px}
-.loading{padding:30px;text-align:center;color:var(--muted);font-size:13px}
 .food-thumb{width:48px;height:48px;object-fit:cover;border-radius:10px;background:#edf3ef;vertical-align:middle}
+.category-list{display:flex;gap:8px;flex-wrap:wrap}
+.category-chip{display:flex;align-items:center;gap:8px;background:#f2f8f4;border:1px solid var(--line);padding:8px 10px;border-radius:9px;font-size:12px;font-weight:700}
+.category-chip button{border:0;border-radius:6px;padding:5px 7px;font-size:10px;font-weight:800}
+.category-chip .edit-cat{background:#e4f1e9;color:var(--green)}
+.category-chip .delete-cat{background:#fff0f0;color:var(--red)}
+.add-category{display:flex;gap:8px;flex-wrap:wrap}
+.add-category input{flex:1;min-width:150px;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:12px}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
 .sidebar{width:265px;transform:translateX(-100%);transition:.25s}
@@ -190,8 +196,22 @@ h1{font-size:21px}
 </section>
 
 <section class="section" id="page-menu">
-<div class="welcome"><div><h1>Menu Management</h1><div class="sub">Add, update and manage your food items.</div></div><button class="btn" onclick="openMenuModal()">＋ Add item</button></div>
+<div class="welcome"><div><h1>Menu Management</h1><div class="sub">Manage categories and food items.</div></div><button class="btn" onclick="openMenuModal()">＋ Add item</button></div>
+
 <div class="panel">
+<div class="panel-head">
+<div><h3>Category Management</h3><p>Add, rename or delete your menu categories.</p></div>
+</div>
+<form class="add-category" id="categoryForm">
+<input id="newCategoryName" placeholder="Enter new category name..." maxlength="60" required>
+<button class="btn" type="submit" id="addCategoryBtn">＋ Add Category</button>
+</form>
+<div style="height:14px"></div>
+<div class="category-list" id="categoryList"><div class="empty">Loading categories...</div></div>
+</div>
+
+<div class="panel">
+<div class="panel-head"><div><h3>Menu Items</h3><p>Add, edit, disable or permanently delete menu items.</p></div></div>
 <div class="toolbar"><input id="menuSearch" placeholder="Search menu item..."><select id="canteenFilter"><option value="">All canteens</option><option>Canteen 1</option><option>Canteen 2</option></select></div>
 <div class="table-wrap"><table><thead><tr><th>PHOTO</th><th>ITEM</th><th>CANTEEN</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th>AVAILABILITY</th><th>ACTIONS</th></tr></thead><tbody id="menuTable"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div>
 </div>
@@ -228,7 +248,7 @@ h1{font-size:21px}
 <input type="hidden" id="itemId">
 <div class="field"><label>ITEM NAME</label><input id="itemName" required maxlength="100"></div>
 <div class="field"><label>CANTEEN</label><select id="itemCanteen"><option>Canteen 1</option><option>Canteen 2</option></select></div>
-<div class="field"><label>CATEGORY</label><input id="itemCategory" placeholder="Meals, Drinks, Snacks"></div>
+<div class="field"><label>CATEGORY</label><select id="itemCategory" required><option value="">Select category first</option></select><small>Manage categories in the Category Management section.</small></div>
 <div class="field"><label>DESCRIPTION</label><input id="itemDescription"></div>
 <div class="field"><label>PRICE (₱)</label><input id="itemPrice" type="number" min="0" step="0.01" required></div>
 <div class="field">
@@ -247,7 +267,6 @@ h1{font-size:21px}
 </div>
 
 <script>
-/* SUPABASE CONNECTION */
 const SUPABASE_URL="https://gnshodnqpxuxupfvnkoc.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -255,6 +274,7 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let allOrders=[];
 let allMenu=[];
 let allStaff=[];
+let allCategories=[];
 let selectedMenuImage=null;
 
 const money=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -296,7 +316,7 @@ const titles={overview:"Overview",orders:"Customer Orders",menu:"Menu Management
 document.getElementById("pageTitle").textContent=titles[name]||"Dashboard";
 document.getElementById("sidebar").classList.remove("open");
 if(name==="orders")renderOrders();
-if(name==="menu")renderMenu();
+if(name==="menu"){loadCategories();renderMenu();}
 if(name==="staff")loadStaff();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
@@ -304,7 +324,7 @@ document.getElementById("menuToggle").onclick=()=>document.getElementById("sideb
 
 async function loadDashboard(){
 document.getElementById("todayDate").textContent=new Date().toLocaleDateString("en-PH",{dateStyle:"full"});
-await Promise.all([loadOrders(),loadMenu(),loadStaff()]);
+await Promise.all([loadOrders(),loadMenu(),loadCategories(),loadStaff()]);
 }
 
 async function loadOrders(){
@@ -355,6 +375,7 @@ await loadOrders();
 document.getElementById("orderSearch").addEventListener("input",renderOrders);
 document.getElementById("orderFilter").addEventListener("change",renderOrders);
 
+/* MENU */
 async function loadMenu(){
 const {data,error}=await db.from("menu_items").select("*").order("name");
 if(error){notice("Menu could not be loaded: "+error.message,true);return;}
@@ -371,25 +392,129 @@ document.getElementById("menuTable").innerHTML=rows.length?rows.map(m=>`
 <tr>
 <td>${m.image_url?`<img class="food-thumb" src="${safe(m.image_url)}" alt="${safe(m.name)}" loading="lazy">`:`<span class="food-thumb" style="display:grid;place-items:center">🍱</span>`}</td>
 <td><strong>${safe(m.name)}</strong></td>
-<td>${safe(m.canteen)}</td>
+<td>${safe(m.canteen||"—")}</td>
 <td>${safe(m.category||"—")}</td>
 <td>${money(m.price)}</td>
 <td>${m.track_stock?safe(m.stock_qty):"Not tracked"}</td>
 <td><span class="status ${m.available?"Ready":"Cancelled"}">${m.available?"Available":"Unavailable"}</span></td>
-<td><div class="menu-actions"><button class="btn secondary" onclick="editMenu('${safe(m.id)}')">Edit</button><button class="btn ${m.available?"danger":"secondary"}" onclick="toggleMenu('${safe(m.id)}',${!m.available})">${m.available?"Disable":"Enable"}</button></div></td>
+<td><div class="menu-actions">
+<button class="btn secondary" onclick="editMenu('${safe(m.id)}')">Edit</button>
+<button class="btn ${m.available?"danger":"secondary"}" onclick="toggleMenu('${safe(m.id)}',${!m.available})">${m.available?"Disable":"Enable"}</button>
+<button class="btn danger" onclick="deleteMenu('${safe(m.id)}')">Delete</button>
+</div></td>
 </tr>`).join(""):`<tr><td colspan="8" class="empty">No menu items found.</td></tr>`;
 }
 document.getElementById("menuSearch").addEventListener("input",renderMenu);
 document.getElementById("canteenFilter").addEventListener("change",renderMenu);
 
+/* CATEGORY MANAGEMENT */
+async function loadCategories(){
+const {data,error}=await db.from("menu_categories").select("*").order("sort_order").order("name");
+if(error){
+document.getElementById("categoryList").innerHTML=`<div class="empty">Could not load categories: ${safe(error.message)}</div>`;
+notice("Categories could not be loaded: "+error.message,true);
+return;
+}
+allCategories=data||[];
+renderCategories();
+refreshCategoryDropdown();
+}
+
+function renderCategories(){
+const el=document.getElementById("categoryList");
+if(!allCategories.length){
+el.innerHTML='<div class="empty">No categories yet. Add your first category above.</div>';
+return;
+}
+el.innerHTML=allCategories.map(c=>`
+<div class="category-chip">
+<span>${safe(c.name)}</span>
+<button class="edit-cat" onclick="editCategory('${safe(c.id)}')">Edit</button>
+<button class="delete-cat" onclick="deleteCategory('${safe(c.id)}')">Delete</button>
+</div>`).join("");
+}
+
+function refreshCategoryDropdown(selected=""){
+const select=document.getElementById("itemCategory");
+select.innerHTML='<option value="">Select category</option>'+allCategories.map(c=>
+`<option value="${safe(c.name)}">${safe(c.name)}</option>`).join("");
+if(selected)select.value=selected;
+}
+
+document.getElementById("categoryForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const input=document.getElementById("newCategoryName");
+const button=document.getElementById("addCategoryBtn");
+const name=input.value.trim();
+if(!name)return;
+if(allCategories.some(c=>c.name.toLowerCase()===name.toLowerCase())){
+notice("This category already exists.",true);return;
+}
+button.disabled=true;button.textContent="Adding...";
+try{
+const {error}=await db.from("menu_categories").insert({name});
+if(error)throw error;
+input.value="";
+notice("Category added successfully.");
+await loadCategories();
+}catch(err){notice("Could not add category: "+err.message,true);}
+finally{button.disabled=false;button.textContent="＋ Add Category";}
+});
+
+async function editCategory(id){
+const category=allCategories.find(c=>String(c.id)===String(id));
+if(!category)return;
+const newName=prompt("Enter the new category name:",category.name);
+if(newName===null)return;
+const name=newName.trim();
+if(!name){notice("Category name cannot be empty.",true);return;}
+if(name.toLowerCase()===category.name.toLowerCase())return;
+if(allCategories.some(c=>c.id!==id&&c.name.toLowerCase()===name.toLowerCase())){
+notice("A category with that name already exists.",true);return;
+}
+if(!confirm(`Rename "${category.name}" to "${name}"? Menu items under this category will also be updated.`))return;
+try{
+const {error:itemError}=await db.from("menu_items").update({category:name,updated_at:new Date().toISOString()}).eq("category",category.name);
+if(itemError)throw itemError;
+const {error:catError}=await db.from("menu_categories").update({name}).eq("id",id);
+if(catError){
+await db.from("menu_items").update({category:category.name}).eq("category",name);
+throw catError;
+}
+notice("Category renamed successfully.");
+await Promise.all([loadCategories(),loadMenu()]);
+}catch(err){notice("Could not rename category: "+err.message,true);}
+}
+
+async function deleteCategory(id){
+const category=allCategories.find(c=>String(c.id)===String(id));
+if(!category)return;
+const {count,error:countError}=await db.from("menu_items").select("id",{count:"exact",head:true}).eq("category",category.name);
+if(countError){notice("Could not check category usage: "+countError.message,true);return;}
+if(count>0){
+notice(`Cannot delete "${category.name}". It still has ${count} menu item(s). Move or delete those menu items first.`,true);
+return;
+}
+if(!confirm(`Delete category "${category.name}"? This cannot be undone.`))return;
+const {error}=await db.from("menu_categories").delete().eq("id",id);
+if(error){notice("Could not delete category: "+error.message,true);return;}
+notice("Category deleted successfully.");
+await loadCategories();
+}
+
+/* MENU FORM */
 function openMenuModal(item=null){
+if(!allCategories.length){
+notice("Please add a category first before adding a menu item.",true);
+return;
+}
 document.getElementById("menuForm").reset();
 selectedMenuImage=null;
 document.getElementById("itemId").value=item?.id||"";
 document.getElementById("modalTitle").textContent=item?"Edit menu item":"Add menu item";
 document.getElementById("itemName").value=item?.name||"";
 document.getElementById("itemCanteen").value=item?.canteen||"Canteen 1";
-document.getElementById("itemCategory").value=item?.category||"";
+refreshCategoryDropdown(item?.category||"");
 document.getElementById("itemDescription").value=item?.description||"";
 document.getElementById("itemPrice").value=item?.price??"";
 document.getElementById("itemImage").value=item?.image_url||"";
@@ -411,6 +536,16 @@ selectedMenuImage=null;
 function editMenu(id){
 const item=allMenu.find(m=>String(m.id)===String(id));
 if(item)openMenuModal(item);
+}
+
+async function deleteMenu(id){
+const item=allMenu.find(m=>String(m.id)===String(id));
+if(!item)return;
+if(!confirm(`Permanently delete "${item.name}" from the menu? This cannot be undone.`))return;
+const {error}=await db.from("menu_items").delete().eq("id",id);
+if(error){notice("Could not delete menu item: "+error.message,true);return;}
+notice("Menu item deleted successfully.");
+await loadMenu();
 }
 
 document.getElementById("itemImageFile").addEventListener("change",e=>{
@@ -460,7 +595,7 @@ imageUrl=publicData.publicUrl;
 const item={
 name:document.getElementById("itemName").value.trim(),
 canteen:document.getElementById("itemCanteen").value,
-category:document.getElementById("itemCategory").value.trim()||null,
+category:document.getElementById("itemCategory").value,
 description:document.getElementById("itemDescription").value.trim()||null,
 price:Number(document.getElementById("itemPrice").value),
 image_url:imageUrl,
@@ -469,6 +604,7 @@ track_stock:document.getElementById("itemTrackStock").checked,
 stock_qty:Number(document.getElementById("itemStock").value||0),
 updated_at:new Date().toISOString()
 };
+if(!item.category)throw new Error("Please select a category.");
 
 const result=id
 ?await db.from("menu_items").update(item).eq("id",id)
@@ -496,6 +632,7 @@ notice("Menu availability updated.");
 await loadMenu();
 }
 
+/* STAFF */
 async function loadStaff(){
 const {data,error}=await db.rpc("pos_staff_list");
 if(error){
@@ -521,6 +658,7 @@ notice("Staff role assigned successfully.");
 await loadStaff();
 };
 
+/* REPORTS */
 function dateInput(d){return d.toISOString().slice(0,10);}
 const today=new Date();
 const weekAgo=new Date();weekAgo.setDate(today.getDate()-6);
