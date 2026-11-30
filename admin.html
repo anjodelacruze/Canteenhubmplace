@@ -236,7 +236,13 @@ td{font-weight:500}
       <div class="field"><label>CATEGORY</label><input id="itemCategory" placeholder="Meals, Drinks, Snacks"></div>
       <div class="field"><label>DESCRIPTION</label><input id="itemDescription"></div>
       <div class="field"><label>PRICE (₱)</label><input id="itemPrice" type="number" min="0" step="0.01" required></div>
-      <div class="field"><label>IMAGE URL (optional)</label><input id="itemImage" type="url" placeholder="https://..."></div>
+    <div class="field">
+  <label>UPLOAD FOOD PHOTO</label>
+  <input id="itemImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+  <small>JPG, PNG, WEBP or GIF · Maximum 5 MB</small>
+  <img id="itemImagePreview" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;display:none;margin-top:10px" alt="Food preview">
+  <input id="itemImage" type="hidden">
+</div>
       <div class="field"><label><input id="itemAvailable" type="checkbox" checked style="width:auto"> Available for ordering</label></div>
       <div class="field"><label><input id="itemTrackStock" type="checkbox" style="width:auto"> Track stock quantity</label></div>
       <div class="field"><label>STOCK QUANTITY</label><input id="itemStock" type="number" min="0" step="1" value="0"></div>
