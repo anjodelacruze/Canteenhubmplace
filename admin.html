@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#124c37">
+<title>Canteen Hub | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --green:#17895c;--dark:#124c37;--light:#e8f6ee;
+  --bg:#f4f8f6;--white:#fff;--text:#183b2d;
+  --muted:#819087;--line:#e7eee9;--red:#dc4545;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,sans-serif;color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{min-height:100vh}
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:245px;
+  background:var(--dark);color:white;padding:22px 16px;
+  display:flex;flex-direction:column;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 7px 27px}
+.logo{width:43px;height:43px;border-radius:13px;background:white;color:var(--green);display:grid;place-items:center;font-weight:900;font-size:17px}
+.brand strong{font-family:Poppins;font-size:15px}
+.brand small{display:block;color:#b7d8c7;font-size:10px;margin-top:3px;letter-spacing:1px}
+.nav-label{font-size:10px;color:#9bc5ad;font-weight:800;letter-spacing:1.5px;padding:13px 10px 8px}
+.nav button{
+  display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;
+  border:0;border-radius:11px;background:transparent;color:#d8e9df;
+  text-align:left;font-size:13px;font-weight:600;margin:3px 0;
+}
+.nav button.active,.nav button:hover{background:#ffffff19;color:white}
+.nav-icon{width:21px;text-align:center;font-size:17px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff20;padding-top:16px}
+.admin-tag{font-size:11px;color:#c0ddca;margin:0 0 12px;padding-left:8px}
+.logout{width:100%;padding:12px;border:1px solid #ffffff30;background:#ffffff10;color:white;border-radius:10px;font-weight:700}
+.main{margin-left:245px;min-height:100vh}
+.topbar{
+  height:70px;background:white;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 30px;
+  position:sticky;top:0;z-index:10;
+}
+.top-title{font-weight:800;font-family:Poppins;font-size:16px}
+.top-right{display:flex;align-items:center;gap:12px}
+.role-pill{background:var(--light);color:var(--green);padding:8px 12px;border-radius:30px;font-size:11px;font-weight:800}
+.avatar{width:35px;height:35px;border-radius:50%;background:var(--dark);color:white;display:grid;place-items:center;font-weight:800}
+.content{padding:28px;max-width:1400px;margin:auto}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+h1{font-family:Poppins;font-size:24px;margin:0 0 5px}
+.sub{font-size:13px;color:var(--muted)}
+.date-label{font-size:12px;color:var(--muted);background:white;border:1px solid var(--line);padding:10px 13px;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:18px}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-icon{width:37px;height:37px;border-radius:11px;background:var(--light);display:grid;place-items:center;font-size:18px}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:15px}
+.stat-value{font-size:23px;font-weight:800;margin-top:5px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:18px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
+.panel-head h3{font-family:Poppins;font-size:15px;margin:0}
+.panel-head p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:white;font-weight:700;font-size:12px}
+.btn.secondary{background:var(--light);color:var(--green)}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.dark{background:var(--dark)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select,.field input,.field select{
+  border:1px solid var(--line);background:#fbfdfb;border-radius:9px;
+  padding:11px 12px;outline:none;color:var(--text);font-size:12px;min-width:0;
+}
+.toolbar input{flex:1;min-width:140px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:.5px;background:#f8faf8}
+th,td{padding:13px 11px;border-bottom:1px solid var(--line)}
+td{font-weight:500}
+.status{padding:6px 9px;border-radius:30px;font-size:10px;font-weight:800;display:inline-block;background:#edf3ef;color:#63766b}
+.status.Pending{background:#fff4df;color:#a56a08}
+.status.Confirmed{background:#e9f2ff;color:#2868b2}
+.status.Preparing{background:#f0eaff;color:#7751b6}
+.status.Ready{background:#e5f8ee;color:#16844f}
+.status.Completed{background:#e8f6ee;color:#17895c}
+.status.Cancelled{background:#fff0f0;color:#c33}
+.section{display:none}
+.section.active{display:block}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.modal-bg{display:none;position:fixed;inset:0;background:#0b241a88;z-index:50;align-items:center;justify-content:center;padding:18px}
+.modal-bg.show{display:flex}
+.modal{width:100%;max-width:440px;background:white;border-radius:17px;padding:22px;max-height:90vh;overflow:auto}
+.modal h3{font-family:Poppins;margin:0 0 17px}
+.field{margin:13px 0}
+.field label{display:block;font-size:11px;font-weight:800;margin-bottom:7px}
+.field input,.field select{width:100%;padding:13px}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
+.notice{padding:12px;border-radius:10px;background:var(--light);color:var(--green);font-size:12px;margin-bottom:14px;display:none}
+.notice.error{background:#fff0f0;color:#b83232}
+.menu-actions{display:flex;gap:6px}
+.mobile-menu{display:none;border:0;background:var(--light);color:var(--dark);border-radius:9px;padding:9px}
+.loading{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+  .sidebar{width:265px;transform:translateX(-100%);transition:.25s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .topbar{height:62px;padding:0 15px}
+  .mobile-menu{display:block}
+  .content{padding:19px 14px}
+  .welcome{align-items:flex-start}
+  h1{font-size:21px}
+  .date-label{display:none}
+  .stats{gap:10px}
+  .stat{padding:14px}
+  .stat-value{font-size:19px}
+  .panel{padding:14px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">CH</div>
+    <div><strong>CANTEEN HUB</strong><small>MPLACE MANAGEMENT</small></div>
+  </div>
+
+  <div class="nav-label">MAIN MENU</div>
+  <nav class="nav">
+    <button class="active" data-page="overview"><span class="nav-icon">▦</span> Overview</button>
+    <button data-page="orders"><span class="nav-icon">▤</span> Customer Orders</button>
+    <button data-page="menu"><span class="nav-icon">☷</span> Menu Management</button>
+    <button data-page="staff"><span class="nav-icon">♙</span> Staff Management</button>
+    <button data-page="reports"><span class="nav-icon">▥</span> Sales Reports</button>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <p class="admin-tag">🔐 Administrator Access</p>
+    <button class="logout" id="logoutBtn">↪ Sign out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="mobile-menu" id="menuToggle">☰</button>
+      <div class="top-title" id="pageTitle">Overview</div>
+    </div>
+    <div class="top-right">
+      <span class="role-pill">ADMINISTRATOR</span>
+      <div class="avatar">A</div>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="notice" id="notice"></div>
+
+    <section class="section active" id="page-overview">
+      <div class="welcome">
+        <div>
+          <h1>Good day, Admin 👋</h1>
+          <div class="sub">Here's what's happening in your canteen today.</div>
+        </div>
+        <div class="date-label" id="todayDate"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-top"><span class="stat-label">TODAY'S SALES</span><span class="stat-icon">₱</span></div><div class="stat-value" id="todaySales">₱0.00</div></div>
+        <div class="stat"><div class="stat-top"><span class="stat-label">TOTAL ORDERS</span><span class="stat-icon">🛍️</span></div><div class="stat-value" id="todayOrders">0</div></div>
+        <div class="stat"><div class="stat-top"><span class="stat-label">MENU ITEMS</span><span class="stat-icon">🍱</span></div><div class="stat-value" id="menuCount">0</div></div>
+        <div class="stat"><div class="stat-top"><span class="stat-label">ACTIVE STAFF</span><span class="stat-icon">👥</span></div><div class="stat-value" id="staffCount">0</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h3>Recent Orders</h3><p>Latest customer and POS transactions</p></div><button class="btn secondary" onclick="showPage('orders')">View all</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>SOURCE</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody id="recentOrders"><tr><td colspan="5" class="empty">Loading orders...</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-orders">
+      <div class="welcome"><div><h1>Customer Orders</h1><div class="sub">Monitor and update order status.</div></div></div>
+      <div class="panel">
+        <div class="toolbar">
+          <input id="orderSearch" placeholder="Search customer or order ID...">
+          <select id="orderFilter"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Preparing</option><option>Ready</option><option>Completed</option><option>Cancelled</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>PHONE</th><th>SOURCE</th><th>PAYMENT</th><th>TOTAL</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody id="ordersTable"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-menu">
+      <div class="welcome"><div><h1>Menu Management</h1><div class="sub">Add, update and manage your food items.</div></div><button class="btn" onclick="openMenuModal()">＋ Add item</button></div>
+      <div class="panel">
+        <div class="toolbar"><input id="menuSearch" placeholder="Search menu item..."><select id="canteenFilter"><option value="">All canteens</option><option>Canteen 1</option><option>Canteen 2</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>ITEM</th><th>CANTEEN</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th>AVAILABILITY</th><th>ACTIONS</th></tr></thead><tbody id="menuTable"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-staff">
+      <div class="welcome"><div><h1>Staff Management</h1><div class="sub">View and assign existing staff accounts.</div></div></div>
+      <div class="panel">
+        <div class="notice" style="display:block">Staff accounts must first exist in Supabase Authentication. This page assigns an existing account as Manager or Cashier; it does not create Auth accounts.</div>
+        <div class="toolbar"><input id="staffEmail" type="email" placeholder="Existing staff email"><select id="staffRole"><option value="cashier">Cashier</option><option value="manager">Manager</option></select><button class="btn" id="assignStaffBtn">Assign role</button></div>
+        <div class="table-wrap"><table><thead><tr><th>EMAIL</th><th>ROLE</th><th>STATUS</th></tr></thead><tbody id="staffTable"><tr><td colspan="3" class="empty">Loading staff...</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section" id="page-reports">
+      <div class="welcome"><div><h1>Sales Reports</h1><div class="sub">Sales summary from recorded orders.</div></div></div>
+      <div class="panel">
+        <div class="toolbar"><label style="font-size:11px;align-self:center">From <input type="date" id="reportStart"></label><label style="font-size:11px;align-self:center">To <input type="date" id="reportEnd"></label><button class="btn" id="runReport">Generate report</button></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">COMPLETED SALES</div><div class="stat-value" id="reportSales">₱0.00</div></div>
+          <div class="stat"><div class="stat-label">COMPLETED ORDERS</div><div class="stat-value" id="reportOrders">0</div></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDER ID</th><th>SOURCE</th><th>PAYMENT</th><th>AMOUNT</th></tr></thead><tbody id="reportTable"><tr><td colspan="5" class="empty">Choose a date range and generate report.</td></tr></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+
+<div class="modal-bg" id="menuModal">
+  <div class="modal">
+    <h3 id="modalTitle">Add menu item</h3>
+    <form id="menuForm">
+      <input type="hidden" id="itemId">
+      <div class="field"><label>ITEM NAME</label><input id="itemName" required maxlength="100"></div>
+      <div class="field"><label>CANTEEN</label><select id="itemCanteen"><option>Canteen 1</option><option>Canteen 2</option></select></div>
+      <div class="field"><label>CATEGORY</label><input id="itemCategory" placeholder="Meals, Drinks, Snacks"></div>
+      <div class="field"><label>DESCRIPTION</label><input id="itemDescription"></div>
+      <div class="field"><label>PRICE (₱)</label><input id="itemPrice" type="number" min="0" step="0.01" required></div>
+      <div class="field"><label>IMAGE URL (optional)</label><input id="itemImage" type="url" placeholder="https://..."></div>
+      <div class="field"><label><input id="itemAvailable" type="checkbox" checked style="width:auto"> Available for ordering</label></div>
+      <div class="field"><label><input id="itemTrackStock" type="checkbox" style="width:auto"> Track stock quantity</label></div>
+      <div class="field"><label>STOCK QUANTITY</label><input id="itemStock" type="number" min="0" step="1" value="0"></div>
+      <div class="modal-actions"><button type="button" class="btn secondary" onclick="closeMenuModal()">Cancel</button><button class="btn" type="submit">Save item</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* SUPABASE CONNECTION */
+const SUPABASE_URL = "https://gnshodnqpxuxupfvnkoc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let allOrders = [];
+let allMenu = [];
+let allStaff = [];
+
+const money = n => "₱" + Number(n || 0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const safe = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateText = d => d ? new Date(d).toLocaleString("en-PH",{dateStyle:"medium",timeStyle:"short"}) : "—";
+
+function notice(text,error=false){
+  const el=document.getElementById("notice");
+  el.textContent=text;
+  el.className="notice"+(error?" error":"");
+  el.style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function requireAdmin(){
+  const {data:{session},error}=await db.auth.getSession();
+  if(error || !session){
+    location.replace("login.html");
+    return false;
+  }
+  const {data, error:roleError}=await db.rpc("pos_my_role");
+  if(roleError){
+    document.body.innerHTML="<div style='padding:30px;font-family:Arial'><h2>Unable to verify account role</h2><p>"+safe(roleError.message)+"</p><a href='login.html'>Return to login</a></div>";
+    return false;
+  }
+  let role="";
+  if(typeof data==="string") role=data.toLowerCase();
+  else if(Array.isArray(data)) role=String(data[0]?.role || data[0]?.pos_my_role || "").toLowerCase();
+  else if(data && typeof data==="object") role=String(data.role || data.pos_my_role || "").toLowerCase();
+
+  if(role!=="admin"){
+    document.body.innerHTML="<div style='padding:30px;font-family:Arial'><h2>Access denied</h2><p>This page is for Admin accounts only.</p><a href='login.html'>Go to login</a></div>";
+    return false;
+  }
+  return true;
+}
+
+function showPage(name){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  const titles={overview:"Overview",orders:"Customer Orders",menu:"Menu Management",staff:"Staff Management",reports:"Sales Reports"};
+  document.getElementById("pageTitle").textContent=titles[name] || "Dashboard";
+  document.getElementById("sidebar").classList.remove("open");
+  if(name==="orders") renderOrders();
+  if(name==="menu") renderMenu();
+  if(name==="staff") loadStaff();
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.getElementById("menuToggle").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+
+async function loadDashboard(){
+  document.getElementById("todayDate").textContent=new Date().toLocaleDateString("en-PH",{dateStyle:"full"});
+  await Promise.all([loadOrders(),loadMenu(),loadStaff()]);
+}
+
+async function loadOrders(){
+  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(500);
+  if(error){notice("Orders could not be loaded: "+error.message,true);return;}
+  allOrders=data||[];
+  renderOrders();
+  renderRecent();
+  const today=new Date();today.setHours(0,0,0,0);
+  const todays=allOrders.filter(o=>new Date(o.created_at)>=today);
+  const completed=todays.filter(o=>o.status==="Completed");
+  document.getElementById("todaySales").textContent=money(completed.reduce((s,o)=>s+Number(o.total||0),0));
+  document.getElementById("todayOrders").textContent=todays.length;
+}
+
+function renderRecent(){
+  const rows=allOrders.slice(0,6);
+  document.getElementById("recentOrders").innerHTML=rows.length?rows.map(o=>`
+    <tr><td>#${safe(String(o.id).slice(0,8))}</td><td>${safe(o.customer_name||"Walk-in")}</td>
+    <td>${safe(o.source||"Online")}</td><td>${money(o.total)}</td>
+    <td><span class="status ${safe(o.status)}">${safe(o.status)}</span></td></tr>`).join(""):`<tr><td colspan="5" class="empty">No orders found.</td></tr>`;
+}
+
+function renderOrders(){
+  const q=(document.getElementById("orderSearch")?.value||"").toLowerCase();
+  const status=document.getElementById("orderFilter")?.value||"";
+  const rows=allOrders.filter(o=>
+    (!status||o.status===status) &&
+    (!q||String(o.id).toLowerCase().includes(q)||String(o.customer_name||"").toLowerCase().includes(q)||String(o.customer_phone||"").includes(q))
+  );
+  document.getElementById("ordersTable").innerHTML=rows.length?rows.map(o=>`
+    <tr>
+      <td>#${safe(String(o.id).slice(0,8))}<br><small>${dateText(o.created_at)}</small></td>
+      <td>${safe(o.customer_name||"Walk-in")}</td><td>${safe(o.customer_phone||"—")}</td>
+      <td>${safe(o.source||"Online")}</td><td>${safe(o.payment||"Cash")}</td><td>${money(o.total)}</td>
+      <td><span class="status ${safe(o.status)}">${safe(o.status)}</span></td>
+      <td><select onchange="updateOrder('${safe(o.id)}',this.value)" style="padding:7px;border:1px solid #e7eee9;border-radius:7px;font-size:11px">
+        ${["Pending","Confirmed","Preparing","Ready","Completed","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+      </select></td>
+    </tr>`).join(""):`<tr><td colspan="8" class="empty">No matching orders.</td></tr>`;
+}
+
+async function updateOrder(id,status){
+  const {error}=await db.from("orders").update({status,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error){notice("Could not update order: "+error.message,true);return;}
+  notice("Order status updated.");
+  await loadOrders();
+}
+
+document.getElementById("orderSearch").addEventListener("input",renderOrders);
+document.getElementById("orderFilter").addEventListener("change",renderOrders);
+
+async function loadMenu(){
+  const {data,error}=await db.from("menu_items").select("*").order("name");
+  if(error){notice("Menu could not be loaded: "+error.message,true);return;}
+  allMenu=data||[];
+  document.getElementById("menuCount").textContent=allMenu.length;
+  renderMenu();
+}
+
+function renderMenu(){
+  const q=(document.getElementById("menuSearch")?.value||"").toLowerCase();
+  const canteen=document.getElementById("canteenFilter")?.value||"";
+  const rows=allMenu.filter(m=>(!canteen||m.canteen===canteen)&&(!q||m.name.toLowerCase().includes(q)));
+  document.getElementById("menuTable").innerHTML=rows.length?rows.map(m=>`
+    <tr><td><strong>${safe(m.name)}</strong></td><td>${safe(m.canteen)}</td>
+    <td>${safe(m.category||"—")}</td><td>${money(m.price)}</td>
+    <td>${m.track_stock?safe(m.stock_qty):"Not tracked"}</td>
+    <td><span class="status ${m.available?"Ready":"Cancelled"}">${m.available?"Available":"Unavailable"}</span></td>
+    <td><div class="menu-actions"><button class="btn secondary" onclick="editMenu('${m.id}')">Edit</button><button class="btn ${m.available?"danger":"secondary"}" onclick="toggleMenu('${m.id}',${!m.available})">${m.available?"Disable":"Enable"}</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">No menu items found.</td></tr>`;
+}
+document.getElementById("menuSearch").addEventListener("input",renderMenu);
+document.getElementById("canteenFilter").addEventListener("change",renderMenu);
+
+function openMenuModal(item=null){
+  document.getElementById("menuForm").reset();
+  document.getElementById("itemId").value=item?.id||"";
+  document.getElementById("modalTitle").textContent=item?"Edit menu item":"Add menu item";
+  document.getElementById("itemName").value=item?.name||"";
+  document.getElementById("itemCanteen").value=item?.canteen||"Canteen 1";
+  document.getElementById("itemCategory").value=item?.category||"";
+  document.getElementById("itemDescription").value=item?.description||"";
+  document.getElementById("itemPrice").value=item?.price??"";
+  document.getElementById("itemImage").value=item?.image_url||"";
+  document.getElementById("itemAvailable").checked=item?.available??true;
+  document.getElementById("itemTrackStock").checked=item?.track_stock??false;
+  document.getElementById("itemStock").value=item?.stock_qty??0;
+  document.getElementById("menuModal").classList.add("show");
+}
+function closeMenuModal(){document.getElementById("menuModal").classList.remove("show")}
+function editMenu(id){const item=allMenu.find(m=>m.id===id);if(item)openMenuModal(item)}
+
+document.getElementById("menuForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id=document.getElementById("itemId").value;
+  const item={
+    name:document.getElementById("itemName").value.trim(),
+    canteen:document.getElementById("itemCanteen").value,
+    category:document.getElementById("itemCategory").value.trim()||null,
+    description:document.getElementById("itemDescription").value.trim()||null,
+    price:Number(document.getElementById("itemPrice").value),
+    image_url:document.getElementById("itemImage").value.trim()||null,
+    available:document.getElementById("itemAvailable").checked,
+    track_stock:document.getElementById("itemTrackStock").checked,
+    stock_qty:Number(document.getElementById("itemStock").value||0),
+    updated_at:new Date().toISOString()
+  };
+  const result=id?await db.from("menu_items").update(item).eq("id",id):await db.from("menu_items").insert(item);
+  if(result.error){notice("Could not save menu item: "+result.error.message,true);return;}
+  closeMenuModal();notice(id?"Menu item updated.":"Menu item added.");await loadMenu();
+});
+
+async function toggleMenu(id,available){
+  const {error}=await db.from("menu_items").update({available,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error){notice("Could not update availability: "+error.message,true);return;}
+  notice("Menu availability updated.");await loadMenu();
+}
+
+async function loadStaff(){
+  const {data,error}=await db.rpc("pos_staff_list");
+  if(error){
+    document.getElementById("staffTable").innerHTML=`<tr><td colspan="3" class="empty">Staff list unavailable: ${safe(error.message)}</td></tr>`;
+    return;
+  }
+  allStaff=Array.isArray(data)?data:[];
+  document.getElementById("staffCount").textContent=allStaff.filter(s=>s.active!==false).length;
+  document.getElementById("staffTable").innerHTML=allStaff.length?allStaff.map(s=>`
+    <tr><td>${safe(s.email||s.user_email||"Staff account")}</td>
+    <td><span class="role-pill">${safe(s.role||"—").toUpperCase()}</span></td>
+    <td><span class="status ${s.active===false?"Cancelled":"Ready"}">${s.active===false?"Inactive":"Active"}</span></td></tr>`).join(""):`<tr><td colspan="3" class="empty">No staff assigned yet.</td></tr>`;
+}
+
+document.getElementById("assignStaffBtn").onclick=async()=>{
+  const email=document.getElementById("staffEmail").value.trim();
+  const role=document.getElementById("staffRole").value;
+  if(!email){notice("Enter the existing staff email.",true);return;}
+  const {error}=await db.rpc("pos_assign_staff",{p_email:email,p_role:role,p_active:true});
+  if(error){notice("Could not assign staff: "+error.message,true);return;}
+  document.getElementById("staffEmail").value="";
+  notice("Staff role assigned successfully.");
+  await loadStaff();
+};
+
+function dateInput(d){return d.toISOString().slice(0,10)}
+const today=new Date();
+const weekAgo=new Date();weekAgo.setDate(today.getDate()-6);
+document.getElementById("reportStart").value=dateInput(weekAgo);
+document.getElementById("reportEnd").value=dateInput(today);
+
+document.getElementById("runReport").onclick=()=>{
+  const start=document.getElementById("reportStart").value;
+  const end=document.getElementById("reportEnd").value;
+  if(!start||!end||start>end){notice("Please choose a valid date range.",true);return;}
+  const from=new Date(start+"T00:00:00");
+  const to=new Date(end+"T23:59:59.999");
+  const rows=allOrders.filter(o=>o.status==="Completed"&&new Date(o.created_at)>=from&&new Date(o.created_at)<=to);
+  document.getElementById("reportSales").textContent=money(rows.reduce((s,o)=>s+Number(o.total||0),0));
+  document.getElementById("reportOrders").textContent=rows.length;
+  document.getElementById("reportTable").innerHTML=rows.length?rows.map(o=>`
+    <tr><td>${dateText(o.created_at)}</td><td>#${safe(String(o.id).slice(0,8))}</td>
+    <td>${safe(o.source||"Online")}</td><td>${safe(o.payment||"Cash")}</td><td>${money(o.total)}</td></tr>`).join(""):`<tr><td colspan="5" class="empty">No completed orders in this date range.</td></tr>`;
+};
+
+document.getElementById("logoutBtn").onclick=async()=>{
+  await db.auth.signOut();
+  location.replace("login.html");
+};
+
+(async()=>{
+  const ok=await requireAdmin();
+  if(ok) await loadDashboard();
+})();
+</script>
+</body>
+</html>
