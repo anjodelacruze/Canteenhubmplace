@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#116b49">
+<title>Manager Dashboard | Canteen Hub Mplace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --green:#168456;
+  --dark:#10583c;
+  --light:#eaf7f0;
+  --bg:#f4f8f6;
+  --text:#18352a;
+  --muted:#74847c;
+  --border:#e4ece7;
+  --white:#fff;
+  --red:#d94848;
+  --orange:#d58a20;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header{
+  background:linear-gradient(120deg,#10583c,#168456);
+  color:white;padding:20px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:5;
+  box-shadow:0 4px 18px #0b55301c;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:42px;height:42px;border-radius:13px;
+  display:grid;place-items:center;background:#ffffff25;
+  font-weight:900;font-size:17px;
+}
+.brand h2{font-size:16px;margin:0}
+.brand small{opacity:.8;font-size:11px}
+.header-right{display:flex;align-items:center;gap:10px}
+.role{
+  background:#ffffff20;border:1px solid #ffffff40;
+  padding:7px 11px;border-radius:30px;font-size:11px;
+}
+.logout{
+  border:1px solid #ffffff65;background:transparent;color:white;
+  border-radius:9px;padding:9px 12px;font-weight:700;
+}
+main{max-width:1200px;margin:auto;padding:22px}
+.welcome{margin-bottom:20px}
+.welcome h1{font-size:25px;margin:0 0 5px}
+.welcome p{margin:0;color:var(--muted);font-size:13px}
+.tabs{
+  display:flex;gap:8px;overflow-x:auto;padding:4px 0 15px;
+}
+.tab{
+  border:1px solid var(--border);background:white;color:#53675d;
+  border-radius:10px;padding:11px 15px;font-weight:700;
+  white-space:nowrap;font-size:12px;
+}
+.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{display:none}
+.panel.active{display:block}
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:13px;
+  margin-bottom:18px;
+}
+.stat{
+  background:white;border:1px solid var(--border);
+  border-radius:15px;padding:17px;
+  box-shadow:0 3px 12px #173c2910;
+}
+.stat .label{color:var(--muted);font-size:11px;font-weight:700}
+.stat .value{font-size:24px;font-weight:850;margin-top:9px}
+.stat .hint{font-size:11px;color:var(--muted);margin-top:5px}
+.card{
+  background:white;border:1px solid var(--border);
+  border-radius:15px;padding:17px;margin-bottom:15px;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-bottom:14px;flex-wrap:wrap;
+}
+.card h3{margin:0;font-size:15px}
+.muted{color:var(--muted);font-size:12px}
+button,.btn{
+  cursor:pointer;font-family:inherit;
+}
+.primary{
+  background:var(--green);color:white;border:0;
+  border-radius:9px;padding:10px 13px;font-weight:750;
+}
+.secondary{
+  background:var(--light);color:var(--dark);border:0;
+  border-radius:9px;padding:10px 13px;font-weight:750;
+}
+input,select{
+  border:1px solid var(--border);background:white;
+  padding:10px 11px;border-radius:9px;
+  font:inherit;font-size:12px;max-width:100%;
+}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{
+  padding:12px 10px;text-align:left;
+  border-bottom:1px solid var(--border);font-size:12px;
+}
+th{color:var(--muted);font-size:10px;text-transform:uppercase}
+td{font-weight:550}
+.pill{
+  display:inline-block;padding:5px 8px;border-radius:30px;
+  font-size:10px;font-weight:800;
+}
+.good{background:#e4f7eb;color:#167348}
+.low{background:#fff2dc;color:#a66a0c}
+.out{background:#ffe8e8;color:#bd3535}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.stock-input{width:78px}
+.message{
+  display:none;padding:12px 14px;border-radius:10px;
+  margin-bottom:14px;font-size:12px;
+}
+.message.show{display:block}
+.message.error{background:#ffeded;color:#a62e2e}
+.message.success{background:#e7f7ed;color:#176c43}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.report-total{font-size:28px;font-weight:850;color:var(--green)}
+.staff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.staff-card{padding:15px;border:1px solid var(--border);border-radius:12px}
+.staff-card strong{display:block;margin-bottom:6px;font-size:13px}
+.loading{padding:25px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:760px){
+  main{padding:16px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:9px}
+  .stat{padding:14px}
+  .stat .value{font-size:21px}
+  .welcome h1{font-size:22px}
+  .staff-grid{grid-template-columns:1fr}
+  header{padding:14px}
+  .role{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">CH</div>
+    <div>
+      <h2>Canteen Hub Mplace</h2>
+      <small>Management System</small>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="role">MANAGER</span>
+    <button class="logout" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<main>
+  <div class="welcome">
+    <h1>Manager Dashboard</h1>
+    <p>Monitor inventory, sales performance and staff operations.</p>
+  </div>
+
+  <div id="notice" class="message"></div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="inventory">Inventory</button>
+    <button class="tab" data-tab="reports">Sales Reports</button>
+    <button class="tab" data-tab="staff">Staff Monitoring</button>
+  </nav>
+
+  <section class="panel active" id="overview">
+    <div class="stats">
+      <div class="stat">
+        <div class="label">MENU ITEMS</div>
+        <div class="value" id="menuCount">—</div>
+        <div class="hint">Total menu records</div>
+      </div>
+      <div class="stat">
+        <div class="label">AVAILABLE ITEMS</div>
+        <div class="value" id="availableCount">—</div>
+        <div class="hint">Currently available</div>
+      </div>
+      <div class="stat">
+        <div class="label">LOW STOCK</div>
+        <div class="value" id="lowCount">—</div>
+        <div class="hint">Needs attention</div>
+      </div>
+      <div class="stat">
+        <div class="label">TODAY'S SALES</div>
+        <div class="value" id="todaySales">—</div>
+        <div class="hint">Completed transactions</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Inventory Alerts</h3>
+        <button class="secondary" onclick="showTab('inventory')">View Inventory</button>
+      </div>
+      <div id="alerts" class="loading">Loading inventory...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Today's Sales Summary</h3>
+        <button class="secondary" onclick="showTab('reports')">View Reports</button>
+      </div>
+      <div id="overviewReport" class="muted">Loading sales report...</div>
+    </div>
+  </section>
+
+  <section class="panel" id="inventory">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Inventory Management</h3>
+          <div class="muted">Monitor stock and item availability.</div>
+        </div>
+        <button class="primary" onclick="loadInventory()">Refresh</button>
+      </div>
+      <div class="controls" style="margin-bottom:14px">
+        <input id="inventorySearch" placeholder="Search menu item..." oninput="renderInventory()">
+        <select id="canteenFilter" onchange="renderInventory()">
+          <option value="">All Canteens</option>
+          <option value="Canteen 1">Canteen 1</option>
+          <option value="Canteen 2">Canteen 2</option>
+        </select>
+      </div>
+      <div class="muted" style="margin-bottom:12px">
+        Change stock quantity or availability, then press Save.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th><th>Canteen</th><th>Price</th>
+              <th>Stock</th><th>Availability</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryRows">
+            <tr><td colspan="6" class="empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="reports">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Sales Reports</h3>
+          <div class="muted">Completed POS sales for the selected period.</div>
+        </div>
+      </div>
+      <div class="controls" style="margin-bottom:15px">
+        <input type="date" id="reportStart">
+        <input type="date" id="reportEnd">
+        <button class="primary" onclick="loadReport()">Generate Report</button>
+      </div>
+      <div class="stat" style="margin-bottom:15px">
+        <div class="label">TOTAL SALES</div>
+        <div class="report-total" id="reportTotal">₱0.00</div>
+        <div class="hint" id="reportPeriod">Select a date range.</div>
+      </div>
+      <div id="reportDetails" class="muted">Generate a report to view sales details.</div>
+    </div>
+  </section>
+
+  <section class="panel" id="staff">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3>Staff Monitoring</h3>
+          <div class="muted">View registered POS staff and their roles.</div>
+        </div>
+        <button class="primary" onclick="loadStaff()">Refresh</button>
+      </div>
+      <div id="staffList" class="loading">Loading staff...</div>
+      <p class="muted" style="margin-top:15px">
+        Staff account creation, role assignment and access management are handled by Admin.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>Canteen Hub Mplace · Manager Portal</footer>
+
+<script>
+const SUPABASE_URL = "https://gnshodnqpxuxupfvnkoc.supabase.co";
+
+// Ilagay dito ang parehong publishable key na ginamit mo sa login.html.
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let menuItems = [];
+let currentUser = null;
+
+const peso = n => "₱" + Number(n || 0).toLocaleString("en-PH", {
+  minimumFractionDigits:2, maximumFractionDigits:2
+});
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function showNotice(message,type="success"){
+  const el=document.getElementById("notice");
+  el.textContent=message;
+  el.className="message show "+type;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tab===name);
+  });
+  document.querySelectorAll(".panel").forEach(p=>{
+    p.classList.toggle("active",p.id===name);
+  });
+  if(name==="inventory") loadInventory();
+  if(name==="reports") loadReport();
+  if(name==="staff") loadStaff();
+}
+
+document.querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>showTab(button.dataset.tab));
+});
+
+function getRole(data){
+  if(typeof data==="string") return data.toLowerCase();
+  if(Array.isArray(data)){
+    const row=data[0];
+    if(typeof row==="string") return row.toLowerCase();
+    return String(row?.role || row?.pos_my_role || "").toLowerCase();
+  }
+  return String(data?.role || data?.pos_my_role || "").toLowerCase();
+}
+
+async function checkAccess(){
+  const {data:{session},error}=await db.auth.getSession();
+  if(error || !session){
+    location.replace("login.html");
+    return false;
+  }
+  currentUser=session.user;
+
+  const {data,error:roleError}=await db.rpc("pos_my_role");
+  if(roleError){
+    showNotice("Hindi ma-verify ang account role: "+roleError.message,"error");
+    return false;
+  }
+
+  const role=getRole(data);
+  if(role!=="manager" && role!=="admin"){
+    alert("Manager access only.");
+    await db.auth.signOut();
+    location.replace("login.html");
+    return false;
+  }
+  return true;
+}
+
+function localDateString(date=new Date()){
+  const y=date.getFullYear();
+  const m=String(date.getMonth()+1).padStart(2,"0");
+  const d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+async function loadInventory(){
+  const tbody=document.getElementById("inventoryRows");
+  tbody.innerHTML='<tr><td colspan="6" class="empty">Loading inventory...</td></tr>';
+
+  const {data,error}=await db.from("menu_items")
+    .select("id,name,canteen,price,available,track_stock,stock_qty")
+    .order("name");
+
+  if(error){
+    tbody.innerHTML=`<tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>`;
+    showNotice("Inventory error: "+error.message,"error");
+    return;
+  }
+
+  menuItems=data||[];
+  updateOverviewCounts();
+  renderInventory();
+  renderAlerts();
+}
+
+function updateOverviewCounts(){
+  document.getElementById("menuCount").textContent=menuItems.length;
+  document.getElementById("availableCount").textContent=
+    menuItems.filter(x=>x.available).length;
+  document.getElementById("lowCount").textContent=
+    menuItems.filter(x=>x.track_stock && Number(x.stock_qty||0)<=5).length;
+}
+
+function renderInventory(){
+  const search=document.getElementById("inventorySearch").value.toLowerCase();
+  const canteen=document.getElementById("canteenFilter").value;
+  const rows=menuItems.filter(x=>
+    String(x.name||"").toLowerCase().includes(search) &&
+    (!canteen || x.canteen===canteen)
+  );
+
+  const tbody=document.getElementById("inventoryRows");
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="6" class="empty">No menu items found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML=rows.map(item=>{
+    const stock=item.stock_qty ?? 0;
+    const status=item.available
+      ? '<span class="pill good">Available</span>'
+      : '<span class="pill out">Unavailable</span>';
+
+    return `<tr>
+      <td><strong>${escapeHTML(item.name)}</strong></td>
+      <td>${escapeHTML(item.canteen||"—")}</td>
+      <td>${peso(item.price)}</td>
+      <td>
+        ${item.track_stock
+          ? `<input class="stock-input" type="number" min="0" step="1"
+               id="stock-${escapeHTML(item.id)}" value="${Number(stock)}">`
+          : '<span class="muted">Not tracked</span>'}
+      </td>
+      <td>
+        <select id="available-${escapeHTML(item.id)}">
+          <option value="true" ${item.available?"selected":""}>Available</option>
+          <option value="false" ${!item.available?"selected":""}>Unavailable</option>
+        </select>
+      </td>
+      <td><button class="primary" onclick="saveItem('${escapeHTML(item.id)}')">Save</button></td>
+    </tr>`;
+  }).join("");
+}
+
+async function saveItem(id){
+  const item=menuItems.find(x=>String(x.id)===String(id));
+  if(!item) return;
+
+  const available=document.getElementById("available-"+id).value==="true";
+  const update={available};
+
+  if(item.track_stock){
+    const input=document.getElementById("stock-"+id);
+    const stock=Number(input.value);
+    if(!Number.isInteger(stock)||stock<0){
+      showNotice("Invalid stock quantity.","error");
+      return;
+    }
+    update.stock_qty=stock;
+  }
+
+  const {error}=await db.from("menu_items")
+    .update(update).eq("id",id);
+
+  if(error){
+    showNotice("Hindi na-save ang item: "+error.message,"error");
+    return;
+  }
+
+  showNotice("Inventory item updated.");
+  await loadInventory();
+}
+
+function renderAlerts(){
+  const low=menuItems.filter(x=>
+    x.track_stock && Number(x.stock_qty||0)<=5
+  );
+  const el=document.getElementById("alerts");
+
+  if(!low.length){
+    el.innerHTML='<div class="empty">No low-stock alerts. Inventory looks good.</div>';
+    return;
+  }
+
+  el.innerHTML=low.map(x=>`
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <strong style="font-size:12px">${escapeHTML(x.name)}</strong>
+      <span class="pill ${Number(x.stock_qty||0)===0?"out":"low"}">
+        ${Number(x.stock_qty||0)===0?"Out of stock":x.stock_qty+" left"}
+      </span>
+    </div>`).join("");
+}
+
+async function loadReport(){
+  const start=document.getElementById("reportStart").value;
+  const end=document.getElementById("reportEnd").value;
+  if(!start||!end){
+    document.getElementById("reportDetails").textContent="Select a start and end date.";
+    return;
+  }
+  if(start>end){
+    showNotice("Start date must not be after end date.","error");
+    return;
+  }
+
+  const startDate=new Date(start+"T00:00:00");
+  const endDate=new Date(end+"T23:59:59.999");
+
+  document.getElementById("reportDetails").textContent="Generating report...";
+  const {data,error}=await db.rpc("pos_sales_report",{
+    p_start:startDate.toISOString(),
+    p_end:endDate.toISOString()
+  });
+
+  if(error){
+    document.getElementById("reportDetails").textContent="Report unavailable: "+error.message;
+    showNotice("Sales report error: "+error.message,"error");
+    return;
+  }
+
+  renderReport(data,start,end);
+}
+
+function renderReport(data,start,end){
+  const rows=Array.isArray(data)?data:(data?[data]:[]);
+  let total=0;
+  let count=0;
+
+  rows.forEach(row=>{
+    const amount=Number(row.total ?? row.sales ?? row.total_sales ?? row.amount ?? 0);
+    total+=amount;
+    count+=Number(row.order_count ?? row.orders_count ?? 1);
+  });
+
+  document.getElementById("reportTotal").textContent=peso(total);
+  document.getElementById("reportPeriod").textContent=
+    `${start} to ${end} · ${count} reported transaction(s)`;
+
+  if(!rows.length){
+    document.getElementById("reportDetails").innerHTML=
+      '<div class="empty">No sales records for this period.</div>';
+    return;
+  }
+
+  const keys=Object.keys(rows[0]||{});
+  document.getElementById("reportDetails").innerHTML=`
+    <div class="muted" style="margin-bottom:10px">Report data from Supabase</div>
+    <div class="table-wrap"><table>
+      <thead><tr>${keys.map(k=>`<th>${escapeHTML(k.replaceAll("_"," "))}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(row=>`<tr>${keys.map(k=>{
+        const value=row[k];
+        return `<td>${escapeHTML(value===null?"—":typeof value==="object"?JSON.stringify(value):value)}</td>`;
+      }).join("")}</tr>`).join("")}</tbody>
+    </table></div>`;
+}
+
+async function loadStaff(){
+  const el=document.getElementById("staffList");
+  el.innerHTML="Loading staff...";
+
+  const {data,error}=await db.rpc("pos_staff_list");
+  if(error){
+    el.textContent="Staff list unavailable: "+error.message;
+    return;
+  }
+
+  const rows=Array.isArray(data)?data:(data?[data]:[]);
+  if(!rows.length){
+    el.innerHTML='<div class="empty">No staff records found.</div>';
+    return;
+  }
+
+  el.innerHTML='<div class="staff-grid">'+rows.map(person=>{
+    const email=person.email||person.user_email||"Staff account";
+    const role=person.role||"Staff";
+    const active=person.active!==false;
+    return `<div class="staff-card">
+      <strong>${escapeHTML(email)}</strong>
+      <div class="muted">${escapeHTML(role)}</div>
+      <div style="margin-top:10px">
+        <span class="pill ${active?"good":"out"}">${active?"Active":"Inactive"}</span>
+      </div>
+    </div>`;
+  }).join("")+'</div>';
+}
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  location.replace("login.html");
+});
+
+async function init(){
+  const today=localDateString();
+  document.getElementById("reportStart").value=today;
+  document.getElementById("reportEnd").value=today;
+
+  const allowed=await checkAccess();
+  if(!allowed) return;
+
+  await loadInventory();
+
+  const {data,error}=await db.rpc("pos_sales_report",{
+    p_start:new Date(today+"T00:00:00").toISOString(),
+    p_end:new Date(today+"T23:59:59.999").toISOString()
+  });
+
+  if(!error){
+    const rows=Array.isArray(data)?data:(data?[data]:[]);
+    let total=0;
+    rows.forEach(row=>{
+      total+=Number(row.total ?? row.sales ?? row.total_sales ?? row.amount ?? 0);
+    });
+    document.getElementById("todaySales").textContent=peso(total);
+    document.getElementById("overviewReport").textContent=
+      `${peso(total)} reported sales today · ${rows.length} report row(s).`;
+  }else{
+    document.getElementById("todaySales").textContent="—";
+    document.getElementById("overviewReport").textContent=error.message;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
