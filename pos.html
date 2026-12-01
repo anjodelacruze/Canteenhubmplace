@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,7 +90,7 @@ input,select{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .notice.success{background:#e7f7ed;color:#176c43}
 .overlay{position:fixed;inset:0;background:#10251dcc;z-index:30;display:none;align-items:center;justify-content:center;padding:15px}
 .overlay.show{display:flex}
-.modal{background:white;border-radius:16px;padding:21px;width:100%;max-width:390px}
+.modal{background:white;border-radius:16px;padding:21px;width:100%;max-width:390px;max-height:90vh;overflow:auto}
 .modal h2{font-size:18px;margin:0 0 7px}
 .modal p{font-size:12px;color:var(--muted);line-height:1.5}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
@@ -102,21 +101,30 @@ input,select{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .receipt-row{display:flex;justify-content:space-between;gap:8px}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 
-/* ONLINE ORDERS */
+/* ONLINE ORDER QUEUE */
 .online-section{background:white;border:1px solid var(--border);border-radius:15px;margin-bottom:18px;overflow:hidden}
 .online-head{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-.online-title{display:flex;align-items:center;gap:10px}
+.online-title{display:flex;align-items:center;gap:11px}
 .online-title h2{font-size:16px;margin:0}
 .online-title p{font-size:10px;color:var(--muted);margin:4px 0 0}
-.online-count{background:#fff0df;color:#a65b0a;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:900}
+.online-count{background:#ffeded;color:#b82d2d;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:950;white-space:nowrap}
+.online-count.zero{background:var(--light);color:var(--dark)}
 .online-actions{display:flex;gap:7px;align-items:center}
-.online-list{padding:13px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.online-empty{grid-column:1/-1;text-align:center;padding:25px 10px;color:var(--muted);font-size:12px}
-.online-card{border:1px solid var(--border);border-radius:13px;padding:14px;min-width:0}
-.online-card.new-order{border:2px solid #e7a33b;background:#fffdf8}
-.online-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.online-order-number{font-size:11px;font-weight:900}
-.online-date{font-size:9px;color:var(--muted);margin-top:4px}
+.online-filter{border:1px solid var(--border);background:white;border-radius:8px;padding:8px;font-size:10px;color:var(--text)}
+.online-list{padding:0}
+.online-empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:12px}
+.online-row{width:100%;border:0;border-bottom:1px solid var(--border);background:white;padding:13px 16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(95px,.7fr) minmax(85px,.6fr) auto;gap:12px;align-items:center;text-align:left;color:var(--text);transition:.15s}
+.online-row:last-child{border-bottom:0}
+.online-row:hover{background:#f8fbf9}
+.online-row:active{background:var(--light)}
+.online-row.is-pending{border-left:4px solid #e7a33b;background:#fffdf8}
+.online-row-main{min-width:0}
+.online-row-number{font-size:12px;font-weight:950}
+.online-row-customer{font-size:11px;font-weight:800;margin-top:4px;overflow-wrap:anywhere}
+.online-row-date{font-size:9px;color:var(--muted);margin-top:4px}
+.online-row-items{font-size:10px;color:var(--muted)}
+.online-row-total{font-size:12px;font-weight:900;color:var(--green);white-space:nowrap}
+.online-row-right{display:flex;align-items:center;gap:9px;justify-content:flex-end}
 .status-pill{font-size:9px;font-weight:900;padding:6px 9px;border-radius:30px;white-space:nowrap;background:#f1f3f2;color:#52635a}
 .status-pending{background:#fff2d9;color:#9a6100}
 .status-confirmed{background:#e8f1ff;color:#285b9c}
@@ -124,22 +132,28 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 .status-ready{background:#e2f7ec;color:#167246}
 .status-completed{background:#e7f4ed;color:#176c43}
 .status-cancelled{background:#ffeded;color:#b82d2d}
-.online-customer{font-size:13px;font-weight:900;margin-top:12px}
-.online-contact{font-size:10px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
-.online-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.online-meta span{font-size:9px;background:#f3f7f5;padding:6px 8px;border-radius:7px;color:#52635a}
-.online-items{border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);margin-top:12px;padding:9px 0}
-.online-item{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:10px}
+.new-label{font-size:8px;font-weight:950;background:#ffeded;color:#b82d2d;padding:4px 6px;border-radius:20px}
+.row-arrow{font-size:17px;color:#9aa9a1}
+.online-detail{max-width:520px}
+.online-detail-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.online-detail-number{font-size:12px;font-weight:950}
+.online-detail-date{font-size:10px;color:var(--muted);margin-top:5px}
+.online-customer{font-size:15px;font-weight:900;margin-top:16px}
+.online-contact{font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.online-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.online-meta span{font-size:10px;background:#f3f7f5;padding:7px 9px;border-radius:7px;color:#52635a}
+.online-items{border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);margin-top:14px;padding:10px 0}
+.online-item{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:11px}
 .online-item span:first-child{overflow-wrap:anywhere}
 .online-item strong{white-space:nowrap}
-.online-note{font-size:10px;color:#80551b;background:#fff8e9;padding:9px;border-radius:8px;margin-top:9px;line-height:1.5}
-.online-total{display:flex;justify-content:space-between;align-items:center;margin-top:11px}
-.online-total span{font-size:10px;color:var(--muted)}
-.online-total strong{font-size:17px;color:var(--green)}
-.online-card-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.online-card-buttons button{flex:1;min-width:90px;padding:9px 8px;font-size:10px}
+.online-note{font-size:11px;color:#80551b;background:#fff8e9;padding:10px;border-radius:8px;margin-top:12px;line-height:1.5}
+.online-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.online-total span{font-size:11px;color:var(--muted)}
+.online-total strong{font-size:21px;color:var(--green)}
+.online-card-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.online-card-buttons button{flex:1;min-width:105px;padding:11px 8px;font-size:11px}
 .online-card-buttons button:disabled{opacity:.5;cursor:wait}
-.online-filter{border:1px solid var(--border);background:white;border-radius:8px;padding:8px;font-size:10px;color:var(--text)}
+.detail-close{width:100%;margin-top:9px}
 @media(max-width:850px){
  main{padding:14px}
  .layout{grid-template-columns:1fr}
@@ -148,9 +162,17 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
  .item-img{height:115px}
  .item-img img{width:100px;height:100px}
  .cart-items{max-height:250px}
- .online-list{grid-template-columns:1fr}
 }
-@media(min-width:851px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){
+ .online-row{grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:13px 12px}
+ .online-row-items{grid-column:1}
+ .online-row-right{grid-column:2;grid-row:1/3;flex-direction:column;align-items:flex-end}
+ .online-row-total{font-size:12px}
+ .online-row-customer{font-size:11px}
+ .online-head{padding:13px}
+ .online-actions{width:100%}
+ .online-filter{flex:1}
+}
 @media(max-width:390px){
  .menu-grid{gap:8px}
  .item-body{padding:9px}
@@ -197,21 +219,21 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 
  <div id="notice" class="notice"></div>
 
- <!-- ONLINE ORDERS -->
+ <!-- ONLINE ORDER QUEUE -->
  <section class="online-section">
   <div class="online-head">
    <div class="online-title">
     <div>
      <h2>🛍️ Online Orders</h2>
-     <p>Customer orders from the online ordering website</p>
+     <p>Tap an order to view details and process it.</p>
     </div>
-    <span class="online-count" id="onlinePendingCount">0 PENDING</span>
+    <span class="online-count zero" id="onlinePendingCount">0 NEW</span>
    </div>
    <div class="online-actions">
     <select id="onlineFilter" class="online-filter">
      <option value="Active">Active Orders</option>
-     <option value="All">All Orders</option>
      <option value="Pending">Pending Only</option>
+     <option value="All">All Orders</option>
      <option value="Completed">Completed</option>
      <option value="Cancelled">Cancelled</option>
     </select>
@@ -272,6 +294,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 
 <footer>Canteen Hub Mplace · Cashier Terminal</footer>
 
+<!-- CASH SESSION MODAL -->
 <div class="overlay" id="sessionModal">
  <div class="modal">
   <h2 id="sessionModalTitle">Open Cash Register</h2>
@@ -285,6 +308,15 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
  </div>
 </div>
 
+<!-- ONLINE ORDER DETAILS MODAL -->
+<div class="overlay" id="onlineDetailModal">
+ <div class="modal online-detail">
+  <div id="onlineDetailContent"></div>
+  <button class="btn secondary detail-close" id="onlineDetailClose">Close Details</button>
+ </div>
+</div>
+
+<!-- RECEIPT MODAL -->
 <div class="overlay" id="receiptModal">
  <div class="modal">
   <h2>Transaction Successful!</h2>
@@ -311,6 +343,8 @@ let seenOnlineOrderIds=new Set();
 let onlineFirstLoad=true;
 let onlineLoading=false;
 let onlineBusyIds=new Set();
+let selectedOnlineOrderId=null;
+let onlineRefreshTimer=null;
 
 const $=id=>document.getElementById(id);
 const peso=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -513,10 +547,16 @@ function nextOrderAction(status){
  return actions[status]||null;
 }
 
+function orderNumber(id){
+ return String(id||"").slice(0,8).toUpperCase();
+}
+
 function renderOnlineOrders(){
  const filter=$("onlineFilter").value;
  const pending=onlineOrders.filter(o=>o.status==="Pending").length;
- $("onlinePendingCount").textContent=pending+" PENDING";
+
+ $("onlinePendingCount").textContent=pending+" NEW";
+ $("onlinePendingCount").classList.toggle("zero",pending===0);
 
  let list=onlineOrders;
  if(filter==="Active"){
@@ -534,49 +574,77 @@ function renderOnlineOrders(){
  }
 
  $("onlineOrdersList").innerHTML=list.map(order=>{
-  const action=nextOrderAction(order.status);
-  const isBusy=onlineBusyIds.has(order.id);
-  const items=order.items||[];
-  const itemHTML=items.length?items.map(item=>`
-   <div class="online-item">
-    <span>${esc(item.item_name)} × ${Number(item.quantity||0)}</span>
-    <strong>${peso(item.subtotal)}</strong>
-   </div>`).join(""):'<div class="online-item">No item details found.</div>';
+  const itemCount=(order.items||[]).reduce((sum,item)=>sum+Number(item.quantity||0),0);
+  const pendingOrder=order.status==="Pending";
 
-  return `<article class="online-card ${order.status==="Pending"?"new-order":""}">
-   <div class="online-card-top">
-    <div>
-     <div class="online-order-number">ORDER #${esc(String(order.id).slice(0,8).toUpperCase())}</div>
-     <div class="online-date">${esc(formatOrderDate(order.created_at))}</div>
+  return `<button type="button"
+    class="online-row ${pendingOrder?"is-pending":""}"
+    data-open-order="${esc(order.id)}">
+    <div class="online-row-main">
+     <div class="online-row-number">ORDER #${esc(orderNumber(order.id))}</div>
+     <div class="online-row-customer">${esc(order.customer_name||"Online Customer")}</div>
+     <div class="online-row-date">${esc(formatOrderDate(order.created_at))}</div>
     </div>
-    <span class="status-pill ${statusClass(order.status)}">${esc(order.status)}</span>
-   </div>
-
-   <div class="online-customer">${esc(order.customer_name||"Online Customer")}</div>
-   <div class="online-contact">${esc(order.customer_phone||"No phone number provided")}</div>
-
-   <div class="online-meta">
-    <span>${esc(order.canteen||"Canteen not specified")}</span>
-    <span>Payment: ${esc(order.payment||"Cash")}</span>
-   </div>
-
-   <div class="online-items">${itemHTML}</div>
-
-   ${order.notes?`<div class="online-note">📝 Note: ${esc(order.notes)}</div>`:""}
-
-   <div class="online-total">
-    <span>ORDER TOTAL</span>
-    <strong>${peso(order.total)}</strong>
-   </div>
-
-   <div class="online-card-buttons">
-    ${action?`<button class="btn ${action.className}" data-order-action="${esc(order.id)}" data-next-status="${action.next}" ${isBusy?"disabled":""}>${isBusy?"Please wait...":action.label}</button>`:""}
-    ${order.status==="Pending"||order.status==="Confirmed"
-      ?`<button class="btn danger" data-order-action="${esc(order.id)}" data-next-status="Cancelled" ${isBusy?"disabled":""}>Cancel</button>`
-      :""}
-   </div>
-  </article>`;
+    <div class="online-row-items">${itemCount} item${itemCount===1?"":"s"}</div>
+    <div class="online-row-total">${peso(order.total)}</div>
+    <div class="online-row-right">
+     <span class="status-pill ${statusClass(order.status)}">${esc(order.status)}</span>
+     ${pendingOrder?'<span class="new-label">NEW</span>':""}
+     <span class="row-arrow">›</span>
+    </div>
+   </button>`;
  }).join("");
+}
+
+function openOnlineOrder(orderId){
+ const order=onlineOrders.find(o=>String(o.id)===String(orderId));
+ if(!order)return;
+
+ selectedOnlineOrderId=order.id;
+ const action=nextOrderAction(order.status);
+ const isBusy=onlineBusyIds.has(order.id);
+ const items=order.items||[];
+
+ const itemHTML=items.length?items.map(item=>`
+  <div class="online-item">
+   <span>${esc(item.item_name)} × ${Number(item.quantity||0)}</span>
+   <strong>${peso(item.subtotal)}</strong>
+  </div>`).join(""):'<div class="online-item">No item details found.</div>';
+
+ $("onlineDetailContent").innerHTML=`
+  <div class="online-detail-top">
+   <div>
+    <div class="online-detail-number">ORDER #${esc(orderNumber(order.id))}</div>
+    <div class="online-detail-date">${esc(formatOrderDate(order.created_at))}</div>
+   </div>
+   <span class="status-pill ${statusClass(order.status)}">${esc(order.status)}</span>
+  </div>
+
+  <div class="online-customer">${esc(order.customer_name||"Online Customer")}</div>
+  <div class="online-contact">${esc(order.customer_phone||"No phone number provided")}</div>
+
+  <div class="online-meta">
+   <span>${esc(order.canteen||"Canteen not specified")}</span>
+   <span>Payment: ${esc(order.payment||"Cash")}</span>
+  </div>
+
+  <div class="online-items">${itemHTML}</div>
+
+  ${order.notes?`<div class="online-note">📝 Customer note: ${esc(order.notes)}</div>`:""}
+
+  <div class="online-total">
+   <span>ORDER TOTAL</span>
+   <strong>${peso(order.total)}</strong>
+  </div>
+
+  <div class="online-card-buttons">
+   ${action?`<button class="btn ${action.className}" data-detail-action="${esc(order.id)}" data-next-status="${action.next}" ${isBusy?"disabled":""}>${isBusy?"Please wait...":action.label}</button>`:""}
+   ${order.status==="Pending"||order.status==="Confirmed"
+    ?`<button class="btn danger" data-detail-action="${esc(order.id)}" data-next-status="Cancelled" ${isBusy?"disabled":""}>Cancel Order</button>`
+    :""}
+  </div>`;
+
+ $("onlineDetailModal").classList.add("show");
 }
 
 async function loadOnlineOrders(options={}){
@@ -625,8 +693,8 @@ async function loadOnlineOrders(options={}){
   if(!onlineFirstLoad&&showNewNotice&&newOrders.length){
    const pendingNew=newOrders.filter(o=>o.status==="Pending");
    if(pendingNew.length){
-    notice("🔔 New online order received! "+pendingNew.length+" new order(s).","success");
-    document.title="🔔 NEW ORDER - Canteen Hub POS";
+    notice("🔔 "+pendingNew.length+" new online order(s) received!","success");
+    document.title="🔔 "+pendingNew.length+" NEW ORDER - Canteen Hub POS";
    }
   }
 
@@ -640,6 +708,13 @@ async function loadOnlineOrders(options={}){
 
   renderOnlineOrders();
 
+  if(selectedOnlineOrderId){
+   const stillExists=onlineOrders.some(o=>String(o.id)===String(selectedOnlineOrderId));
+   if(stillExists&&$("onlineDetailModal").classList.contains("show")){
+    openOnlineOrder(selectedOnlineOrderId);
+   }
+  }
+
  }catch(err){
   console.error("Online orders load error:",err);
   notice("Unable to refresh online orders.","error");
@@ -651,7 +726,7 @@ async function loadOnlineOrders(options={}){
 async function updateOnlineOrderStatus(orderId,nextStatus){
  if(onlineBusyIds.has(orderId))return;
 
- const order=onlineOrders.find(o=>o.id===orderId);
+ const order=onlineOrders.find(o=>String(o.id)===String(orderId));
  if(!order)return;
 
  if(nextStatus==="Cancelled"&&!confirm("Cancel this online order?"))return;
@@ -672,12 +747,18 @@ async function updateOnlineOrderStatus(orderId,nextStatus){
 
   notice("Order updated: "+(data?.status||nextStatus),"success");
   await loadOnlineOrders();
+
  }catch(err){
   console.error(err);
   notice("Order status update failed.","error");
  }finally{
   onlineBusyIds.delete(orderId);
   renderOnlineOrders();
+
+  const updated=onlineOrders.find(o=>String(o.id)===String(orderId));
+  if(updated&&$("onlineDetailModal").classList.contains("show")){
+   openOnlineOrder(orderId);
+  }
  }
 }
 
@@ -702,15 +783,40 @@ function setupOnlineRealtime(){
     console.log("Online orders realtime connected.");
    }
   });
+
+ // Backup refresh in case Realtime disconnects or misses an event.
+ if(onlineRefreshTimer)clearInterval(onlineRefreshTimer);
+ onlineRefreshTimer=setInterval(()=>{
+  loadOnlineOrders({notifyNew:true});
+ },15000);
 }
 
 $("onlineOrdersList").addEventListener("click",event=>{
- const button=event.target.closest("[data-order-action]");
+ const row=event.target.closest("[data-open-order]");
+ if(!row)return;
+ document.title="Canteen Hub POS";
+ openOnlineOrder(row.dataset.openOrder);
+});
+
+$("onlineDetailContent").addEventListener("click",event=>{
+ const button=event.target.closest("[data-detail-action]");
  if(!button)return;
  updateOnlineOrderStatus(
-  button.dataset.orderAction,
+  button.dataset.detailAction,
   button.dataset.nextStatus
  );
+});
+
+$("onlineDetailClose").addEventListener("click",()=>{
+ $("onlineDetailModal").classList.remove("show");
+ selectedOnlineOrderId=null;
+});
+
+$("onlineDetailModal").addEventListener("click",event=>{
+ if(event.target===$("onlineDetailModal")){
+  $("onlineDetailModal").classList.remove("show");
+  selectedOnlineOrderId=null;
+ }
 });
 
 $("onlineFilter").addEventListener("change",renderOnlineOrders);
