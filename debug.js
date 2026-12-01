@@ -45,23 +45,25 @@
         const logs = [];
 
         function addLog(message, type = "INFO") {
-          const entry =
-            `[${new Date().toLocaleTimeString()}] [${type}] ${String(message)}`;
+  const entry =
+    `[${new Date().toLocaleTimeString()}] [${type}] ${String(message)}`;
 
-          logs.push(entry);
+  logs.push(entry);
 
-          const output = document.getElementById("chDebugLogs");
+  const output = document.getElementById("chDebugLogs");
 
-          if (output) {
-            const line = document.createElement("div");
-            line.textContent = entry;
-            line.style.color =
-              type === "ERROR" ? "#ff7777" :
-              type === "SUCCESS" ? "#55e69a" : "#ffffff";
-            line.style.padding = "5px 0";
-            output.appendChild(line);
-          }
-        }
+  if (output) {
+    const line = document.createElement("div");
+    line.textContent = entry;
+    line.style.color =
+      type === "ERROR" ? "#ff7777" :
+      type === "SUCCESS" ? "#55e69a" : "#ffffff";
+    line.style.padding = "5px 0";
+    output.appendChild(line);
+  }
+}
+
+window.CanteenDebug.log = addLog;
 
         const button = document.createElement("button");
         button.id = "chDebugButton";
