@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +8,7 @@
 <title>Canteen Hub POS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="debug.js"></script>
+
 <style>
 :root{
  --green:#168456;--dark:#10583c;--light:#eaf7f0;
@@ -154,6 +156,73 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 .online-card-buttons button{flex:1;min-width:105px;padding:11px 8px;font-size:11px}
 .online-card-buttons button:disabled{opacity:.5;cursor:wait}
 .detail-close{width:100%;margin-top:9px}
+
+/* DIRECT ONLINE ORDER STATUS BUTTONS */
+.online-order-card{
+ background:#fff;
+ border-bottom:1px solid var(--border);
+ padding:14px 16px;
+}
+.online-order-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:10px;
+}
+.online-order-info{min-width:0}
+.online-order-info strong{font-size:12px}
+.online-order-info small{
+ display:block;
+ color:var(--muted);
+ font-size:10px;
+ margin-top:4px;
+}
+.online-order-summary{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ margin-top:9px;
+}
+.online-status-actions{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:6px;
+ margin-top:12px;
+}
+.online-status-btn{
+ border:1px solid var(--border);
+ background:#f7faf8;
+ color:#52635a;
+ border-radius:8px;
+ padding:9px 3px;
+ font-size:9px;
+ font-weight:900;
+}
+.online-status-btn.active{
+ background:var(--green);
+ color:white;
+ border-color:var(--green);
+}
+.online-status-btn:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+}
+.online-status-btn.status-pending.active{background:#a96b09}
+.online-status-btn.status-confirmed.active{background:#285b9c}
+.online-status-btn.status-preparing.active{background:#6342a4}
+.online-status-btn.status-ready.active{background:#167246}
+.online-status-btn.status-completed.active{background:#10583c}
+.online-extra-actions{
+ display:flex;
+ gap:7px;
+ margin-top:9px;
+}
+.online-extra-actions button{
+ flex:1;
+ padding:8px;
+ font-size:10px;
+}
 @media(max-width:850px){
  main{padding:14px}
  .layout{grid-template-columns:1fr}
@@ -172,6 +241,9 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
  .online-head{padding:13px}
  .online-actions{width:100%}
  .online-filter{flex:1}
+ .online-order-card{padding:13px 11px}
+ .online-status-actions{gap:4px}
+ .online-status-btn{font-size:8px;padding:10px 2px}
 }
 @media(max-width:390px){
  .menu-grid{gap:8px}
@@ -180,6 +252,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
  .item-img img{width:85px;height:85px}
  .item-name{font-size:12px}
  .brand h2{font-size:13px}
+ .online-status-btn{font-size:7px}
 }
 @media print{
  body *{visibility:hidden!important}
@@ -191,6 +264,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -225,7 +299,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
    <div class="online-title">
     <div>
      <h2>🛍️ Online Orders</h2>
-     <p>Tap an order to view details and process it.</p>
+     <p>Choose an order status directly below each order.</p>
     </div>
     <span class="online-count zero" id="onlinePendingCount">0 NEW</span>
    </div>
@@ -551,6 +625,7 @@ function orderNumber(id){
  return String(id||"").slice(0,8).toUpperCase();
 }
 
+/* DIRECT STATUS BUTTONS ON EVERY ONLINE ORDER */
 function renderOnlineOrders(){
  const filter=$("onlineFilter").value;
  const pending=onlineOrders.filter(o=>o.status==="Pending").length;
@@ -559,6 +634,7 @@ function renderOnlineOrders(){
  $("onlinePendingCount").classList.toggle("zero",pending===0);
 
  let list=onlineOrders;
+
  if(filter==="Active"){
   list=list.filter(o=>!["Completed","Cancelled"].includes(o.status));
  }else if(filter==="Pending"){
@@ -569,30 +645,69 @@ function renderOnlineOrders(){
 
  if(!list.length){
   $("onlineOrdersList").innerHTML=
-   `<div class="online-empty">${filter==="Active"?"No active online orders right now.":"No orders in this filter."}</div>`;
+   `<div class="online-empty">No orders in this filter.</div>`;
   return;
  }
 
- $("onlineOrdersList").innerHTML=list.map(order=>{
-  const itemCount=(order.items||[]).reduce((sum,item)=>sum+Number(item.quantity||0),0);
-  const pendingOrder=order.status==="Pending";
+ const statuses=["Pending","Confirmed","Preparing","Ready","Completed"];
 
-  return `<button type="button"
-    class="online-row ${pendingOrder?"is-pending":""}"
-    data-open-order="${esc(order.id)}">
-    <div class="online-row-main">
-     <div class="online-row-number">ORDER #${esc(orderNumber(order.id))}</div>
-     <div class="online-row-customer">${esc(order.customer_name||"Online Customer")}</div>
-     <div class="online-row-date">${esc(formatOrderDate(order.created_at))}</div>
+ $("onlineOrdersList").innerHTML=list.map(order=>{
+  const itemCount=(order.items||[])
+   .reduce((sum,item)=>sum+Number(item.quantity||0),0);
+
+  const isBusy=onlineBusyIds.has(order.id);
+
+  const buttons=statuses.map(status=>`
+   <button type="button"
+    class="online-status-btn ${statusClass(status)} ${order.status===status?"active":""}"
+    data-status-order="${esc(order.id)}"
+    data-status-value="${status}"
+    ${isBusy||order.status===status||order.status==="Cancelled"?"disabled":""}>
+    ${status}
+   </button>
+  `).join("");
+
+  return `
+   <div class="online-order-card">
+    <div class="online-order-top">
+     <div class="online-order-info">
+      <strong>ORDER #${esc(orderNumber(order.id))}</strong>
+      <small>${esc(order.customer_name||"Online Customer")}</small>
+      <small>${esc(formatOrderDate(order.created_at))}</small>
+     </div>
+     <span class="status-pill ${statusClass(order.status)}">
+      ${esc(order.status)}
+     </span>
     </div>
-    <div class="online-row-items">${itemCount} item${itemCount===1?"":"s"}</div>
-    <div class="online-row-total">${peso(order.total)}</div>
-    <div class="online-row-right">
-     <span class="status-pill ${statusClass(order.status)}">${esc(order.status)}</span>
-     ${pendingOrder?'<span class="new-label">NEW</span>':""}
-     <span class="row-arrow">›</span>
+
+    <div class="online-order-summary">
+     <span class="online-row-items">
+      ${itemCount} item${itemCount===1?"":"s"}
+     </span>
+     <strong class="online-row-total">${peso(order.total)}</strong>
     </div>
-   </button>`;
+
+    <div class="online-status-actions">
+     ${buttons}
+    </div>
+
+    <div class="online-extra-actions">
+     <button type="button" class="btn secondary"
+      data-open-order="${esc(order.id)}">
+      View Details
+     </button>
+
+     ${!["Completed","Cancelled"].includes(order.status)?`
+      <button type="button" class="btn danger"
+       data-status-order="${esc(order.id)}"
+       data-status-value="Cancelled"
+       ${isBusy?"disabled":""}>
+       Cancel Order
+      </button>
+     `:""}
+    </div>
+   </div>
+  `;
  }).join("");
 }
 
@@ -759,7 +874,6 @@ async function updateOnlineOrderStatus(orderId,nextStatus){
   if(updated&&$("onlineDetailModal").classList.contains("show")){
    openOnlineOrder(orderId);
   }
- }
 }
 
 function setupOnlineRealtime(){
@@ -784,23 +898,36 @@ function setupOnlineRealtime(){
    }
   });
 
- // Backup refresh in case Realtime disconnects or misses an event.
  if(onlineRefreshTimer)clearInterval(onlineRefreshTimer);
  onlineRefreshTimer=setInterval(()=>{
   loadOnlineOrders({notifyNew:true});
  },15000);
 }
 
+/* ONLINE ORDER BUTTON EVENTS */
 $("onlineOrdersList").addEventListener("click",event=>{
- const row=event.target.closest("[data-open-order]");
- if(!row)return;
- document.title="Canteen Hub POS";
- openOnlineOrder(row.dataset.openOrder);
+ const statusButton=event.target.closest("[data-status-order]");
+
+ if(statusButton){
+  updateOnlineOrderStatus(
+   statusButton.dataset.statusOrder,
+   statusButton.dataset.statusValue
+  );
+  return;
+ }
+
+ const detailButton=event.target.closest("[data-open-order]");
+
+ if(detailButton){
+  document.title="Canteen Hub POS";
+  openOnlineOrder(detailButton.dataset.openOrder);
+ }
 });
 
 $("onlineDetailContent").addEventListener("click",event=>{
  const button=event.target.closest("[data-detail-action]");
  if(!button)return;
+
  updateOnlineOrderStatus(
   button.dataset.detailAction,
   button.dataset.nextStatus
@@ -1020,6 +1147,10 @@ $("logoutBtn").addEventListener("click",async()=>{
  if(cashSession){
   alert("Close your cash register before logging out.");return;
  }
+ if(onlineChannel)db.removeChannel(onlineChannel);
+ if(categoryChannel)db.removeChannel(categoryChannel);
+ if(menuChannel)db.removeChannel(menuChannel);
+ if(onlineRefreshTimer)clearInterval(onlineRefreshTimer);
  await db.auth.signOut();
  location.replace("login.html");
 });
