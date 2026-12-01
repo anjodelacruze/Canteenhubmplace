@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="debug.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root{
 --green:#17895c;--dark:#124c37;--light:#e8f6ee;
@@ -98,6 +100,10 @@ td{font-weight:500}
 .category-chip .delete-cat{background:#fff0f0;color:var(--red)}
 .add-category{display:flex;gap:8px;flex-wrap:wrap}
 .add-category input{flex:1;min-width:150px;border:1px solid var(--line);border-radius:9px;padding:12px;font-size:12px}
+.staff-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.staff-form-grid .field{min-width:0}
+.staff-form-grid .field.full{grid-column:1/-1}
+.staff-help{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
 .sidebar{width:265px;transform:translateX(-100%);transition:.25s}
@@ -113,9 +119,12 @@ h1{font-size:21px}
 .stat{padding:14px}
 .stat-value{font-size:19px}
 .panel{padding:14px}
+.staff-form-grid{grid-template-columns:1fr}
+.staff-form-grid .field.full{grid-column:auto}
 }
 </style>
 </head>
+
 <body>
 <div class="layout">
 <aside class="sidebar" id="sidebar">
@@ -187,10 +196,60 @@ h1{font-size:21px}
 </section>
 
 <section class="section" id="page-staff">
-<div class="welcome"><div><h1>Staff Management</h1><div class="sub">View and assign existing staff accounts.</div></div></div>
+<div class="welcome">
+<div><h1>Staff Management</h1><div class="sub">Create and manage Cashier and Manager accounts.</div></div>
+</div>
+
 <div class="panel">
-<div class="notice" style="display:block">Staff accounts must first exist in Supabase Authentication. This page assigns an existing account as Manager or Cashier; it does not create Auth accounts.</div>
-<div class="toolbar"><input id="staffEmail" type="email" placeholder="Existing staff email"><select id="staffRole"><option value="cashier">Cashier</option><option value="manager">Manager</option></select><button class="btn" id="assignStaffBtn">Assign role</button></div>
+<div class="panel-head">
+<div><h3>＋ Create Staff Account</h3><p>Create a new login account using email and password.</p></div>
+</div>
+
+<div class="notice" id="staffNotice" style="display:none"></div>
+
+<form id="createStaffForm">
+<div class="staff-form-grid">
+<div class="field">
+<label>FULL NAME</label>
+<input id="newStaffName" type="text" maxlength="100" placeholder="Enter staff full name" required>
+</div>
+<div class="field">
+<label>EMAIL ADDRESS</label>
+<input id="newStaffEmail" type="email" placeholder="staff@example.com" required>
+</div>
+<div class="field">
+<label>TEMPORARY PASSWORD</label>
+<input id="newStaffPassword" type="password" minlength="8" placeholder="Minimum 8 characters" required>
+</div>
+<div class="field">
+<label>STAFF ROLE</label>
+<select id="newStaffRole" required>
+<option value="cashier">Cashier</option>
+<option value="manager">Manager</option>
+</select>
+</div>
+</div>
+<button class="btn" type="submit" id="createStaffBtn">＋ Create Account</button>
+<p class="staff-help">The new account will be created in Supabase Authentication and assigned the selected role. Password must contain at least 8 characters. Only the Admin can create staff accounts here.</p>
+</form>
+</div>
+
+<div class="panel">
+<div class="panel-head">
+<div><h3>Assign Existing Account</h3><p>Assign a role to an account that already exists in Supabase Auth.</p></div>
+</div>
+<div class="toolbar">
+<input id="staffEmail" type="email" placeholder="Existing staff email">
+<select id="staffRole"><option value="cashier">Cashier</option><option value="manager">Manager</option></select>
+<button class="btn" id="assignStaffBtn" type="button">Assign role</button>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-head">
+<div><h3>Registered Staff</h3><p>All registered Cashier and Manager accounts.</p></div>
+<button class="btn secondary" onclick="loadStaff()">Refresh</button>
+</div>
 <div class="table-wrap"><table><thead><tr><th>EMAIL</th><th>ROLE</th><th>STATUS</th></tr></thead><tbody id="staffTable"><tr><td colspan="3" class="empty">Loading staff...</td></tr></tbody></table></div>
 </div>
 </section>
@@ -262,6 +321,14 @@ window.CanteenDebug.log(text,"ERROR");
 el.className="notice"+(error?" error":"");
 el.style.display="block";
 window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function staffNotice(text,error=false){
+const el=document.getElementById("staffNotice");
+if(!el)return;
+el.textContent=text;
+el.className="notice"+(error?" error":"");
+el.style.display="block";
 }
 
 async function requireAdmin(){
@@ -353,6 +420,7 @@ window.updateOrder=updateOrder;
 
 document.getElementById("orderSearch").addEventListener("input",renderOrders);
 document.getElementById("orderFilter").addEventListener("change",renderOrders);
+
 async function loadMenu(){
 const {data,error}=await db.from("menu_items").select("*").order("name",{ascending:true});
 if(error){
@@ -594,11 +662,14 @@ notice("Menu item deleted.");
 await loadMenu();
 }
 
+/* STAFF MANAGEMENT */
+
 async function loadStaff(){
 const table=document.getElementById("staffTable");
 table.innerHTML='<tr><td colspan="3" class="empty">Loading staff...</td></tr>';
 
 const {data,error}=await db.rpc("pos_staff_list");
+
 if(error){
 const message="Staff list unavailable: "+error.message;
 table.innerHTML=`<tr><td colspan="3" class="empty">${safe(message)}</td></tr>`;
@@ -607,20 +678,67 @@ return;
 }
 
 allStaff=Array.isArray(data)?data:[];
-document.getElementById("staffCount").textContent=allStaff.length;
+document.getElementById("staffCount").textContent=allStaff.filter(s=>s.active!==false).length;
 
 table.innerHTML=allStaff.length?allStaff.map(s=>`
 <tr>
 <td>${safe(s.email||s.user_email||s.id||"—")}</td>
 <td><span class="role-pill">${safe(s.role||"—")}</span></td>
-<td><span class="status Ready">Active</span></td>
-</tr>`).join(""):`<tr><td colspan="3" class="empty">No staff accounts found.</td></tr>`;
+<td>
+<span class="status ${s.active===false?"Cancelled":"Ready"}">
+${s.active===false?"Inactive":"Active"}
+</span>
+</td>
+</tr>
+`).join(""):`<tr><td colspan="3" class="empty">No staff accounts found.</td></tr>`;
 }
+
+document.getElementById("createStaffForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const name=document.getElementById("newStaffName").value.trim();
+const email=document.getElementById("newStaffEmail").value.trim().toLowerCase();
+const password=document.getElementById("newStaffPassword").value;
+const role=document.getElementById("newStaffRole").value;
+
+if(!name||!email||password.length<8){
+staffNotice("Please complete all fields. Password must be at least 8 characters.",true);
+return;
+}
+
+const button=document.getElementById("createStaffBtn");
+button.disabled=true;
+button.textContent="Creating account...";
+
+try{
+const {data,error}=await db.functions.invoke("admin-create-staff",{
+body:{name,email,password,role}
+});
+
+if(error)throw error;
+if(data?.error)throw new Error(data.error);
+if(!data?.success)throw new Error("Account creation was not confirmed.");
+
+document.getElementById("createStaffForm").reset();
+staffNotice("Staff account created successfully: "+email);
+await loadStaff();
+
+}catch(error){
+staffNotice("Could not create staff account: "+(error.message||"Unknown error"),true);
+}finally{
+button.disabled=false;
+button.textContent="＋ Create Account";
+}
+});
 
 document.getElementById("assignStaffBtn").addEventListener("click",async()=>{
 const email=document.getElementById("staffEmail").value.trim();
 const role=document.getElementById("staffRole").value;
-if(!email){notice("Enter the staff email first.",true);return;}
+
+if(!email){
+notice("Enter the staff email first.",true);
+return;
+}
 
 const button=document.getElementById("assignStaffBtn");
 button.disabled=true;
@@ -634,11 +752,17 @@ p_role:role
 button.disabled=false;
 button.textContent="Assign role";
 
-if(error){notice("Could not assign staff: "+error.message,true);return;}
+if(error){
+notice("Could not assign staff: "+error.message,true);
+return;
+}
+
 document.getElementById("staffEmail").value="";
 notice("Staff role assigned successfully.");
 await loadStaff();
 });
+
+window.loadStaff=loadStaff;
 
 document.getElementById("runReport").addEventListener("click",()=>{
 const start=document.getElementById("reportStart").value;
