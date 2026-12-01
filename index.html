@@ -46,27 +46,8 @@ input,textarea,select{border:1px solid var(--b);border-radius:10px;padding:12px;
 .menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 .item{background:white;border:1px solid var(--b);border-radius:15px;overflow:hidden;min-width:0;transition:transform .2s ease,box-shadow .2s ease}
 .item:hover{transform:translateY(-3px);box-shadow:0 8px 22px #10583c12}
-
-/* CIRCULAR FOOD IMAGES */
-.item-img{
- height:155px;
- background:#eaf7f0;
- display:grid;
- place-items:center;
- overflow:hidden;
-}
-.item-img img{
- width:135px;
- height:135px;
- aspect-ratio:1/1;
- border-radius:50%;
- object-fit:contain;
- background:white;
- padding:5px;
- border:3px solid #d2ebdc;
- box-shadow:0 4px 12px #10583c18;
- display:block;
-}
+.item-img{height:155px;background:#eaf7f0;display:grid;place-items:center;overflow:hidden}
+.item-img img{width:135px;height:135px;aspect-ratio:1/1;border-radius:50%;object-fit:contain;background:white;padding:5px;border:3px solid #d2ebdc;box-shadow:0 4px 12px #10583c18;display:block}
 .placeholder{font-size:45px}
 .item-body{padding:13px}
 .item-canteen{display:inline-block;font-size:9px;color:var(--g);font-weight:900;background:#eaf7f0;padding:5px 8px;border-radius:20px;letter-spacing:.3px}
@@ -115,13 +96,34 @@ input,textarea,select{border:1px solid var(--b);border-radius:10px;padding:12px;
 .order-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .order-id{font-size:11px;font-weight:900}
 .status{font-size:10px;font-weight:900;border-radius:30px;padding:6px 10px;background:var(--l);color:var(--d)}
+.status.cancelled{background:#ffeded;color:#b52c2c}
 .order-meta{font-size:10px;color:var(--m);margin:9px 0}
 .order-items{font-size:11px;line-height:1.8;color:#53645a}
 .order-total{font-size:14px;font-weight:900;color:var(--g);margin-top:8px}
 .account-card{background:white;border:1px solid var(--b);border-radius:15px;padding:20px}
-footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
 .link{border:0;background:none;color:var(--g);font-size:11px;font-weight:900;text-decoration:underline;padding:4px}
 button:disabled{opacity:.55;cursor:not-allowed}
+
+/* ORDER PROGRESS */
+.progress-wrap{margin-top:16px;padding:13px;background:#f8fbf9;border:1px solid var(--b);border-radius:12px}
+.progress-title{font-size:10px;font-weight:900;color:var(--d);margin-bottom:12px}
+.progress{display:flex;justify-content:space-between;gap:3px;position:relative}
+.progress-step{flex:1;text-align:center;position:relative;z-index:1}
+.progress-dot{width:19px;height:19px;border-radius:50%;background:#dce6e0;margin:0 auto 6px;border:3px solid white;box-shadow:0 0 0 1px #dce6e0}
+.progress-step.done .progress-dot{background:var(--g);box-shadow:0 0 0 1px var(--g)}
+.progress-step.current .progress-dot{background:#f2b84b;box-shadow:0 0 0 2px #f2b84b}
+.progress-step span{font-size:8px;color:var(--m);display:block;line-height:1.3}
+.progress-step.done span,.progress-step.current span{color:var(--d);font-weight:900}
+.cancel-message{font-size:11px;color:#b52c2c;background:#fff0f0;padding:10px;border-radius:9px;margin-top:12px}
+.receipt-paper{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.7;border:1px dashed #aebbb3;border-radius:8px;padding:17px;margin-top:15px;background:#fff}
+.receipt-paper h3{text-align:center;font-size:16px;margin:0}
+.receipt-center{text-align:center}
+.receipt-line{display:flex;justify-content:space-between;gap:10px}
+.receipt-items{margin:12px 0}
+.receipt-actions{display:flex;gap:8px;margin-top:14px}
+.receipt-actions button{flex:1}
+footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
+
 @media(max-width:900px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){
  main{padding:14px 13px 110px}
@@ -139,11 +141,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .brand h2{font-size:13px}
  .bottom-nav{justify-content:space-around;gap:0}
  .nav-btn{padding:8px 9px}
+ .progress-step span{font-size:7px}
 }
 @media(max-width:360px){
  .hero-art{display:none}
  .item-img{height:120px}
  .item-img img{width:100px;height:100px}
+}
+@media print{
+ body *{visibility:hidden!important}
+ #receiptContent,#receiptContent *{visibility:visible!important}
+ #receiptContent{position:absolute;left:0;top:0;width:100%;border:0}
+ #receiptModal{position:static;background:white;display:block;padding:0}
+ #receiptModal .modal{max-width:none;max-height:none;padding:0;overflow:visible}
+ #receiptModal .modal-close,#receiptModal .receipt-actions{display:none!important}
 }
 </style>
 </head>
@@ -177,15 +188,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
    <div><h2>Explore Our Menu</h2><p>Freshly prepared food, snacks and drinks</p></div>
    <span id="menuCount" style="font-size:11px;color:var(--m)">Loading...</span>
   </div>
-
   <div class="toolbar">
    <input id="search" placeholder="🔍 Search food or drinks...">
   </div>
-
   <div class="categories" id="categories">
    <button class="cat active" data-cat="">All Items</button>
   </div>
-
   <div class="menu-grid" id="menuGrid">
    <div class="empty">Loading menu...</div>
   </div>
@@ -222,37 +230,33 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <footer>Canteen Hub Mplace · Online Food Ordering</footer>
 
+<!-- LOGIN / REGISTER -->
 <div class="overlay" id="authModal">
  <div class="modal">
   <button class="modal-close" onclick="closeModal('authModal')">✕</button>
   <h2 id="authTitle">Customer Login</h2>
   <p id="authSubtitle">Login to order and track your food.</p>
   <div id="authNotice" class="notice"></div>
-
   <div id="registerNameWrap" style="display:none">
    <label class="field-label">FULL NAME</label>
    <input id="registerName" placeholder="Enter your full name">
   </div>
-
   <label class="field-label">PHONE NUMBER</label>
   <input id="authPhone" type="tel" placeholder="09XXXXXXXXX">
-
   <label class="field-label">PASSWORD</label>
   <input id="authPassword" type="password" placeholder="Enter password">
-
   <div id="confirmPasswordWrap" style="display:none">
    <label class="field-label">CONFIRM PASSWORD</label>
    <input id="confirmPassword" type="password" placeholder="Confirm password">
   </div>
-
   <button class="btn primary full" id="authSubmit" style="margin-top:17px">Login</button>
-
   <div id="authSwitch" style="text-align:center;margin-top:15px;font-size:11px">
    No account yet? <button class="link" onclick="openAuth('register')">Create Account</button>
   </div>
  </div>
 </div>
 
+<!-- CART -->
 <div class="overlay" id="cartModal">
  <div class="modal">
   <button class="modal-close" onclick="closeModal('cartModal')">✕</button>
@@ -261,20 +265,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div id="cartNotice" class="notice"></div>
   <div class="cart-list" id="cartList"><div class="empty">Your cart is empty.</div></div>
   <div class="total-line"><span>Total</span><strong id="cartTotal">₱0.00</strong></div>
-
   <label class="field-label">PAYMENT METHOD</label>
   <div class="pay-options">
    <button class="pay active" data-pay="Cash">💵 Cash</button>
    <button class="pay" data-pay="GCash">📱 GCash</button>
   </div>
-
   <label class="field-label">ORDER NOTES / INSTRUCTIONS</label>
   <textarea id="orderNotes" rows="2" placeholder="Optional instructions..."></textarea>
-
   <button class="btn primary full" id="checkoutBtn" style="margin-top:15px">Place Order</button>
  </div>
 </div>
 
+<!-- ORDER SUCCESS -->
 <div class="overlay" id="successModal">
  <div class="modal" style="text-align:center">
   <div style="font-size:48px">🎉</div>
@@ -282,6 +284,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <p>Your order has been sent to Canteen Hub. You can track its status in My Orders.</p>
   <div id="successOrderId" style="font-size:11px;color:var(--g);font-weight:900;margin:15px 0"></div>
   <button class="btn primary full" id="viewOrderBtn">Track My Order</button>
+ </div>
+</div>
+
+<!-- DIGITAL RECEIPT -->
+<div class="overlay" id="receiptModal">
+ <div class="modal">
+  <button class="modal-close" onclick="closeModal('receiptModal')">✕</button>
+  <h2>Digital Receipt</h2>
+  <p>Your completed Canteen Hub order receipt.</p>
+  <div id="receiptContent" class="receipt-paper"></div>
+  <div class="receipt-actions">
+   <button class="btn secondary" onclick="closeModal('receiptModal')">Close</button>
+   <button class="btn primary" id="printCustomerReceipt">Print Receipt</button>
+  </div>
  </div>
 </div>
 
@@ -306,6 +322,11 @@ const CATEGORY_ICONS={
 
 let menu=[],categories=[],cart={},activeCategory="",payment="Cash",customer=null;
 let customerToken=localStorage.getItem(SESSION_KEY)||"";
+let lastOrders=[];
+let ordersLoading=false;
+let menuChannel=null;
+let categoryChannel=null;
+let orderPoller=null;
 
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
@@ -321,16 +342,14 @@ function hideNotice(id){$(id).className="notice"}
 function openModal(id){$(id).classList.add("show")}
 function closeModal(id){$(id).classList.remove("show")}
 
-/* DYNAMIC CATEGORIES FROM SUPABASE */
-
+/* CATEGORY DISPLAY */
 function categoryLabel(name){
  const icon=CATEGORY_ICONS[name]||"🍽️";
  return icon+" "+name;
 }
 
 async function loadCategories(){
- const {data,error}=await db
-  .from("menu_categories")
+ const {data,error}=await db.from("menu_categories")
   .select("name,sort_order")
   .order("sort_order")
   .order("name");
@@ -342,11 +361,9 @@ async function loadCategories(){
   return false;
  }
 
- categories=(data||[])
-  .map(x=>String(x.name||"").trim())
-  .filter(Boolean);
+ categories=(data||[]).map(x=>String(x.name||"").trim()).filter(Boolean);
 
- if(activeCategory&&!categories.includes(activeCategory)){
+ if(activeCategory&&!categories.some(x=>x.toLowerCase()===activeCategory.toLowerCase())){
   activeCategory="";
  }
 
@@ -358,24 +375,19 @@ function renderCategories(){
  $("categories").innerHTML=
   '<button class="cat '+(!activeCategory?"active":"")+'" data-cat="">All Items</button>'+
   categories.map(name=>
-   `<button class="cat ${activeCategory===name?"active":""}" data-cat="${esc(name)}">${esc(categoryLabel(name))}</button>`
+   `<button class="cat ${activeCategory.toLowerCase()===name.toLowerCase()?"active":""}" data-cat="${esc(name)}">${esc(categoryLabel(name))}</button>`
   ).join("");
 
- document.querySelectorAll(".cat").forEach(b=>{
+ $("categories").querySelectorAll(".cat").forEach(b=>{
   b.addEventListener("click",()=>{
-   activeCategory=b.dataset.cat;
-
-   document.querySelectorAll(".cat").forEach(x=>
-    x.classList.toggle("active",x===b)
-   );
-
+   activeCategory=b.dataset.cat||"";
+   $("categories").querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));
    renderMenu();
   });
  });
 }
 
 /* NAVIGATION */
-
 function setPanel(panel){
  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
  $(panel).classList.add("active");
@@ -395,18 +407,14 @@ document.querySelectorAll(".nav-btn").forEach(b=>
 );
 
 /* CUSTOMER AUTH */
-
 function openAuth(mode){
  closeModal("cartModal");
-
  const reg=mode==="register";
 
  $("authTitle").textContent=reg?"Create Customer Account":"Customer Login";
  $("authSubtitle").textContent=reg?"Register to start ordering.":"Login to order and track your food.";
-
  $("registerNameWrap").style.display=reg?"block":"none";
  $("confirmPasswordWrap").style.display=reg?"block":"none";
-
  $("authSubmit").textContent=reg?"Create Account":"Login";
 
  $("authSwitch").innerHTML=reg
@@ -460,14 +468,11 @@ async function submitAuth(){
    }
 
    result=await db.rpc("register_customer",{
-    p_name:name,
-    p_phone:phone,
-    p_password:password
+    p_name:name,p_phone:phone,p_password:password
    });
   }else{
    result=await db.rpc("login_customer",{
-    p_phone:phone,
-    p_password:password
+    p_phone:phone,p_password:password
    });
   }
  }catch(e){
@@ -498,6 +503,8 @@ async function submitAuth(){
  closeModal("authModal");
  updateHeader();
  renderAccount();
+ startOrderPolling();
+ loadOrders();
 }
 
 $("authSubmit").addEventListener("click",submitAuth);
@@ -517,9 +524,7 @@ async function restoreCustomer(){
  }
 
  try{
-  const {error}=await db.rpc("customer_get_my_orders",{
-   p_token:customerToken
-  });
+  const {error}=await db.rpc("customer_get_my_orders",{p_token:customerToken});
 
   if(error){
    customer=null;
@@ -535,6 +540,7 @@ async function restoreCustomer(){
  }
 
  updateHeader();
+ if(customerToken)startOrderPolling();
 }
 
 function updateHeader(){
@@ -548,6 +554,12 @@ async function logoutCustomer(){
 
  customer=null;
  customerToken="";
+ lastOrders=[];
+
+ if(orderPoller){
+  clearInterval(orderPoller);
+  orderPoller=null;
+ }
 
  localStorage.removeItem(SESSION_KEY);
  localStorage.removeItem(USER_KEY);
@@ -574,12 +586,7 @@ function renderAccount(){
 }
 
 /* MENU */
-
 async function loadMenu(){
- $("menuGrid").innerHTML='<div class="empty">Loading menu...</div>';
-
- await loadCategories();
-
  const {data,error}=await db.from("menu_items")
   .select("id,name,description,price,category,image_url,available,track_stock,stock_qty")
   .eq("available",true)
@@ -597,7 +604,6 @@ async function loadMenu(){
   displayCategory:String(item.category||"").trim()
  }));
 
- renderCategories();
  renderMenu();
 }
 
@@ -612,15 +618,14 @@ function renderMenu(){
   )&&
   (
    !activeCategory||
-   x.displayCategory===activeCategory
+   String(x.displayCategory||"").toLowerCase()===activeCategory.toLowerCase()
   )
  );
 
  $("menuCount").textContent=list.length+" items";
 
  if(!list.length){
-  $("menuGrid").innerHTML=
-   '<div class="empty">No available items found.</div>';
+  $("menuGrid").innerHTML='<div class="empty">No available items found.</div>';
   return;
  }
 
@@ -638,22 +643,13 @@ function renderMenu(){
   return `
    <article class="item">
     <div class="item-img">${image}</div>
-
     <div class="item-body">
      <div class="item-canteen">${esc(categoryText)}</div>
-
      <div class="item-name">${esc(x.name)}</div>
-
-     <div class="item-desc">
-      ${esc(x.description||"Freshly prepared for you.")}
-     </div>
-
+     <div class="item-desc">${esc(x.description||"Freshly prepared for you.")}</div>
      <div class="item-bottom">
       <span class="price">${peso(x.price)}</span>
-
-      <button class="add"
-       ${soldOut?"disabled":""}
-       onclick="addToCart('${esc(x.id)}')">
+      <button class="add" ${soldOut?"disabled":""} onclick="addToCart('${esc(x.id)}')">
        ${soldOut?"Sold Out":"+ Add"}
       </button>
      </div>
@@ -665,8 +661,26 @@ function renderMenu(){
 
 $("search").addEventListener("input",renderMenu);
 
-/* CART */
+/* LIVE MENU AND CATEGORY REFRESH */
+function setupMenuRealtime(){
+ if(menuChannel)db.removeChannel(menuChannel);
+ if(categoryChannel)db.removeChannel(categoryChannel);
 
+ menuChannel=db.channel("customer-menu-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"menu_items"},()=>{
+   loadMenu();
+  })
+  .subscribe();
+
+ categoryChannel=db.channel("customer-categories-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"menu_categories"},async()=>{
+   await loadCategories();
+   await loadMenu();
+  })
+  .subscribe();
+}
+
+/* CART */
 function addToCart(id){
  const item=menu.find(x=>String(x.id)===String(id));
  if(!item)return;
@@ -704,9 +718,7 @@ function changeCartQty(id,delta){
 }
 
 function cartTotal(){
- return Object.values(cart).reduce(
-  (s,x)=>s+Number(x.item.price)*x.qty,0
- );
+ return Object.values(cart).reduce((s,x)=>s+Number(x.item.price)*x.qty,0);
 }
 
 function cartCount(){
@@ -729,7 +741,6 @@ function renderCart(){
      <div class="cart-name">${esc(x.item.name)}</div>
      <div class="cart-price">${peso(x.item.price)} each · ${peso(x.item.price*x.qty)}</div>
     </div>
-
     <div class="qty">
      <button onclick="changeCartQty('${esc(id)}',-1)">−</button>
      <span>${x.qty}</span>
@@ -752,11 +763,9 @@ $("cartFab").addEventListener("click",openCart);
 $("headerCart").addEventListener("click",openCart);
 
 /* PAYMENT */
-
 document.querySelectorAll(".pay").forEach(b=>
  b.addEventListener("click",()=>{
   payment=b.dataset.pay;
-
   document.querySelectorAll(".pay").forEach(x=>
    x.classList.toggle("active",x===b)
   );
@@ -764,7 +773,6 @@ document.querySelectorAll(".pay").forEach(b=>
 );
 
 /* CHECKOUT */
-
 async function checkout(){
  if(!Object.keys(cart).length){
   showNotice("cartNotice","Your cart is empty.","error");
@@ -776,12 +784,9 @@ async function checkout(){
   return;
  }
 
- const items=Object.entries(cart).map(([id,x])=>({
-  id,
-  qty:x.qty
- }));
-
+ const items=Object.entries(cart).map(([id,x])=>({id,qty:x.qty}));
  const btn=$("checkoutBtn");
+
  btn.disabled=true;
  btn.textContent="Placing Order...";
 
@@ -813,7 +818,7 @@ async function checkout(){
   renderCart();
 
   closeModal("cartModal");
-  $("successOrderId").textContent="ORDER #"+orderId;
+  $("successOrderId").textContent="ORDER #"+String(orderId).slice(0,8).toUpperCase();
   openModal("successModal");
 
   await loadOrders();
@@ -828,8 +833,31 @@ async function checkout(){
 
 $("checkoutBtn").addEventListener("click",checkout);
 
-/* CUSTOMER ORDERS */
+/* ORDER STATUS TRACKER */
+const ORDER_STEPS=["Pending","Confirmed","Preparing","Ready","Completed"];
 
+function renderProgress(status){
+ if(status==="Cancelled"){
+  return '<div class="cancel-message">This order has been cancelled.</div>';
+ }
+
+ const current=ORDER_STEPS.indexOf(status);
+ return `
+  <div class="progress-wrap">
+   <div class="progress-title">ORDER PROGRESS</div>
+   <div class="progress">
+    ${ORDER_STEPS.map((step,i)=>`
+     <div class="progress-step ${i<current?"done":i===current?"current":""}">
+      <div class="progress-dot"></div>
+      <span>${step}</span>
+     </div>
+    `).join("")}
+   </div>
+  </div>
+ `;
+}
+
+/* CUSTOMER ORDERS */
 async function loadOrders(){
  if(!customerToken){
   $("ordersList").innerHTML=
@@ -837,45 +865,129 @@ async function loadOrders(){
   return;
  }
 
- const {data,error}=await db.rpc("customer_get_my_orders",{
-  p_token:customerToken
- });
+ if(ordersLoading)return;
+ ordersLoading=true;
 
- if(error){
-  $("ordersList").innerHTML=
-   '<div class="empty">Unable to load orders. Please login again.</div>';
-  return;
+ try{
+  const {data,error}=await db.rpc("customer_get_my_orders",{p_token:customerToken});
+
+  if(error){
+   $("ordersList").innerHTML=
+    '<div class="empty">Unable to load orders. Please login again.</div>';
+   ordersLoading=false;
+   return;
+  }
+
+  const orders=data?.orders||[];
+  lastOrders=orders;
+
+  if(!orders.length){
+   $("ordersList").innerHTML=
+    '<div class="empty">No orders yet. Start ordering your favorite food!</div>';
+   ordersLoading=false;
+   return;
+  }
+
+  $("ordersList").innerHTML=orders.slice().reverse().map(o=>{
+   const status=String(o.status||"Pending");
+   const isCompleted=status==="Completed";
+   const isCancelled=status==="Cancelled";
+
+   return `
+    <article class="order-card">
+     <div class="order-top">
+      <span class="order-id">ORDER #${esc(String(o.id).slice(0,8).toUpperCase())}</span>
+      <span class="status ${isCancelled?"cancelled":""}">${esc(status)}</span>
+     </div>
+
+     <div class="order-meta">${esc(o.date||"")} · ${esc(o.payment||"")}</div>
+
+     <div class="order-items">
+      ${(o.items||[]).map(i=>
+       `${esc(i.name)} × ${esc(i.qty)} — ${peso(Number(i.price)*Number(i.qty))}`
+      ).join("<br>")}
+     </div>
+
+     ${o.note?`<div class="order-meta">Note: ${esc(o.note)}</div>`:""}
+
+     <div class="order-total">Total: ${peso(o.total)}</div>
+
+     ${renderProgress(status)}
+
+     ${isCompleted?`
+      <button class="btn primary full" style="margin-top:12px" onclick="openReceipt('${esc(o.id)}')">
+       🧾 View Digital Receipt
+      </button>
+     `:""}
+    </article>
+   `;
+  }).join("");
+
+ }catch(e){
+  console.error("Order loading error:",e);
+  $("ordersList").innerHTML='<div class="empty">Unable to load orders. Please try again.</div>';
  }
 
- const orders=data?.orders||[];
-
- if(!orders.length){
-  $("ordersList").innerHTML=
-   '<div class="empty">No orders yet. Start ordering your favorite food!</div>';
-  return;
- }
-
- $("ordersList").innerHTML=orders.slice().reverse().map(o=>`
-  <article class="order-card">
-   <div class="order-top">
-    <span class="order-id">ORDER #${esc(String(o.id).slice(0,8).toUpperCase())}</span>
-    <span class="status">${esc(o.status)}</span>
-   </div>
-
-   <div class="order-meta">${esc(o.date)} · ${esc(o.payment||"")}</div>
-
-   <div class="order-items">
-    ${(o.items||[]).map(i=>
-     `${esc(i.name)} × ${esc(i.qty)} — ${peso(i.price*i.qty)}`
-    ).join("<br>")}
-   </div>
-
-   ${o.note?`<div class="order-meta">Note: ${esc(o.note)}</div>`:""}
-
-   <div class="order-total">Total: ${peso(o.total)}</div>
-  </article>
- `).join("");
+ ordersLoading=false;
 }
+
+/* AUTO REFRESH CUSTOMER ORDERS */
+function startOrderPolling(){
+ if(orderPoller)clearInterval(orderPoller);
+ if(!customerToken)return;
+
+ orderPoller=setInterval(()=>{
+  if(customerToken)loadOrders();
+ },12000);
+}
+
+/* DIGITAL RECEIPT */
+function openReceipt(orderId){
+ const order=lastOrders.find(o=>String(o.id)===String(orderId));
+
+ if(!order){
+  alert("Receipt not found. Please refresh My Orders.");
+  return;
+ }
+
+ if(order.status!=="Completed"){
+  alert("Your digital receipt will be available when the order is Completed.");
+  return;
+ }
+
+ const items=order.items||[];
+ const itemRows=items.map(i=>`
+  <div class="receipt-line">
+   <span>${esc(i.name)} × ${esc(i.qty)}</span>
+   <span>${peso(Number(i.price)*Number(i.qty))}</span>
+  </div>
+ `).join("");
+
+ $("receiptContent").innerHTML=`
+  <h3>CANTEEN HUB MPLACE</h3>
+  <div class="receipt-center">CUSTOMER DIGITAL RECEIPT</div>
+  <hr>
+  <div>Order: ${esc(String(order.id).toUpperCase())}</div>
+  <div>Date: ${esc(order.date||"")}</div>
+  <div>Customer: ${esc(customer?.name||"Customer")}</div>
+  <div>Phone: ${esc(customer?.phone||"")}</div>
+  <div>Status: ${esc(order.status)}</div>
+  <hr>
+  <div style="font-weight:900">ORDER ITEMS</div>
+  <div class="receipt-items">${itemRows}</div>
+  <hr>
+  <div class="receipt-line"><strong>TOTAL</strong><strong>${peso(order.total)}</strong></div>
+  <div>Payment: ${esc(order.payment||"")}</div>
+  ${order.note?`<div>Note: ${esc(order.note)}</div>`:""}
+  <hr>
+  <div class="receipt-center">Thank you for ordering!</div>
+  <div class="receipt-center">Canteen Hub Mplace</div>
+ `;
+
+ openModal("receiptModal");
+}
+
+$("printCustomerReceipt").addEventListener("click",()=>window.print());
 
 $("viewOrderBtn").addEventListener("click",()=>{
  closeModal("successModal");
@@ -883,13 +995,28 @@ $("viewOrderBtn").addEventListener("click",()=>{
 });
 
 /* START WEBSITE */
-
 async function init(){
  await restoreCustomer();
- await loadMenu();
+
+ await Promise.all([
+  loadCategories(),
+  loadMenu()
+ ]);
+
  renderCart();
  renderAccount();
+ setupMenuRealtime();
+
+ if(customerToken)loadOrders();
 }
+
+window.addToCart=addToCart;
+window.changeCartQty=changeCartQty;
+window.openAuth=openAuth;
+window.closeModal=closeModal;
+window.setPanel=setPanel;
+window.logoutCustomer=logoutCustomer;
+window.openReceipt=openReceipt;
 
 init();
 </script>
