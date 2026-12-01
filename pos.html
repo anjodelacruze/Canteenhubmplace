@@ -598,6 +598,10 @@ async function init(){
  renderCart();
 }
 init();
+
+if (window.CanteenDebug) {
+  window.CanteenDebug.init(db);
+}
 </script>
 </body>
 </html>
