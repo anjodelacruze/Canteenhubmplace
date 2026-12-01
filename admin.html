@@ -694,11 +694,11 @@ location.replace("login.html");
   const ok = await requireAdmin();
 
   if(ok){
-    await loadDashboard();
-
     if(window.CanteenDebug){
       await window.CanteenDebug.init(db);
     }
+
+    await loadDashboard();
   }
 })();
 </script>
