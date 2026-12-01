@@ -285,6 +285,11 @@ const dateText=d=>d?new Date(d).toLocaleString("en-PH",{dateStyle:"medium",timeS
 function notice(text,error=false){
 const el=document.getElementById("notice");
 el.textContent=text;
+
+if (error && window.CanteenDebug) {
+  window.CanteenDebug.log(text, "ERROR");
+}
+
 el.className="notice"+(error?" error":"");
 el.style.display="block";
 window.scrollTo({top:0,behavior:"smooth"});
