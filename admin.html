@@ -642,7 +642,12 @@ await loadMenu();
 async function loadStaff(){
 const {data,error}=await db.rpc("pos_staff_list");
 if(error){
-document.getElementById("staffTable").innerHTML=`<tr><td colspan="3" class="empty">Staff list unavailable: ${safe(error.message)}</td></tr>`;
+const message = "Staff list unavailable: " + error.message;
+
+document.getElementById("staffTable").innerHTML =
+`<tr><td colspan="3" class="empty">${safe(message)}</td></tr>`;
+
+notice(message, true);
 return;
 }
 allStaff=Array.isArray(data)?data:[];
