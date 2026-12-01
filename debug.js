@@ -8,19 +8,40 @@
       if (!db) return;
 
       try {
-        // Verify authenticated user with Supabase
         const { data: auth, error: authError } =
           await db.auth.getUser();
 
         if (authError || !auth?.user) return;
 
-        // Verify actual database role
-        const { data: role, error: roleError } =
+        const { data, error: roleError } =
           await db.rpc("pos_my_role");
 
-        if (roleError || role !== "admin") return;
+        if (roleError) return;
 
-        // Only verified admin sees the console
+        function normalizeRole(value) {
+          if (typeof value === "string") {
+            return value.toLowerCase().trim();
+          }
+
+          if (Array.isArray(value)) {
+            return normalizeRole(value[0]);
+          }
+
+          if (value && typeof value === "object") {
+            return String(
+              value.role || value.pos_my_role || ""
+            ).toLowerCase().trim();
+          }
+
+          return "";
+        }
+
+        const role = normalizeRole(data);
+
+        if (role !== "admin") return;
+
+        if (document.getElementById("chDebugButton")) return;
+
         const logs = [];
 
         function addLog(message, type = "INFO") {
@@ -30,6 +51,7 @@
           logs.push(entry);
 
           const output = document.getElementById("chDebugLogs");
+
           if (output) {
             const line = document.createElement("div");
             line.textContent = entry;
@@ -42,6 +64,7 @@
         }
 
         const button = document.createElement("button");
+        button.id = "chDebugButton";
         button.textContent = "🛠 DEBUG";
         button.style.cssText =
           "position:fixed;bottom:15px;right:15px;z-index:99998;" +
@@ -55,7 +78,7 @@
           "font:12px monospace;overflow:auto";
 
         panel.innerHTML = `
-          <div style="display:flex;justify-content:space-between">
+          <div style="display:flex;justify-content:space-between;align-items:center">
             <b style="font-size:17px">CANTEEN HUB DEBUG</b>
             <button id="chDebugClose">CLOSE</button>
           </div>
@@ -72,6 +95,7 @@
         document.body.append(button, panel);
 
         button.onclick = () => panel.style.display = "block";
+
         panel.querySelector("#chDebugClose").onclick =
           () => panel.style.display = "none";
 
@@ -96,7 +120,10 @@
         });
 
         window.addEventListener("unhandledrejection", event => {
-          addLog(event.reason?.message || "Unhandled promise error", "ERROR");
+          addLog(
+            event.reason?.message || String(event.reason),
+            "ERROR"
+          );
         });
 
         addLog("Admin authentication verified", "SUCCESS");
