@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#124c37">
 <title>Canteen Hub | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="debug.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -685,8 +686,15 @@ location.replace("login.html");
 };
 
 (async()=>{
-const ok=await requireAdmin();
-if(ok)await loadDashboard();
+  const ok = await requireAdmin();
+
+  if(ok){
+    await loadDashboard();
+
+    if(window.CanteenDebug){
+      await window.CanteenDebug.init(db);
+    }
+  }
 })();
 </script>
 </body>
