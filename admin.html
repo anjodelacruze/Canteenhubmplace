@@ -104,6 +104,10 @@ td{font-weight:500}
 .staff-form-grid .field{min-width:0}
 .staff-form-grid .field.full{grid-column:1/-1}
 .staff-help{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+.staff-role-select{border:1px solid var(--line);background:#fbfdfb;border-radius:8px;padding:8px;font-size:11px;color:var(--text)}
+.staff-actions{display:flex;gap:6px;align-items:center}
+.staff-actions .btn{padding:8px 10px;font-size:10px}
+.staff-delete-warning{font-size:12px;line-height:1.7;color:#9d3333;background:#fff3f3;border:1px solid #ffe0e0;border-radius:10px;padding:12px;margin:12px 0}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
 .sidebar{width:265px;transform:translateX(-100%);transition:.25s}
@@ -197,16 +201,14 @@ h1{font-size:21px}
 
 <section class="section" id="page-staff">
 <div class="welcome">
-<div><h1>Staff Management</h1><div class="sub">Create and manage Cashier and Manager accounts.</div></div>
+<div><h1>Staff Management</h1><div class="sub">Create, assign, update and permanently delete staff accounts.</div></div>
 </div>
 
 <div class="panel">
 <div class="panel-head">
 <div><h3>＋ Create Staff Account</h3><p>Create a new login account using email and password.</p></div>
 </div>
-
 <div class="notice" id="staffNotice" style="display:none"></div>
-
 <form id="createStaffForm">
 <div class="staff-form-grid">
 <div class="field">
@@ -247,10 +249,16 @@ h1{font-size:21px}
 
 <div class="panel">
 <div class="panel-head">
-<div><h3>Registered Staff</h3><p>All registered Cashier and Manager accounts.</p></div>
-<button class="btn secondary" onclick="loadStaff()">Refresh</button>
+<div><h3>Registered Staff</h3><p>Manage existing Cashier and Manager accounts.</p></div>
+<button class="btn secondary" id="refreshStaffBtn" type="button">↻ Refresh</button>
 </div>
-<div class="table-wrap"><table><thead><tr><th>EMAIL</th><th>ROLE</th><th>STATUS</th></tr></thead><tbody id="staffTable"><tr><td colspan="3" class="empty">Loading staff...</td></tr></tbody></table></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+<tbody id="staffTable"><tr><td colspan="4" class="empty">Loading staff...</td></tr></tbody>
+</table>
+</div>
+<p class="staff-help">Permanent deletion removes the staff member's Supabase login account. Previous orders and cash-session history are retained.</p>
 </div>
 </section>
 
@@ -315,11 +323,9 @@ function notice(text,error=false){
 const el=document.getElementById("notice");
 if(!el)return;
 el.textContent=text;
-if(error&&typeof window.CanteenDebug?.log==="function"){
-window.CanteenDebug.log(text,"ERROR");
-}
 el.className="notice"+(error?" error":"");
 el.style.display="block";
+if(error&&typeof window.CanteenDebug?.log==="function")window.CanteenDebug.log(text,"ERROR");
 window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -329,6 +335,7 @@ if(!el)return;
 el.textContent=text;
 el.className="notice"+(error?" error":"");
 el.style.display="block";
+if(error&&typeof window.CanteenDebug?.log==="function")window.CanteenDebug.log(text,"ERROR");
 }
 
 async function requireAdmin(){
@@ -423,10 +430,7 @@ document.getElementById("orderFilter").addEventListener("change",renderOrders);
 
 async function loadMenu(){
 const {data,error}=await db.from("menu_items").select("*").order("name",{ascending:true});
-if(error){
-notice("Menu could not be loaded: "+error.message,true);
-return;
-}
+if(error){notice("Menu could not be loaded: "+error.message,true);return;}
 allMenu=data||[];
 renderMenu();
 document.getElementById("menuCount").textContent=allMenu.length;
@@ -435,30 +439,21 @@ document.getElementById("menuCount").textContent=allMenu.length;
 function renderMenu(){
 const q=(document.getElementById("menuSearch")?.value||"").toLowerCase();
 const canteen=document.getElementById("canteenFilter")?.value||"";
-const rows=allMenu.filter(m=>
-(!q||String(m.name||"").toLowerCase().includes(q))&&
-(!canteen||m.canteen===canteen)
-);
-
+const rows=allMenu.filter(m=>(!q||String(m.name||"").toLowerCase().includes(q))&&(!canteen||m.canteen===canteen));
 document.getElementById("menuTable").innerHTML=rows.length?rows.map(m=>{
 const image=m.image||m.image_url||"";
 const category=m.category||m.category_name||"—";
 const stock=m.stock_quantity??m.stock??0;
-return `
-<tr>
+return `<tr>
 <td>${image?`<img class="food-thumb" src="${safe(image)}" alt="">`:"🍱"}</td>
-<td><strong>${safe(m.name)}</strong></td>
-<td>${safe(m.canteen||"—")}</td>
-<td>${safe(category)}</td>
-<td>${money(m.price)}</td>
-<td>${m.track_stock?Number(stock):"—"}</td>
+<td><strong>${safe(m.name)}</strong></td><td>${safe(m.canteen||"—")}</td>
+<td>${safe(category)}</td><td>${money(m.price)}</td><td>${m.track_stock?Number(stock):"—"}</td>
 <td><span class="status ${m.available?"Ready":"Cancelled"}">${m.available?"Available":"Unavailable"}</span></td>
 <td><div class="menu-actions">
 <button class="btn secondary" onclick="editMenu('${safe(m.id)}')">Edit</button>
 <button class="btn ${m.available?"danger":"secondary"}" onclick="toggleMenu('${safe(m.id)}',${!m.available})">${m.available?"Disable":"Enable"}</button>
 <button class="btn danger" onclick="deleteMenu('${safe(m.id)}')">Delete</button>
-</div></td>
-</tr>`;
+</div></td></tr>`;
 }).join(""):`<tr><td colspan="8" class="empty">No menu items found.</td></tr>`;
 }
 
@@ -467,39 +462,29 @@ document.getElementById("canteenFilter").addEventListener("change",renderMenu);
 
 async function loadCategories(){
 const {data,error}=await db.from("menu_categories").select("*").order("name",{ascending:true});
-if(error){
-notice("Categories could not be loaded: "+error.message,true);
-return;
-}
+if(error){notice("Categories could not be loaded: "+error.message,true);return;}
 allCategories=data||[];
 renderCategories();
 const select=document.getElementById("itemCategory");
 const current=select.value;
-select.innerHTML='<option value="">Select category</option>'+
-allCategories.map(c=>`<option value="${safe(c.name)}">${safe(c.name)}</option>`).join("");
+select.innerHTML='<option value="">Select category</option>'+allCategories.map(c=>`<option value="${safe(c.name)}">${safe(c.name)}</option>`).join("");
 if(allCategories.some(c=>c.name===current))select.value=current;
 }
 
 function renderCategories(){
 const el=document.getElementById("categoryList");
-if(!allCategories.length){
-el.innerHTML='<div class="empty">No categories yet. Add your first category above.</div>';
-return;
-}
+if(!allCategories.length){el.innerHTML='<div class="empty">No categories yet. Add your first category above.</div>';return;}
 el.innerHTML=allCategories.map(c=>`
-<div class="category-chip">
-<span>${safe(c.name)}</span>
+<div class="category-chip"><span>${safe(c.name)}</span>
 <button class="edit-cat" onclick="editCategory('${safe(c.id)}')">Edit</button>
-<button class="delete-cat" onclick="deleteCategory('${safe(c.id)}')">Delete</button>
-</div>`).join("");
+<button class="delete-cat" onclick="deleteCategory('${safe(c.id)}')">Delete</button></div>`).join("");
 }
 
 document.getElementById("categoryForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const name=document.getElementById("newCategoryName").value.trim();
 if(!name)return;
-const exists=allCategories.some(c=>c.name.toLowerCase()===name.toLowerCase());
-if(exists){notice("Category already exists.",true);return;}
+if(allCategories.some(c=>c.name.toLowerCase()===name.toLowerCase())){notice("Category already exists.",true);return;}
 const {error}=await db.from("menu_categories").insert({name});
 if(error){notice("Could not add category: "+error.message,true);return;}
 document.getElementById("newCategoryName").value="";
@@ -517,8 +502,7 @@ if(!clean){notice("Category name cannot be empty.",true);return;}
 const {error}=await db.from("menu_categories").update({name:clean}).eq("id",id);
 if(error){notice("Could not update category: "+error.message,true);return;}
 notice("Category updated.");
-await loadCategories();
-await loadMenu();
+await loadCategories();await loadMenu();
 }
 
 async function deleteCategory(id){
@@ -528,8 +512,7 @@ if(!confirm("Delete category '"+category.name+"'? Make sure no menu items are us
 const {error}=await db.from("menu_categories").delete().eq("id",id);
 if(error){notice("Could not delete category: "+error.message,true);return;}
 notice("Category deleted.");
-await loadCategories();
-await loadMenu();
+await loadCategories();await loadMenu();
 }
 
 function openMenuModal(item=null){
@@ -540,7 +523,6 @@ document.getElementById("itemImage").value="";
 document.getElementById("itemImagePreview").style.display="none";
 document.getElementById("modalTitle").textContent=item?"Edit menu item":"Add menu item";
 document.getElementById("saveMenuButton").textContent=item?"Update item":"Save item";
-
 if(item){
 document.getElementById("itemId").value=item.id;
 document.getElementById("itemName").value=item.name||"";
@@ -552,48 +534,27 @@ document.getElementById("itemAvailable").checked=!!item.available;
 document.getElementById("itemTrackStock").checked=!!item.track_stock;
 document.getElementById("itemStock").value=item.stock_quantity??item.stock??0;
 document.getElementById("itemImage").value=item.image||item.image_url||"";
-
 const image=item.image||item.image_url||"";
-if(image){
-document.getElementById("itemImagePreview").src=image;
-document.getElementById("itemImagePreview").style.display="block";
-}
+if(image){document.getElementById("itemImagePreview").src=image;document.getElementById("itemImagePreview").style.display="block";}
 }
 document.getElementById("menuModal").classList.add("show");
 }
 
-function closeMenuModal(){
-document.getElementById("menuModal").classList.remove("show");
-selectedMenuImage=null;
-}
-
-function editMenu(id){
-const item=allMenu.find(m=>String(m.id)===String(id));
-if(item)openMenuModal(item);
-}
+function closeMenuModal(){document.getElementById("menuModal").classList.remove("show");selectedMenuImage=null;}
+function editMenu(id){const item=allMenu.find(m=>String(m.id)===String(id));if(item)openMenuModal(item);}
 
 document.getElementById("itemImageFile").addEventListener("change",e=>{
-const file=e.target.files?.[0];
-if(!file)return;
-if(file.size>5*1024*1024){
-notice("Image must be 5 MB or smaller.",true);
-e.target.value="";
-return;
-}
+const file=e.target.files?.[0];if(!file)return;
+if(file.size>5*1024*1024){notice("Image must be 5 MB or smaller.",true);e.target.value="";return;}
 selectedMenuImage=file;
 const preview=document.getElementById("itemImagePreview");
-preview.src=URL.createObjectURL(file);
-preview.style.display="block";
+preview.src=URL.createObjectURL(file);preview.style.display="block";
 });
 
 async function uploadMenuImage(file){
 const extension=(file.name.split(".").pop()||"jpg").toLowerCase();
 const path="menu-"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
-const {error}=await db.storage.from("menu-images").upload(path,file,{
-cacheControl:"3600",
-upsert:false,
-contentType:file.type
-});
+const {error}=await db.storage.from("menu-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
 if(error)throw error;
 const {data}=db.storage.from("menu-images").getPublicUrl(path);
 return data.publicUrl;
@@ -602,195 +563,254 @@ return data.publicUrl;
 document.getElementById("menuForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const button=document.getElementById("saveMenuButton");
-button.disabled=true;
-button.textContent="Saving...";
-
+button.disabled=true;button.textContent="Saving...";
 try{
 let image=document.getElementById("itemImage").value.trim();
 if(selectedMenuImage)image=await uploadMenuImage(selectedMenuImage);
-
 const item={
 name:document.getElementById("itemName").value.trim(),
 canteen:document.getElementById("itemCanteen").value,
 category:document.getElementById("itemCategory").value,
 description:document.getElementById("itemDescription").value.trim(),
 price:Number(document.getElementById("itemPrice").value),
-image:image,
+image,
 available:document.getElementById("itemAvailable").checked,
 track_stock:document.getElementById("itemTrackStock").checked,
 stock_quantity:Number(document.getElementById("itemStock").value||0)
 };
-
-if(!item.name||!item.category||!Number.isFinite(item.price)||item.price<0){
-notice("Please complete the required menu fields.",true);
-return;
-}
-
+if(!item.name||!item.category||!Number.isFinite(item.price)||item.price<0){notice("Please complete the required menu fields.",true);return;}
 const id=document.getElementById("itemId").value;
-let result;
-if(id){
-result=await db.from("menu_items").update(item).eq("id",id);
-}else{
-result=await db.from("menu_items").insert(item);
-}
-
+const result=id?await db.from("menu_items").update(item).eq("id",id):await db.from("menu_items").insert(item);
 if(result.error)throw result.error;
-
-closeMenuModal();
-notice(id?"Menu item updated successfully.":"New menu item added successfully.");
-await loadMenu();
-}catch(error){
-notice("Could not save menu item: "+error.message,true);
-}finally{
-button.disabled=false;
-button.textContent=document.getElementById("itemId").value?"Update item":"Save item";
-}
+closeMenuModal();notice(id?"Menu item updated successfully.":"New menu item added successfully.");await loadMenu();
+}catch(error){notice("Could not save menu item: "+error.message,true);}
+finally{button.disabled=false;button.textContent=document.getElementById("itemId").value?"Update item":"Save item";}
 });
 
 async function toggleMenu(id,available){
 const {error}=await db.from("menu_items").update({available}).eq("id",id);
 if(error){notice("Could not update availability: "+error.message,true);return;}
-notice(available?"Menu item is now available.":"Menu item is now unavailable.");
-await loadMenu();
+notice(available?"Menu item is now available.":"Menu item is now unavailable.");await loadMenu();
 }
 
 async function deleteMenu(id){
 if(!confirm("Are you sure you want to permanently delete this menu item?"))return;
 const {error}=await db.from("menu_items").delete().eq("id",id);
 if(error){notice("Could not delete menu item: "+error.message,true);return;}
-notice("Menu item deleted.");
-await loadMenu();
+notice("Menu item deleted.");await loadMenu();
 }
 
 /* STAFF MANAGEMENT */
 
 async function loadStaff(){
 const table=document.getElementById("staffTable");
-table.innerHTML='<tr><td colspan="3" class="empty">Loading staff...</td></tr>';
-
+table.innerHTML='<tr><td colspan="4" class="empty">Loading staff...</td></tr>';
 const {data,error}=await db.rpc("pos_staff_list");
-
 if(error){
 const message="Staff list unavailable: "+error.message;
-table.innerHTML=`<tr><td colspan="3" class="empty">${safe(message)}</td></tr>`;
-notice(message,true);
-return;
+table.innerHTML=`<tr><td colspan="4" class="empty">${safe(message)}</td></tr>`;
+staffNotice(message,true);return;
 }
-
 allStaff=Array.isArray(data)?data:[];
 document.getElementById("staffCount").textContent=allStaff.filter(s=>s.active!==false).length;
 
-table.innerHTML=allStaff.length?allStaff.map(s=>`
-<tr>
-<td>${safe(s.email||s.user_email||s.id||"—")}</td>
-<td><span class="role-pill">${safe(s.role||"—")}</span></td>
+table.innerHTML=allStaff.length?allStaff.map(s=>{
+const userId=String(s.user_id||"");
+const email=String(s.email||s.user_email||"");
+const role=String(s.role||"cashier").toLowerCase();
+const active=s.active!==false;
+return `<tr>
+<td><strong>${safe(email||"—")}</strong></td>
+<td><span class="role-pill">${safe(role.toUpperCase())}</span></td>
+<td><span class="status ${active?"Ready":"Cancelled"}">${active?"Active":"Inactive"}</span></td>
 <td>
-<span class="status ${s.active===false?"Cancelled":"Ready"}">
-${s.active===false?"Inactive":"Active"}
-</span>
+<div class="staff-actions">
+<select class="staff-role-select" aria-label="Change role for ${safe(email)}" onchange="changeStaffRole('${safe(userId)}',this.value)">
+<option value="cashier" ${role==="cashier"?"selected":""}>Cashier</option>
+<option value="manager" ${role==="manager"?"selected":""}>Manager</option>
+</select>
+<button class="btn danger" type="button" onclick="permanentlyDeleteStaff('${safe(userId)}','${safe(email)}')">Delete</button>
+</div>
 </td>
-</tr>
-`).join(""):`<tr><td colspan="3" class="empty">No staff accounts found.</td></tr>`;
+</tr>`;
+}).join(""):`<tr><td colspan="4" class="empty">No staff accounts found.</td></tr>`;
+}
+
+async function changeStaffRole(userId,newRole){
+if(!userId||!["cashier","manager"].includes(newRole)){
+staffNotice("Invalid staff account or role.",true);await loadStaff();return;
+}
+const staff=allStaff.find(s=>String(s.user_id)===String(userId));
+if(!staff)return;
+if(String(staff.role).toLowerCase()===newRole)return;
+
+const email=staff.email||"this staff member";
+if(!confirm("Change "+email+"'s role to "+newRole.toUpperCase()+"?")){
+await loadStaff();return;
+}
+
+staffNotice("Updating staff role...");
+const {error}=await db.rpc("pos_assign_staff",{
+p_email:staff.email,
+p_role:newRole
+});
+if(error){
+staffNotice("Could not update staff role: "+error.message,true);
+await loadStaff();return;
+}
+staffNotice("Role updated successfully for "+email+".");
+await loadStaff();
+}
+
+function functionErrorMessage(error,data){
+if(data?.error)return data.error;
+if(error?.context?.json){
+return error.context.json().then(body=>body?.error||body?.message||error.message);
+}
+return error?.message||"Unknown error.";
+}
+
+async function permanentlyDeleteStaff(userId,email){
+if(!userId){staffNotice("Missing staff account ID. Refresh the staff list and try again.",true);return;}
+
+const target=String(email||"this staff account");
+const first=confirm(
+"PERMANENT DELETE\n\n"+
+"Account: "+target+"\n\n"+
+"This will permanently delete the Supabase login account and remove its staff role.\n\n"+
+"Previous orders and cash-session history will be retained.\n\n"+
+"Continue?"
+);
+if(!first)return;
+
+const typed=prompt(
+"FINAL CONFIRMATION\n\n"+
+"To permanently delete "+target+", type DELETE below.\n\n"+
+"This action cannot be undone."
+);
+if(typed===null)return;
+if(typed.trim()!=="DELETE"){
+staffNotice("Deletion cancelled. You must type DELETE exactly.",true);
+return;
+}
+
+const row=allStaff.find(s=>String(s.user_id)===String(userId));
+if(!row){staffNotice("Staff account was not found in the current list. Refresh and try again.",true);return;}
+
+const table=document.getElementById("staffTable");
+table.innerHTML='<tr><td colspan="4" class="empty">Permanently deleting '+safe(target)+'...</td></tr>';
+
+try{
+const {data,error}=await db.functions.invoke("admin-delete-staff",{
+body:{user_id:userId,confirmation:"delete"}
+});
+if(error){
+let message=error.message||"The delete request failed.";
+try{
+if(error.context&&typeof error.context.json==="function"){
+const detail=await error.context.json();
+message=detail.error||detail.message||message;
+}
+}catch(_){}
+throw new Error(message);
+}
+if(data?.error)throw new Error(data.error);
+if(!data?.success)throw new Error("The server did not confirm permanent deletion.");
+
+staffNotice(
+"Permanent deletion successful. "+target+
+" has been removed. Previous order and cash-session history was preserved."
+);
+await loadStaff();
+await loadDashboardStaffCount();
+}catch(error){
+staffNotice("Could not permanently delete account: "+(error.message||"Unknown error"),true);
+await loadStaff();
+}
+}
+
+async function loadDashboardStaffCount(){
+const {data,error}=await db.rpc("pos_staff_list");
+if(!error){
+const rows=Array.isArray(data)?data:[];
+document.getElementById("staffCount").textContent=rows.filter(s=>s.active!==false).length;
+}
 }
 
 document.getElementById("createStaffForm").addEventListener("submit",async e=>{
 e.preventDefault();
-
 const name=document.getElementById("newStaffName").value.trim();
 const email=document.getElementById("newStaffEmail").value.trim().toLowerCase();
 const password=document.getElementById("newStaffPassword").value;
 const role=document.getElementById("newStaffRole").value;
-
-if(!name||!email||password.length<8){
-staffNotice("Please complete all fields. Password must be at least 8 characters.",true);
-return;
-}
+if(!name||!email||password.length<8){staffNotice("Please complete all fields. Password must be at least 8 characters.",true);return;}
 
 const button=document.getElementById("createStaffBtn");
-button.disabled=true;
-button.textContent="Creating account...";
-
+button.disabled=true;button.textContent="Creating account...";
 try{
-const {data,error}=await db.functions.invoke("admin-create-staff",{
-body:{name,email,password,role}
-});
-
-if(error)throw error;
+const {data,error}=await db.functions.invoke("admin-create-staff",{body:{name,email,password,role}});
+if(error){
+let message=error.message||"Account creation failed.";
+try{if(error.context&&typeof error.context.json==="function"){const detail=await error.context.json();message=detail.error||detail.message||message;}}catch(_){}
+throw new Error(message);
+}
 if(data?.error)throw new Error(data.error);
 if(!data?.success)throw new Error("Account creation was not confirmed.");
-
 document.getElementById("createStaffForm").reset();
 staffNotice("Staff account created successfully: "+email);
 await loadStaff();
-
+await loadDashboardStaffCount();
 }catch(error){
 staffNotice("Could not create staff account: "+(error.message||"Unknown error"),true);
 }finally{
-button.disabled=false;
-button.textContent="＋ Create Account";
+button.disabled=false;button.textContent="＋ Create Account";
 }
 });
 
 document.getElementById("assignStaffBtn").addEventListener("click",async()=>{
 const email=document.getElementById("staffEmail").value.trim();
 const role=document.getElementById("staffRole").value;
-
-if(!email){
-notice("Enter the staff email first.",true);
-return;
-}
-
+if(!email){notice("Enter the staff email first.",true);return;}
 const button=document.getElementById("assignStaffBtn");
-button.disabled=true;
-button.textContent="Assigning...";
-
-const {error}=await db.rpc("pos_assign_staff",{
-p_email:email,
-p_role:role
-});
-
-button.disabled=false;
-button.textContent="Assign role";
-
-if(error){
-notice("Could not assign staff: "+error.message,true);
-return;
-}
-
+button.disabled=true;button.textContent="Assigning...";
+const {error}=await db.rpc("pos_assign_staff",{p_email:email,p_role:role});
+button.disabled=false;button.textContent="Assign role";
+if(error){notice("Could not assign staff: "+error.message,true);return;}
 document.getElementById("staffEmail").value="";
 notice("Staff role assigned successfully.");
 await loadStaff();
+await loadDashboardStaffCount();
+});
+
+document.getElementById("refreshStaffBtn").addEventListener("click",async()=>{
+const button=document.getElementById("refreshStaffBtn");
+button.disabled=true;button.textContent="Refreshing...";
+await loadStaff();
+button.disabled=false;button.textContent="↻ Refresh";
 });
 
 window.loadStaff=loadStaff;
+window.changeStaffRole=changeStaffRole;
+window.permanentlyDeleteStaff=permanentlyDeleteStaff;
 
 document.getElementById("runReport").addEventListener("click",()=>{
 const start=document.getElementById("reportStart").value;
 const end=document.getElementById("reportEnd").value;
-
 if(!start||!end){notice("Please select both report dates.",true);return;}
 if(start>end){notice("Start date cannot be later than end date.",true);return;}
-
 const from=new Date(start+"T00:00:00");
 const to=new Date(end+"T23:59:59.999");
-
 const rows=allOrders.filter(o=>{
 const date=new Date(o.created_at);
 return o.status==="Completed"&&date>=from&&date<=to;
 });
-
 const total=rows.reduce((sum,o)=>sum+Number(o.total||0),0);
 document.getElementById("reportSales").textContent=money(total);
 document.getElementById("reportOrders").textContent=rows.length;
-
 document.getElementById("reportTable").innerHTML=rows.length?rows.map(o=>`
-<tr>
-<td>${dateText(o.created_at)}</td>
-<td>#${safe(String(o.id).slice(0,8))}</td>
-<td>${safe(o.source||"Online")}</td>
-<td>${safe(o.payment||"Cash")}</td>
-<td>${money(o.total)}</td>
-</tr>`).join(""):`<tr><td colspan="5" class="empty">No completed orders found for this date range.</td></tr>`;
+<tr><td>${dateText(o.created_at)}</td><td>#${safe(String(o.id).slice(0,8))}</td>
+<td>${safe(o.source||"Online")}</td><td>${safe(o.payment||"Cash")}</td><td>${money(o.total)}</td></tr>
+`).join(""):`<tr><td colspan="5" class="empty">No completed orders found for this date range.</td></tr>`;
 });
 
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
@@ -801,23 +821,14 @@ location.replace("login.html");
 });
 
 Object.assign(window,{
-showPage,
-openMenuModal,
-closeMenuModal,
-editMenu,
-toggleMenu,
-deleteMenu,
-updateOrder,
-editCategory,
-deleteCategory
+showPage,openMenuModal,closeMenuModal,editMenu,toggleMenu,deleteMenu,
+updateOrder,editCategory,deleteCategory
 });
 
 (async()=>{
 const ok=await requireAdmin();
 if(ok){
-if(window.CanteenDebug){
-await window.CanteenDebug.init(db);
-}
+if(window.CanteenDebug)await window.CanteenDebug.init(db);
 await loadDashboard();
 }
 })();
