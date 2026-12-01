@@ -874,7 +874,8 @@ async function updateOnlineOrderStatus(orderId,nextStatus){
   if(updated&&$("onlineDetailModal").classList.contains("show")){
    openOnlineOrder(orderId);
   }
-}
+ }
+} // <-- Ito ang kulang na closing brace!
 
 function setupOnlineRealtime(){
  if(onlineChannel)db.removeChannel(onlineChannel);
