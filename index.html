@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,6 +47,137 @@ input,textarea,select{border:1px solid var(--b);border-radius:11px;padding:13px;
 .welcome-content p{font-size:9px;letter-spacing:3px;color:#b9f2d2;font-weight:900}
 @keyframes welcomeIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes logoReveal{from{opacity:0;transform:scale(.65) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+
+/* DAILY ORDERING CLOSED SCREEN */
+body.ordering-closed{overflow:hidden!important}
+html.ordering-closed{overflow:hidden!important}
+#closedScreen{
+ position:fixed;
+ inset:0;
+ z-index:2000;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:22px;
+ background:rgba(5,25,17,.48);
+ backdrop-filter:blur(15px);
+ -webkit-backdrop-filter:blur(15px);
+}
+#closedScreen.show{
+ display:flex;
+ animation:closedFade .45s ease both;
+}
+@keyframes closedFade{
+ from{opacity:0}
+ to{opacity:1}
+}
+.closed-card{
+ width:100%;
+ max-width:420px;
+ text-align:center;
+ padding:34px 25px;
+ border:1px solid rgba(255,255,255,.25);
+ border-radius:26px;
+ background:linear-gradient(145deg,rgba(11,56,40,.94),rgba(16,88,60,.94),rgba(22,132,86,.94));
+ color:#fff;
+ box-shadow:0 25px 80px rgba(0,0,0,.35);
+ animation:closedCardIn .65s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes closedCardIn{
+ from{opacity:0;transform:translateY(25px) scale(.94)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+.closed-lock{
+ width:68px;
+ height:68px;
+ margin:0 auto 18px;
+ border-radius:22px;
+ display:grid;
+ place-items:center;
+ background:rgba(255,255,255,.13);
+ border:1px solid rgba(255,255,255,.22);
+ font-size:31px;
+ box-shadow:0 8px 25px rgba(0,0,0,.15);
+}
+.closed-title{
+ font-size:clamp(27px,7vw,36px);
+ line-height:1.1;
+ font-weight:1000;
+ letter-spacing:1px;
+ margin:0 0 12px;
+}
+.closed-message{
+ font-size:14px;
+ line-height:1.7;
+ color:#e0f5e9;
+ margin:0 auto;
+ max-width:310px;
+}
+.closed-divider{
+ height:1px;
+ background:rgba(255,255,255,.2);
+ margin:24px 0 20px;
+}
+.closed-count-label{
+ font-size:10px;
+ font-weight:900;
+ letter-spacing:2.5px;
+ color:#b9f2d2;
+ margin-bottom:12px;
+}
+.closed-timer{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:9px;
+ font-variant-numeric:tabular-nums;
+}
+.closed-time-unit{
+ min-width:70px;
+ padding:13px 8px;
+ border-radius:13px;
+ background:rgba(255,255,255,.13);
+ border:1px solid rgba(255,255,255,.15);
+}
+.closed-time-number{
+ display:block;
+ font-size:clamp(25px,7vw,34px);
+ line-height:1;
+ font-weight:950;
+ letter-spacing:1px;
+}
+.closed-time-caption{
+ display:block;
+ font-size:8px;
+ color:#c9ead8;
+ letter-spacing:1.2px;
+ margin-top:8px;
+ font-weight:800;
+}
+.closed-colon{
+ font-size:25px;
+ font-weight:900;
+ color:#b9f2d2;
+ margin-top:-17px;
+}
+.closed-hours{
+ margin-top:22px;
+ font-size:10px;
+ color:#d4eee0;
+ letter-spacing:.7px;
+}
+.closed-hours strong{color:#fff}
+@media(max-width:620px){
+ #closedScreen{padding:18px}
+ .closed-card{padding:30px 19px;border-radius:23px}
+ .closed-time-unit{min-width:65px;padding:12px 6px}
+}
+@media(max-width:360px){
+ .closed-time-unit{min-width:57px}
+ .closed-time-number{font-size:25px}
+ .closed-colon{font-size:20px}
+}
+
 @media(max-width:900px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){main{padding:14px 13px 110px}header{padding:10px 13px}.hero{padding:26px 20px;min-height:195px;border-radius:20px}.hero-art{font-size:59px}.hero h1{font-size:30px}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item-img{height:140px}.item-img img{width:115px;height:115px}.item-body{padding:11px}.item-name{font-size:12px}.item-desc{font-size:9px}.add{padding:9px}.info-grid{grid-template-columns:1fr}.brand h2{font-size:13px}.bottom-nav{justify-content:space-around;gap:0}.nav-btn{padding:9px 10px}.progress-step span{font-size:7px}.section-head h2{font-size:19px}.cart-fab{right:13px;bottom:82px}}
 @media(max-width:360px){.hero-art{display:none}.item-img{height:120px}.item-img img{width:100px;height:100px}.brand small{font-size:8px}.btn{padding:10px 12px}}
@@ -62,6 +192,40 @@ input,textarea,select{border:1px solid var(--b);border-radius:11px;padding:13px;
   <div class="welcome-logo">CH</div>
   <h2>Canteen Hub Mplace</h2>
   <p>ONLINE FOOD ORDERING</p>
+ </div>
+</div>
+
+<!-- CLOSED TODAY SCREEN -->
+<div id="closedScreen" aria-live="polite">
+ <div class="closed-card">
+  <div class="closed-lock">🔒</div>
+  <h1 class="closed-title">CLOSED TODAY</h1>
+  <p class="closed-message">
+   Online ordering is currently closed.
+   We will open at <strong>10:00 AM</strong>.
+   Please come back when ordering opens.
+  </p>
+  <div class="closed-divider"></div>
+  <div class="closed-count-label">OPENING IN</div>
+  <div class="closed-timer">
+   <div class="closed-time-unit">
+    <span class="closed-time-number" id="closedHours">00</span>
+    <span class="closed-time-caption">HOURS</span>
+   </div>
+   <span class="closed-colon">:</span>
+   <div class="closed-time-unit">
+    <span class="closed-time-number" id="closedMinutes">00</span>
+    <span class="closed-time-caption">MINUTES</span>
+   </div>
+   <span class="closed-colon">:</span>
+   <div class="closed-time-unit">
+    <span class="closed-time-number" id="closedSeconds">00</span>
+    <span class="closed-time-caption">SECONDS</span>
+   </div>
+  </div>
+  <div class="closed-hours">
+   DAILY SCHEDULE: <strong>10:00 AM – 5:00 PM</strong>
+  </div>
  </div>
 </div>
 
@@ -135,6 +299,84 @@ let menuChannel=null,categoryChannel=null;
 let guestOrderChannels={};
 let lastPlacedOrder=null;
 
+/* PHILIPPINE TIME DAILY ORDERING SCHEDULE */
+const OPEN_HOUR=10;
+const CLOSE_HOUR=17;
+const PH_OFFSET_HOURS=8;
+let orderingIsOpen=false;
+let orderingTimer=null;
+
+function getPhilippineTime(){
+ return new Date(Date.now()+PH_OFFSET_HOURS*60*60*1000);
+}
+
+function getNextOpeningTime(phTime){
+ const target=new Date(Date.UTC(
+  phTime.getUTCFullYear(),
+  phTime.getUTCMonth(),
+  phTime.getUTCDate(),
+  OPEN_HOUR,0,0
+ ));
+
+ if(phTime.getUTCHours()>=CLOSE_HOUR){
+  target.setUTCDate(target.getUTCDate()+1);
+ }
+
+ return target;
+}
+
+function updateOrderingSchedule(){
+ const phNow=getPhilippineTime();
+ const hour=phNow.getUTCHours();
+ const isOpen=hour>=OPEN_HOUR&&hour<CLOSE_HOUR;
+
+ orderingIsOpen=isOpen;
+
+ const screen=$("closedScreen");
+
+ if(isOpen){
+  screen.classList.remove("show");
+  document.body.classList.remove("ordering-closed");
+  document.documentElement.classList.remove("ordering-closed");
+  return;
+ }
+
+ const nextOpen=getNextOpeningTime(phNow);
+ const remaining=Math.max(0,nextOpen.getTime()-phNow.getTime());
+
+ const totalSeconds=Math.floor(remaining/1000);
+ const hours=Math.floor(totalSeconds/3600);
+ const minutes=Math.floor((totalSeconds%3600)/60);
+ const seconds=totalSeconds%60;
+
+ $("closedHours").textContent=String(hours).padStart(2,"0");
+ $("closedMinutes").textContent=String(minutes).padStart(2,"0");
+ $("closedSeconds").textContent=String(seconds).padStart(2,"0");
+
+ screen.classList.add("show");
+ document.body.classList.add("ordering-closed");
+ document.documentElement.classList.add("ordering-closed");
+}
+
+function startOrderingSchedule(){
+ updateOrderingSchedule();
+
+ if(orderingTimer)clearInterval(orderingTimer);
+
+ orderingTimer=setInterval(updateOrderingSchedule,1000);
+}
+
+function canOrderNow(){
+ updateOrderingSchedule();
+
+ if(!orderingIsOpen){
+  $("closedScreen").classList.add("show");
+  return false;
+ }
+
+ return true;
+}
+
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -151,6 +393,7 @@ function hideNotice(id){
 }
 
 function openModal(id){
+ if(!canOrderNow()&&id==="cartModal")return;
  $(id).classList.add("show");
 }
 
@@ -211,6 +454,7 @@ function renderCategories(){
 
  $("categories").querySelectorAll(".cat").forEach(b=>{
   b.addEventListener("click",()=>{
+   if(!canOrderNow())return;
    activeCategory=b.dataset.cat||"";
    renderCategories();
    renderMenu();
@@ -220,6 +464,8 @@ function renderCategories(){
 
 /* NAVIGATION */
 function setPanel(panel){
+ if(!canOrderNow())return;
+
  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
  $(panel).classList.add("active");
 
@@ -509,6 +755,8 @@ function setupMenuRealtime(){
 
 /* CART */
 function addToCart(id){
+ if(!canOrderNow())return;
+
  const item=menu.find(x=>String(x.id)===String(id));
  if(!item)return;
 
@@ -542,6 +790,7 @@ function addToCart(id){
 }
 
 function changeCartQty(id,delta){
+ if(!canOrderNow())return;
  if(!cart[id])return;
 
  const next=cart[id].qty+delta;
@@ -597,6 +846,8 @@ function renderCart(){
 }
 
 function openCart(){
+ if(!canOrderNow())return;
+
  renderCart();
  hideNotice("cartNotice");
 
@@ -616,6 +867,7 @@ $("headerCart").addEventListener("click",openCart);
 
 document.querySelectorAll(".pay").forEach(b=>{
  b.addEventListener("click",()=>{
+  if(!canOrderNow())return;
   payment=b.dataset.pay;
   document.querySelectorAll(".pay").forEach(x=>
    x.classList.toggle("active",x===b)
@@ -625,6 +877,11 @@ document.querySelectorAll(".pay").forEach(b=>{
 
 /* CHECKOUT */
 async function checkout(){
+ if(!canOrderNow()){
+  closeModal("cartModal");
+  return;
+ }
+
  if(!Object.keys(cart).length){
   showNotice("cartNotice","Your cart is empty.","error");
   return;
@@ -653,6 +910,12 @@ async function checkout(){
  btn.textContent="Placing Order...";
 
  try{
+  /* Check the schedule again immediately before submitting */
+  if(!canOrderNow()){
+   closeModal("cartModal");
+   return;
+  }
+
   let data,error;
 
   if(customer&&customerToken){
@@ -1133,6 +1396,9 @@ if(document.readyState==="complete"){
 }else{
  window.addEventListener("load",hideWelcomeScreen,{once:true});
 }
+
+/* START THE DAILY OPEN/CLOSE TIMER */
+startOrderingSchedule();
 
 init();
 </script>
