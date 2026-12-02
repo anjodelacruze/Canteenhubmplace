@@ -22,22 +22,49 @@ main{max-width:1200px;margin:auto;padding:23px 18px 110px}.hero{position:relativ
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:170px}
 input,textarea,select{border:1px solid var(--b);border-radius:11px;padding:13px;background:white;color:var(--t);font-size:12px;min-width:0;width:100%;outline:none;transition:.2s}input:focus,textarea:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #16845615}
 .categories{display:flex;gap:9px;overflow:auto;padding:5px 0 17px;scrollbar-width:none}.categories::-webkit-scrollbar{display:none}.cat{white-space:nowrap;border:1px solid var(--b);background:white;color:#66776e;border-radius:30px;padding:10px 15px;font-size:11px;font-weight:850}.cat.active{background:var(--d);border-color:var(--d);color:white}
-.menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.item{background:white;border:1px solid var(--b);border-radius:17px;overflow:hidden;min-width:0;transition:.22s}.item:hover{transform:translateY(-4px);box-shadow:0 15px 40px #10583c20}.item-img{height:165px;background:linear-gradient(145deg,#f1faf5,#e5f4eb);display:grid;place-items:center;overflow:hidden}.item-img img{width:138px;height:138px;border-radius:50%;object-fit:cover;background:white;padding:4px;border:3px solid #d2ebdc;box-shadow:0 5px 15px #10583c18}.placeholder{font-size:48px}.item-body{padding:14px}.item-canteen{display:inline-block;font-size:9px;color:var(--g);font-weight:900;background:#eaf7f0;padding:5px 9px;border-radius:20px}.item-name{font-size:13px;font-weight:900;margin:9px 0 6px;min-height:34px;line-height:1.35}.item-desc{font-size:10px;color:var(--m);min-height:27px;line-height:1.5}.item-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:13px}.price{font-size:16px;font-weight:950;color:var(--g)}.add{border:0;background:var(--l);color:var(--d);border-radius:10px;padding:9px 12px;font-size:11px;font-weight:950}.add:disabled{opacity:.45;cursor:not-allowed}
+.menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.item{background:white;border:1px solid var(--b);border-radius:17px;overflow:hidden;min-width:0;transition:.22s;animation:cardReveal .45s both}.item:hover{transform:translateY(-4px);box-shadow:0 15px 40px #10583c20}
+@keyframes cardReveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.item-img{height:165px;background:linear-gradient(145deg,#f1faf5,#e5f4eb);display:grid;place-items:center;overflow:hidden}.item-img img{width:138px;height:138px;border-radius:50%;object-fit:cover;background:white;padding:4px;border:3px solid #d2ebdc;box-shadow:0 5px 15px #10583c18}.placeholder{font-size:48px}.item-body{padding:14px}.item-canteen{display:inline-block;font-size:9px;color:var(--g);font-weight:900;background:#eaf7f0;padding:5px 9px;border-radius:20px}.item-name{font-size:13px;font-weight:900;margin:9px 0 6px;min-height:34px;line-height:1.35}.item-desc{font-size:10px;color:var(--m);min-height:27px;line-height:1.5}.item-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:13px}.price{font-size:16px;font-weight:950;color:var(--g)}.add{border:0;background:var(--l);color:var(--d);border-radius:10px;padding:9px 12px;font-size:11px;font-weight:950}.add:disabled{opacity:.45;cursor:not-allowed}
+.add.added{animation:addPop .35s ease}.count.bump{animation:countBump .35s ease}
+@keyframes addPop{50%{transform:scale(1.16);background:var(--g);color:white}}
+@keyframes countBump{50%{transform:scale(1.35)}}
 .empty{padding:38px 15px;text-align:center;color:var(--m);font-size:12px;grid-column:1/-1;background:white;border:1px dashed var(--b);border-radius:15px}.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:32px}.info-card,.account-card{background:white;border:1px solid var(--b);border-radius:16px;padding:18px}.info-card strong{font-size:12px}.info-card p{font-size:11px;color:var(--m);line-height:1.7;margin-bottom:0}.panel{display:none}.panel.active{display:block;animation:panelIn .25s ease}@keyframes panelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;background:#fffffff2;backdrop-filter:blur(18px);border-top:1px solid var(--b);display:flex;justify-content:center;gap:10px;padding:9px 10px max(9px,env(safe-area-inset-bottom))}.nav-btn{border:0;background:transparent;color:var(--m);padding:9px 17px;border-radius:11px;font-size:10px;font-weight:900}.nav-btn.active{background:var(--l);color:var(--d)}
-.cart-fab{position:fixed;right:18px;bottom:83px;z-index:24;border:0;border-radius:50px;background:linear-gradient(135deg,var(--g),var(--deep));color:white;padding:14px 19px;font-weight:950;box-shadow:0 8px 25px #123a2240}.count{background:white;color:var(--d);border-radius:30px;padding:3px 7px;margin-left:5px}
+.cart-fab{position:fixed;right:18px;bottom:83px;z-index:24;border:0;border-radius:50px;background:linear-gradient(135deg,var(--g),var(--deep));color:white;padding:14px 19px;font-weight:950;box-shadow:0 8px 25px #123a2240}.count{background:white;color:var(--d);border-radius:30px;padding:3px 7px;margin-left:5px;display:inline-block}
 .overlay{position:fixed;inset:0;background:#10251dcc;z-index:50;display:none;align-items:center;justify-content:center;padding:15px;backdrop-filter:blur(4px)}.overlay.show{display:flex;animation:fadeIn .18s ease}@keyframes fadeIn{from{opacity:0}to{opacity:1}}.modal{background:white;border-radius:20px;padding:23px;width:100%;max-width:450px;max-height:90vh;overflow:auto;box-shadow:0 20px 65px #0003;animation:modalIn .2s ease}@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}.modal h2{font-size:20px;margin:0 0 7px}.modal p{font-size:11px;color:var(--m);line-height:1.7}.modal-close{float:right;border:0;background:var(--l);color:var(--d);border-radius:9px;padding:8px 11px;font-weight:900}.field-label{display:block;font-size:10px;font-weight:900;color:var(--m);margin:14px 0 7px;letter-spacing:.5px}
 .notice{display:none;padding:12px;border-radius:11px;font-size:11px;margin:12px 0;line-height:1.5}.notice.show{display:block}.notice.error{background:#ffeded;color:#a52d2d}.notice.success{background:#e7f7ed;color:#176c43}.cart-list{max-height:300px;overflow:auto}.cart-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--b)}.cart-name{font-size:12px;font-weight:900}.cart-price{font-size:11px;color:var(--m);margin-top:4px}.qty{display:flex;align-items:center;gap:9px}.qty button{border:0;background:var(--l);color:var(--d);border-radius:8px;width:29px;height:29px;font-weight:950}.total-line{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid var(--b);margin-top:10px}.total-line strong{font-size:23px;color:var(--g)}.pay-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pay{border:1px solid var(--b);background:white;border-radius:11px;padding:13px;font-size:11px;font-weight:900}.pay.active{background:var(--l);border-color:var(--g);color:var(--d)}
-.order-card{background:white;border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px #10583c08}.order-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.order-id{font-size:11px;font-weight:950}.status{font-size:10px;font-weight:950;border-radius:30px;padding:6px 10px;background:var(--l);color:var(--d)}.status.cancelled{background:#ffeded;color:#b52c2c}.order-meta{font-size:10px;color:var(--m);margin:9px 0}.order-items{font-size:11px;line-height:1.9;color:#53645a}.order-total{font-size:15px;font-weight:950;color:var(--g);margin-top:9px}.link{border:0;background:none;color:var(--g);font-size:11px;font-weight:950;text-decoration:underline;padding:4px}
-.progress-wrap{margin-top:16px;padding:14px;background:#f8fbf9;border:1px solid var(--b);border-radius:13px}.progress-title{font-size:10px;font-weight:950;color:var(--d);margin-bottom:13px}.progress{display:flex;justify-content:space-between;gap:3px}.progress-step{flex:1;text-align:center}.progress-dot{width:19px;height:19px;border-radius:50%;background:#dce6e0;margin:0 auto 7px;border:3px solid white}.progress-step.done .progress-dot{background:var(--g)}.progress-step.current .progress-dot{background:var(--g);box-shadow:0 0 0 2px var(--g)}.progress-step span{font-size:8px;color:var(--m);display:block;line-height:1.3}.progress-step.done span,.progress-step.current span{color:var(--d);font-weight:950}.cancel-message{font-size:11px;color:#b52c2c;background:#fff0f0;padding:11px;border-radius:10px;margin-top:12px}
+.order-card{background:white;border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 3px 12px #10583c08;animation:cardReveal .4s both}.order-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.order-id{font-size:11px;font-weight:950}.status{font-size:10px;font-weight:950;border-radius:30px;padding:6px 10px;background:var(--l);color:var(--d)}.status.cancelled{background:#ffeded;color:#b52c2c}.order-meta{font-size:10px;color:var(--m);margin:9px 0}.order-items{font-size:11px;line-height:1.9;color:#53645a}.order-total{font-size:15px;font-weight:950;color:var(--g);margin-top:9px}.link{border:0;background:none;color:var(--g);font-size:11px;font-weight:950;text-decoration:underline;padding:4px}
+.progress-wrap{margin-top:16px;padding:14px;background:#f8fbf9;border:1px solid var(--b);border-radius:13px}.progress-title{font-size:10px;font-weight:950;color:var(--d);margin-bottom:13px}.progress{display:flex;justify-content:space-between;gap:3px}.progress-step{flex:1;text-align:center}.progress-dot{width:19px;height:19px;border-radius:50%;background:#dce6e0;margin:0 auto 7px;border:3px solid white}.progress-step.done .progress-dot{background:var(--g)}.progress-step.current .progress-dot{background:var(--g);box-shadow:0 0 0 2px var(--g);animation:progressPulse 1.5s infinite}.progress-step span{font-size:8px;color:var(--m);display:block;line-height:1.3}.progress-step.done span,.progress-step.current span{color:var(--d);font-weight:950}
+@keyframes progressPulse{50%{box-shadow:0 0 0 5px #16845622}}
+.cancel-message{font-size:11px;color:#b52c2c;background:#fff0f0;padding:11px;border-radius:10px;margin-top:12px}
 .receipt-paper{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7;border:1px dashed #aebbb3;border-radius:9px;padding:17px;margin-top:15px;background:#fff}.receipt-paper h3{text-align:center;font-size:16px;margin:0}.receipt-center{text-align:center}.receipt-line{display:flex;justify-content:space-between;gap:10px}.receipt-items{margin:12px 0}.receipt-actions{display:flex;gap:8px;margin-top:14px}.receipt-actions button{flex:1}footer{text-align:center;padding:25px;color:var(--m);font-size:10px}button:disabled{opacity:.55;cursor:not-allowed}
+.success-check{width:75px;height:75px;border-radius:50%;background:#e6f7ed;color:var(--g);display:grid;place-items:center;font-size:43px;font-weight:900;margin:0 auto 15px;animation:successPop .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes successPop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.welcome-screen{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#0b3828,#10583c 55%,#168456);display:flex;align-items:center;justify-content:center;color:white;transition:opacity .55s ease,visibility .55s ease}
+.welcome-screen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-content{text-align:center;animation:welcomeIn .8s ease both}
+.welcome-logo{width:85px;height:85px;margin:0 auto 18px;border-radius:26px;background:#ffffff20;border:1px solid #ffffff45;display:grid;place-items:center;font-size:28px;font-weight:950;box-shadow:0 12px 35px #0003;animation:logoReveal .8s ease both}
+.welcome-content h2{font-size:23px;letter-spacing:.3px;margin:0 0 9px}
+.welcome-content p{font-size:9px;letter-spacing:3px;color:#b9f2d2;font-weight:900}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes logoReveal{from{opacity:0;transform:scale(.65) rotate(-12deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @media(max-width:900px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){main{padding:14px 13px 110px}header{padding:10px 13px}.hero{padding:26px 20px;min-height:195px;border-radius:20px}.hero-art{font-size:59px}.hero h1{font-size:30px}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item-img{height:140px}.item-img img{width:115px;height:115px}.item-body{padding:11px}.item-name{font-size:12px}.item-desc{font-size:9px}.add{padding:9px}.info-grid{grid-template-columns:1fr}.brand h2{font-size:13px}.bottom-nav{justify-content:space-around;gap:0}.nav-btn{padding:9px 10px}.progress-step span{font-size:7px}.section-head h2{font-size:19px}.cart-fab{right:13px;bottom:82px}}
 @media(max-width:360px){.hero-art{display:none}.item-img{height:120px}.item-img img{width:100px;height:100px}.brand small{font-size:8px}.btn{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media print{body *{visibility:hidden!important}#receiptContent,#receiptContent *{visibility:visible!important}#receiptContent{position:absolute;left:0;top:0;width:100%;border:0}#receiptModal{position:static;background:white;display:block;padding:0}#receiptModal .modal{max-width:none;max-height:none;padding:0;overflow:visible}#receiptModal .modal-close,#receiptModal .receipt-actions{display:none!important}}
 </style>
 </head>
 <body>
+
+<div class="welcome-screen" id="welcomeScreen">
+ <div class="welcome-content">
+  <div class="welcome-logo">CH</div>
+  <h2>Canteen Hub Mplace</h2>
+  <p>ONLINE FOOD ORDERING</p>
+ </div>
+</div>
+
 <header>
  <div class="brand"><div class="logo">CH</div><div><h2>Canteen Hub Mplace</h2><small>ONLINE FOOD ORDERING</small></div></div>
  <div class="actions"><button class="btn outline" id="accountBtn">Login</button><button class="btn primary" id="headerCart">Cart <span id="headerCount">0</span></button></div>
@@ -76,7 +103,7 @@ input,textarea,select{border:1px solid var(--b);border-radius:11px;padding:13px;
  <p style="text-align:center">Already have an account? <button class="link" onclick="closeModal('cartModal');openAuth('login')">Login here</button></p>
 </div></div>
 
-<div class="overlay" id="successModal"><div class="modal" style="text-align:center"><div style="font-size:48px">🎉</div><h2>Order Placed!</h2><p id="successMessage">Your order has been sent to Canteen Hub.</p><div id="successOrderId" style="font-size:11px;color:var(--g);font-weight:900;margin:15px 0"></div><button class="btn primary full" id="viewOrderBtn">Track My Order</button><button class="btn secondary full" style="margin-top:8px" onclick="closeModal('successModal')">Continue Shopping</button></div></div>
+<div class="overlay" id="successModal"><div class="modal" style="text-align:center"><div class="success-check">✓</div><h2>Order Placed!</h2><p id="successMessage">Your order has been sent to Canteen Hub.</p><div id="successOrderId" style="font-size:11px;color:var(--g);font-weight:900;margin:15px 0"></div><button class="btn primary full" id="viewOrderBtn">Track My Order</button><button class="btn secondary full" style="margin-top:8px" onclick="closeModal('successModal')">Continue Shopping</button></div></div>
 
 <div class="overlay" id="receiptModal"><div class="modal"><button class="modal-close" onclick="closeModal('receiptModal')">✕</button><h2>Digital Receipt</h2><p>Your completed Canteen Hub order receipt.</p><div id="receiptContent" class="receipt-paper"></div><div class="receipt-actions"><button class="btn secondary" onclick="closeModal('receiptModal')">Close</button><button class="btn primary" id="printCustomerReceipt">Print Receipt</button></div></div></div>
 
@@ -430,7 +457,7 @@ function renderMenu(){
   return;
  }
 
- $("menuGrid").innerHTML=list.map(x=>{
+ $("menuGrid").innerHTML=list.map((x,index)=>{
   const soldOut=!!x.track_stock&&Number(x.stock_qty||0)<=0;
 
   const image=x.image_url
@@ -438,7 +465,7 @@ function renderMenu(){
    :'<div class="placeholder">🍽️</div>';
 
   return `
-   <article class="item">
+   <article class="item" style="animation-delay:${Math.min(index*65,500)}ms">
     <div class="item-img">${image}</div>
     <div class="item-body">
      <div class="item-canteen">${esc(categoryLabel(x.displayCategory||"Uncategorized"))}</div>
@@ -494,6 +521,24 @@ function addToCart(id){
 
  cart[id]={item,qty:qty+1};
  renderCart();
+
+ const addButton=[...document.querySelectorAll(".add")]
+  .find(b=>b.getAttribute("onclick")?.includes(String(id)));
+
+ if(addButton){
+  addButton.classList.remove("added");
+  void addButton.offsetWidth;
+  addButton.classList.add("added");
+  setTimeout(()=>addButton.classList.remove("added"),400);
+ }
+
+ ["cartCount","headerCount"].forEach(id=>{
+  const el=$(id);
+  el.classList.remove("bump");
+  void el.offsetWidth;
+  el.classList.add("bump");
+  setTimeout(()=>el.classList.remove("bump"),400);
+ });
 }
 
 function changeCartQty(id,delta){
@@ -669,7 +714,6 @@ async function checkout(){
    guestOrders=guestOrders.slice(0,30);
    saveGuestOrders();
 
-   // Subscribe agad sa bagong guest order.
    setupGuestOrderRealtime();
   }
 
@@ -800,7 +844,6 @@ function setupGuestOrderRealtime(){
 
   const orderId=String(g.orderId);
 
-  // Huwag gumawa ng duplicate subscription.
   if(guestOrderChannels[orderId])return;
 
   const topic=
@@ -819,8 +862,6 @@ function setupGuestOrderRealtime(){
     if(String(msg?.order_id)!==orderId)return;
 
     console.log("Guest order status changed:",msg.status);
-
-    // Kunin ang bagong order details mula sa secure RPC.
     refreshOrdersAfterRealtime();
    })
    .subscribe(status=>{
@@ -831,10 +872,6 @@ function setupGuestOrderRealtime(){
  });
 }
 
-/*
-  Kapag may Realtime event habang naglo-load pa ang orders,
-  mag-queue ng isa pang refresh para hindi mawala ang update.
-*/
 function refreshOrdersAfterRealtime(){
  if(ordersLoading){
   ordersRefreshQueued=true;
@@ -849,7 +886,6 @@ async function loadGuestOrders(){
 
  if(!guestOrders.length)return "";
 
- // Siguraduhing may Realtime subscription ang bawat saved guest order.
  setupGuestOrderRealtime();
 
  const results=await Promise.all(guestOrders.map(async g=>{
@@ -927,8 +963,6 @@ async function loadOrders(){
 
   if(ordersRefreshQueued){
    ordersRefreshQueued=false;
-
-   // Ulitin pagkatapos matapos ang kasalukuyang request.
    Promise.resolve().then(()=>loadOrders());
   }
  }
@@ -1067,11 +1101,8 @@ async function init(){
   renderAccount();
 
   setupMenuRealtime();
-
-  // Subscribe sa lahat ng saved guest orders.
   setupGuestOrderRealtime();
 
-  // Initial load lang. Wala nang 15-second polling.
   await loadOrders();
 
  }catch(e){
@@ -1088,6 +1119,20 @@ window.closeModal=closeModal;
 window.setPanel=setPanel;
 window.logoutCustomer=logoutCustomer;
 window.openReceipt=openReceipt;
+
+/* WELCOME SCREEN */
+function hideWelcomeScreen(){
+ setTimeout(()=>{
+  const welcome=$("welcomeScreen");
+  if(welcome)welcome.classList.add("hide");
+ },1200);
+}
+
+if(document.readyState==="complete"){
+ hideWelcomeScreen();
+}else{
+ window.addEventListener("load",hideWelcomeScreen,{once:true});
+}
 
 init();
 </script>
