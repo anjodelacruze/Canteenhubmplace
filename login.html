@@ -3,430 +3,596 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#124c37">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10583c">
 <title>Canteen Hub | Staff Login</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-:root {
-  --green:#176b4a;
-  --dark:#124c37;
-  --light:#e9f6ef;
-  --bg:#f3f8f5;
+:root{
+ --green:#16895c;
+ --dark:#10583c;
+ --deep:#0b3828;
+ --light:#e9f7ef;
+ --bg:#f3f8f5;
+ --text:#173c2d;
+ --muted:#82958a;
+ --border:#e4eee7;
 }
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  min-height:100vh;
-  font-family:Inter,sans-serif;
-  background:
-    radial-gradient(circle at top left,#d8f0e2,transparent 42%),
-    var(--bg);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:22px;
-  color:#173c2d;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ font-family:Inter,sans-serif;
+ color:var(--text);
+ background:
+ radial-gradient(circle at 10% 10%,#ccebd9 0,transparent 35%),
+ radial-gradient(circle at 90% 90%,#d9eee2 0,transparent 35%),
+ linear-gradient(135deg,#f5faf6,#edf6f0);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:24px;
+ overflow-x:hidden;
 }
-.login-wrap {
-  width:100%;
-  max-width:430px;
+.bg-circle{
+ position:fixed;
+ border-radius:50%;
+ background:#16895c0a;
+ pointer-events:none;
 }
-.brand {
-  text-align:center;
-  margin-bottom:25px;
+.circle-one{width:300px;height:300px;top:-130px;right:-90px}
+.circle-two{width:240px;height:240px;bottom:-110px;left:-80px}
+.login-wrap{
+ width:100%;
+ max-width:440px;
+ position:relative;
+ z-index:1;
+ animation:enter .7s ease both;
 }
-.logo {
-  width:65px;
-  height:65px;
-  border-radius:20px;
-  background:linear-gradient(135deg,#17895c,#0e5c3f);
-  color:white;
-  display:grid;
-  place-items:center;
-  font-family:Poppins,sans-serif;
-  font-weight:800;
-  font-size:23px;
-  margin:auto auto 13px;
-  box-shadow:0 9px 24px #176b4a35;
+@keyframes enter{
+ from{opacity:0;transform:translateY(22px)}
+ to{opacity:1;transform:translateY(0)}
 }
-.brand h1 {
-  font-family:Poppins,sans-serif;
-  font-size:23px;
-  margin:0;
-  color:var(--dark);
+.brand{text-align:center;margin-bottom:25px}
+.logo{
+ width:70px;height:70px;
+ border-radius:22px;
+ background:linear-gradient(145deg,#1a9b68,#0d583c);
+ display:grid;place-items:center;
+ color:white;
+ font:800 25px Poppins,sans-serif;
+ margin:0 auto 14px;
+ box-shadow:0 12px 28px #176b4a35;
+ position:relative;
 }
-.brand p {
-  color:#71877b;
-  font-size:12px;
-  margin:6px 0;
-  letter-spacing:1.5px;
+.logo:after{
+ content:"";
+ position:absolute;
+ inset:-5px;
+ border:1px solid #16895c30;
+ border-radius:26px;
 }
-.card {
-  background:white;
-  border:1px solid #e4eee7;
-  border-radius:23px;
-  padding:27px;
-  box-shadow:0 15px 45px #174b3020;
+.brand h1{
+ font:800 25px Poppins,sans-serif;
+ color:var(--dark);
+ margin:0;
+ letter-spacing:-.7px;
 }
-.card h2 {
-  margin:0 0 7px;
-  font-family:Poppins,sans-serif;
-  font-size:23px;
+.brand p{
+ color:#82978b;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:2.5px;
+ margin:7px 0 0;
 }
-.subtitle {
-  color:#829187;
-  font-size:13px;
-  margin-bottom:25px;
+.card{
+ background:#ffffffed;
+ backdrop-filter:blur(16px);
+ border:1px solid #ffffff;
+ border-radius:25px;
+ padding:32px;
+ box-shadow:0 22px 65px #174b3018;
 }
-label {
-  display:block;
-  font-size:12px;
-  font-weight:700;
-  margin:17px 0 8px;
+.welcome-tag{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ color:#16895c;
+ background:#e9f7ef;
+ padding:7px 11px;
+ border-radius:30px;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:.8px;
+ margin-bottom:15px;
 }
-.input-wrap { position:relative; }
-input {
-  width:100%;
-  border:1px solid #dce8df;
-  border-radius:12px;
-  padding:15px;
-  font:14px Inter,sans-serif;
-  outline:none;
-  background:#fbfdfb;
-  color:#173c2d;
+.online-dot{
+ width:7px;height:7px;
+ border-radius:50%;
+ background:#20b878;
+ box-shadow:0 0 0 4px #20b87820;
 }
-input:focus {
-  border-color:#17895c;
-  box-shadow:0 0 0 3px #17895c15;
+.card h2{
+ font:800 25px Poppins,sans-serif;
+ color:var(--deep);
+ margin:0 0 6px;
+ letter-spacing:-.7px;
 }
-.password {
-  padding-right:65px;
+.subtitle{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.6;
+ margin-bottom:27px;
 }
-.show {
-  position:absolute;
-  right:13px;
-  top:50%;
-  transform:translateY(-50%);
-  border:0;
-  background:none;
-  color:#17895c;
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
+label{
+ display:block;
+ font-size:11px;
+ font-weight:800;
+ color:#355746;
+ margin:19px 0 9px;
+ letter-spacing:.5px;
 }
-.forgot {
-  text-align:right;
-  margin-top:12px;
+.input-wrap{position:relative}
+input{
+ width:100%;
+ height:51px;
+ border:1px solid #dce9df;
+ border-radius:13px;
+ padding:0 15px;
+ outline:none;
+ background:#fbfdfb;
+ color:var(--text);
+ font:500 13px Inter,sans-serif;
+ transition:.2s;
 }
-.forgot button {
-  border:0;
-  background:none;
-  color:#17895c;
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
+input::placeholder{color:#aab9af}
+input:focus{
+ border-color:var(--green);
+ background:white;
+ box-shadow:0 0 0 4px #16895c13;
 }
-.login-btn {
-  margin-top:23px;
-  width:100%;
-  padding:16px;
-  border:0;
-  border-radius:12px;
-  background:linear-gradient(135deg,#17895c,#0e5c3f);
-  color:white;
-  font-size:14px;
-  font-weight:800;
-  cursor:pointer;
-  box-shadow:0 7px 17px #176b4a30;
+.password{padding-right:65px}
+.show{
+ position:absolute;
+ right:13px;
+ top:50%;
+ transform:translateY(-50%);
+ border:0;
+ background:none;
+ color:var(--green);
+ font-size:11px;
+ font-weight:800;
+ cursor:pointer;
+ padding:8px;
 }
-.login-btn:disabled {
-  opacity:.65;
-  cursor:wait;
+.forgot{text-align:right;margin-top:12px}
+.forgot button{
+ border:0;background:none;
+ color:var(--green);
+ font:700 11px Inter,sans-serif;
+ cursor:pointer;
+ padding:5px 0;
 }
-.message {
-  display:none;
-  padding:12px;
-  margin-top:16px;
-  border-radius:10px;
-  font-size:12px;
-  line-height:1.5;
+.login-btn{
+ width:100%;
+ height:53px;
+ margin-top:23px;
+ border:0;
+ border-radius:13px;
+ background:linear-gradient(135deg,#189666,#0d593d);
+ color:white;
+ font:800 13px Inter,sans-serif;
+ letter-spacing:.7px;
+ cursor:pointer;
+ box-shadow:0 9px 20px #176b4a2b;
+ transition:transform .2s,box-shadow .2s,opacity .2s;
 }
-.message.error {
-  display:block;
-  color:#a52e2e;
-  background:#fff0f0;
+.login-btn:hover{
+ transform:translateY(-2px);
+ box-shadow:0 13px 25px #176b4a38;
 }
-.message.success {
-  display:block;
-  color:#176b4a;
-  background:#e9f6ef;
+.login-btn:active{transform:scale(.985)}
+.login-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.btn-content{
+ display:flex;align-items:center;justify-content:center;gap:10px
 }
-.footer {
-  text-align:center;
-  color:#9aa99f;
-  font-size:11px;
-  margin-top:22px;
+.spinner{
+ width:15px;height:15px;
+ border:2px solid #ffffff55;
+ border-top-color:white;
+ border-radius:50%;
+ animation:spin .7s linear infinite;
+ display:none;
 }
-.secure {
-  text-align:center;
-  color:#819589;
-  font-size:11px;
-  margin-top:17px;
+@keyframes spin{to{transform:rotate(360deg)}}
+.message{
+ display:none;
+ padding:13px 14px;
+ margin-top:17px;
+ border-radius:12px;
+ font-size:11px;
+ line-height:1.6;
+ font-weight:600;
+ overflow-wrap:anywhere;
+}
+.message.error{
+ display:block;
+ color:#a52e2e;
+ background:#fff0f0;
+ border:1px solid #f9dada;
+}
+.message.success{
+ display:block;
+ color:#176b4a;
+ background:#e9f7ef;
+ border:1px solid #d5eddf;
+}
+.secure{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:7px;
+ margin-top:21px;
+ color:#82958a;
+ font-size:10px;
+ font-weight:600;
+}
+.secure svg{width:14px;height:14px}
+.footer{
+ text-align:center;
+ color:#9aa99f;
+ font-size:10px;
+ margin-top:24px;
+ line-height:1.8;
+}
+@media(max-width:480px){
+ body{padding:20px}
+ .card{padding:26px 22px;border-radius:22px}
+ .brand h1{font-size:23px}
+ .card h2{font-size:23px}
 }
 </style>
 </head>
 
 <body>
+<div class="bg-circle circle-one"></div>
+<div class="bg-circle circle-two"></div>
+
 <div class="login-wrap">
 
-  <div class="brand">
-    <div class="logo">CH</div>
-    <h1>Canteen Hub</h1>
-    <p>MPLACE MANAGEMENT SYSTEM</p>
+ <div class="brand">
+  <div class="logo">CH</div>
+  <h1>Canteen Hub</h1>
+  <p>MPLACE MANAGEMENT SYSTEM</p>
+ </div>
+
+ <div class="card">
+
+  <div class="welcome-tag">
+   <span class="online-dot"></span>
+   STAFF PORTAL
   </div>
 
-  <div class="card">
-    <h2>Welcome back!</h2>
-    <div class="subtitle">Sign in to your staff account.</div>
-
-    <form id="loginForm">
-      <label for="email">EMAIL ADDRESS</label>
-      <input
-        id="email"
-        type="email"
-        placeholder="Enter your email"
-        autocomplete="username"
-        required
-      >
-
-      <label for="password">PASSWORD</label>
-      <div class="input-wrap">
-        <input
-          id="password"
-          class="password"
-          type="password"
-          placeholder="Enter your password"
-          autocomplete="current-password"
-          required
-        >
-        <button class="show" type="button" id="togglePassword">Show</button>
-      </div>
-
-      <div class="forgot">
-        <button type="button" id="forgotBtn">Forgot password?</button>
-      </div>
-
-      <button class="login-btn" id="loginBtn" type="submit">
-        SIGN IN
-      </button>
-
-      <div id="message" class="message"></div>
-    </form>
-
-    <div class="secure">🔒 Secure staff access powered by Supabase</div>
+  <h2>Welcome back!</h2>
+  <div class="subtitle">
+   Sign in to access your Canteen Hub management dashboard.
   </div>
 
-  <div class="footer">
-    © 2026 Canteen Hub Mplace · All rights reserved
+  <form id="loginForm">
+
+   <label for="email">EMAIL ADDRESS</label>
+   <input
+    id="email"
+    type="email"
+    placeholder="Enter your staff email"
+    autocomplete="username"
+    required
+   >
+
+   <label for="password">PASSWORD</label>
+
+   <div class="input-wrap">
+    <input
+     id="password"
+     class="password"
+     type="password"
+     placeholder="Enter your password"
+     autocomplete="current-password"
+     required
+    >
+    <button class="show" type="button" id="togglePassword">SHOW</button>
+   </div>
+
+   <div class="forgot">
+    <button type="button" id="forgotBtn">Forgot password?</button>
+   </div>
+
+   <button class="login-btn" id="loginBtn" type="submit">
+    <span class="btn-content">
+     <span class="spinner" id="spinner"></span>
+     <span id="btnText">SIGN IN TO YOUR ACCOUNT</span>
+    </span>
+   </button>
+
+   <div id="message" class="message" role="status" aria-live="polite"></div>
+
+  </form>
+
+  <div class="secure">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="4" y="10" width="16" height="11" rx="2"/>
+    <path d="M8 10V7a4 4 0 018 0v3"/>
+    <path d="M12 14v3"/>
+   </svg>
+   Secure staff access powered by Supabase
   </div>
+
+ </div>
+
+ <div class="footer">
+  © 2026 Canteen Hub Mplace<br>
+  All rights reserved.
+ </div>
+
 </div>
 
 <script>
 /* =====================================
-   CANTEEN HUB SUPABASE CONFIGURATION
+   SUPABASE CONFIGURATION
 ===================================== */
 
 const SUPABASE_URL =
-  "https://gnshodnqpxuxupfvnkoc.supabase.co";
+ "https://gnshodnqpxuxupfvnkoc.supabase.co";
 
-// Replace this with your existing Supabase
-// Publishable key (or legacy anon public key).
-// NEVER use the secret/service_role key here.
 const SUPABASE_ANON_KEY =
-  "sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
+ "sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
 
-const { createClient } = supabase;
-
-const db = createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
+const db = supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_ANON_KEY
 );
 
 /* =====================================
-   LOGIN ELEMENTS
+   ELEMENTS
 ===================================== */
 
 const form = document.getElementById("loginForm");
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const loginBtn = document.getElementById("loginBtn");
+const btnText = document.getElementById("btnText");
+const spinner = document.getElementById("spinner");
 const message = document.getElementById("message");
+const forgotBtn = document.getElementById("forgotBtn");
 
-function showMessage(text, type="error") {
-  message.textContent = text;
-  message.className = "message " + type;
+/* =====================================
+   MESSAGE
+===================================== */
+
+function showMessage(text,type="error"){
+ message.textContent = text;
+ message.className = "message " + type;
 }
 
-function setLoading(loading) {
-  loginBtn.disabled = loading;
-  loginBtn.textContent = loading ? "PLEASE WAIT..." : "SIGN IN";
+function clearMessage(){
+ message.textContent = "";
+ message.className = "message";
 }
 
-document.getElementById("togglePassword").onclick = () => {
-  const hidden = passwordInput.type === "password";
-  passwordInput.type = hidden ? "text" : "password";
-  document.getElementById("togglePassword").textContent =
-    hidden ? "Hide" : "Show";
+function setLoading(loading){
+ loginBtn.disabled = loading;
+ spinner.style.display = loading ? "block" : "none";
+ btnText.textContent = loading
+  ? "PLEASE WAIT..."
+  : "SIGN IN TO YOUR ACCOUNT";
+}
+
+/* =====================================
+   SHOW / HIDE PASSWORD
+===================================== */
+
+document.getElementById("togglePassword").onclick = ()=>{
+ const hidden = passwordInput.type === "password";
+
+ passwordInput.type = hidden ? "text" : "password";
+
+ document.getElementById("togglePassword").textContent =
+  hidden ? "HIDE" : "SHOW";
 };
 
 /* =====================================
-   ROLE DETECTION
-   Existing Supabase RPC: pos_my_role
+   STAFF ROLE DETECTION
+   Existing RPC: pos_my_role
 ===================================== */
 
-function extractRole(data) {
-  if (typeof data === "string") return data.toLowerCase();
+function extractRole(data){
 
-  if (Array.isArray(data) && data.length) {
-    return extractRole(data[0]);
+ if(typeof data === "string"){
+  return data.toLowerCase().trim();
+ }
+
+ if(Array.isArray(data) && data.length){
+  return extractRole(data[0]);
+ }
+
+ if(data && typeof data === "object"){
+
+  const value =
+   data.role ||
+   data.pos_my_role ||
+   data.my_role;
+
+  if(typeof value === "string"){
+   return value.toLowerCase().trim();
   }
+ }
 
-  if (data && typeof data === "object") {
-    const value =
-      data.role ||
-      data.pos_my_role ||
-      data.my_role;
-
-    if (typeof value === "string") {
-      return value.toLowerCase();
-    }
-  }
-
-  return "";
+ return "";
 }
 
-async function getStaffRole() {
-  const { data, error } = await db.rpc("pos_my_role");
+async function getStaffRole(){
 
-  if (error) throw error;
+ const {data,error} = await db.rpc("pos_my_role");
 
-  return extractRole(data);
+ if(error) throw error;
+
+ return extractRole(data);
+}
+
+/* =====================================
+   ROLE REDIRECTION
+===================================== */
+
+function redirectByRole(role){
+
+ if(role === "admin"){
+  location.replace("admin.html");
+  return true;
+ }
+
+ if(role === "manager"){
+  location.replace("manager.html");
+  return true;
+ }
+
+ if(role === "cashier"){
+  location.replace("pos.html");
+  return true;
+ }
+
+ return false;
 }
 
 /* =====================================
    LOGIN
 ===================================== */
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+form.addEventListener("submit",async(event)=>{
 
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
+ event.preventDefault();
+ clearMessage();
 
-  if (SUPABASE_ANON_KEY.includes("PASTE_YOUR")) {
-    showMessage("Please configure your Supabase public key first.");
-    return;
+ const email = emailInput.value.trim();
+ const password = passwordInput.value;
+
+ if(!email || !password){
+  showMessage("Please enter your email and password.");
+  return;
+ }
+
+ setLoading(true);
+ showMessage("Signing in securely...","success");
+
+ try{
+
+  const {data,error} = await db.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(error) throw error;
+
+  const role = await getStaffRole();
+
+  if(!redirectByRole(role)){
+
+   await db.auth.signOut();
+
+   throw new Error(
+    "Your account does not have a valid staff role. Please contact the administrator."
+   );
   }
 
-  setLoading(true);
-  showMessage("Signing in...", "success");
+ }catch(error){
 
-  try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
+  console.error("Login error:",error);
 
-    if (error) throw error;
+  showMessage(error.message || "Unable to sign in. Please try again.");
 
-    const role = await getStaffRole();
+  setLoading(false);
+ }
 
-    if (role === "admin") {
-      location.replace("admin.html");
-    } else if (role === "manager") {
-      location.replace("manager.html");
-    } else if (role === "cashier") {
-      location.replace("pos.html");
-    } else {
-      await db.auth.signOut();
-      throw new Error(
-        "Your account has no valid staff role. Please contact the administrator."
-      );
-    }
-
-  } catch (error) {
-    showMessage(error.message || "Unable to sign in.");
-    setLoading(false);
-  }
 });
 
 /* =====================================
-   PASSWORD RESET
+   FORGOT PASSWORD
 ===================================== */
 
-document.getElementById("forgotBtn").onclick = async () => {
-  const email = emailInput.value.trim();
+forgotBtn.addEventListener("click",async()=>{
 
-  if (!email) {
-    showMessage("Enter your email address first.");
-    emailInput.focus();
-    return;
-  }
+ const email = emailInput.value.trim();
 
-  const forgotBtn = document.getElementById("forgotBtn");
-  forgotBtn.disabled = true;
+ if(!email){
+  showMessage("Please enter your email address first.");
+  emailInput.focus();
+  return;
+ }
 
-  try {
-    const { error } = await db.auth.resetPasswordForEmail(email, {
-      redirectTo:
-        "https://anjodelacruze.github.io/Canteenhubmplace/reset-password.html"
-    });
+ clearMessage();
+ forgotBtn.disabled = true;
+ forgotBtn.textContent = "SENDING...";
 
-    if (error) throw error;
+ try{
 
-    showMessage(
-      "Password reset email sent. Check your inbox and spam folder.",
-      "success"
-    );
+  const {error} = await db.auth.resetPasswordForEmail(email,{
+   redirectTo:
+    "https://anjodelacruze.github.io/Canteenhubmplace/reset-password.html"
+  });
 
-  } catch (error) {
-    showMessage(error.message);
-  } finally {
-    forgotBtn.disabled = false;
-  }
-};
+  if(error) throw error;
+
+  showMessage(
+   "Password reset email sent! Please check your inbox and spam folder.",
+   "success"
+  );
+
+ }catch(error){
+
+  showMessage(error.message || "Unable to send password reset email.");
+
+ }finally{
+
+  forgotBtn.disabled = false;
+  forgotBtn.textContent = "Forgot password?";
+
+ }
+
+});
 
 /* =====================================
-   EXISTING SESSION CHECK
+   CHECK EXISTING SESSION
 ===================================== */
 
-async function checkExistingSession() {
-  try {
-    const { data } = await db.auth.getSession();
+async function checkExistingSession(){
 
-    if (!data.session) return;
+ try{
 
-    const role = await getStaffRole();
+  const {data,error} = await db.auth.getSession();
 
-    if (role === "admin") {
-      location.replace("admin.html");
-    } else if (role === "manager") {
-      location.replace("manager.html");
-    } else if (role === "cashier") {
-      location.replace("pos.html");
-    }
-  } catch (error) {
-    console.error("Session check:", error.message);
+  if(error) throw error;
+
+  if(!data.session) return;
+
+  const role = await getStaffRole();
+
+  if(!redirectByRole(role)){
+   await db.auth.signOut();
   }
+
+ }catch(error){
+
+  console.error("Session check:",error.message);
+
+ }
+
 }
 
 checkExistingSession();
 </script>
+
 </body>
 </html>
