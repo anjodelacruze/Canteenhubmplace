@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +18,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,select{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;transition:transform .18s,background .2s,box-shadow .2s}
+button:active{transform:scale(.97)}
 header{height:65px;background:var(--dark);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:11px}
 .logo{height:39px;width:39px;border-radius:12px;background:#ffffff25;display:grid;place-items:center;font-weight:900}
@@ -35,7 +37,8 @@ main{max-width:1450px;margin:auto;padding:20px}
 .dot.open{background:#1b9b61}
 .session-box strong{font-size:11px}
 .session-box small{display:block;color:var(--muted);font-size:10px}
-.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:750;font-size:12px}
+.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:750;font-size:12px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 12px #10583c18}
 .primary{background:var(--green);color:white}
 .secondary{background:var(--light);color:var(--dark)}
 .darkbtn{background:var(--dark);color:white}
@@ -50,8 +53,9 @@ input,select{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .cat{border:1px solid var(--border);background:white;color:#61736a;border-radius:30px;padding:8px 13px;font-size:11px;font-weight:750;white-space:nowrap;flex-shrink:0}
 .cat.active{background:var(--green);color:white;border-color:var(--green)}
 .menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.item{background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden;min-width:0;transition:.18s}
+.item{background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden;min-width:0;transition:.18s;animation:menuEnter .35s ease both}
 .item:active{transform:scale(.98)}
+@keyframes menuEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .item-img{height:125px;background:#eaf7f0;display:grid;place-items:center;overflow:hidden}
 .item-img img{width:110px;height:110px;aspect-ratio:1/1;border-radius:50%;object-fit:contain;background:white;padding:5px;border:3px solid #d2ebdc;box-shadow:0 4px 12px #10583c18;display:block}
 .item-placeholder{font-size:35px}
@@ -86,12 +90,15 @@ input,select{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .change-line{display:flex;justify-content:space-between;font-size:12px;padding:10px 0;color:var(--muted)}
 .checkout{width:100%;padding:14px;font-size:13px;margin-top:8px}
 .notice{display:none;padding:11px 13px;border-radius:9px;margin-bottom:13px;font-size:12px}
-.notice.show{display:block}
+.notice.show{display:block;animation:noticeIn .3s ease}
+@keyframes noticeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
 .notice.error{background:#ffeded;color:#a52d2d}
 .notice.success{background:#e7f7ed;color:#176c43}
-.overlay{position:fixed;inset:0;background:#10251dcc;z-index:30;display:none;align-items:center;justify-content:center;padding:15px}
-.overlay.show{display:flex}
-.modal{background:white;border-radius:16px;padding:21px;width:100%;max-width:390px;max-height:90vh;overflow:auto}
+.overlay{position:fixed;inset:0;background:#10251dcc;z-index:30;display:none;align-items:center;justify-content:center;padding:15px;backdrop-filter:blur(3px)}
+.overlay.show{display:flex;animation:overlayIn .2s ease}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.modal{background:white;border-radius:16px;padding:21px;width:100%;max-width:390px;max-height:90vh;overflow:auto;animation:modalIn .28s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 .modal h2{font-size:18px;margin:0 0 7px}
 .modal p{font-size:12px;color:var(--muted);line-height:1.5}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
@@ -102,30 +109,102 @@ input,select{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .receipt-row{display:flex;justify-content:space-between;gap:8px}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 
-/* ONLINE ORDER QUEUE */
-.online-section{background:white;border:1px solid var(--border);border-radius:15px;margin-bottom:18px;overflow:hidden}
-.online-head{padding:15px 17px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
-.online-title{display:flex;align-items:center;gap:11px}
-.online-title h2{font-size:16px;margin:0}
+/* COLLAPSIBLE ONLINE ORDERS BOX */
+.online-section{
+ background:white;border:1px solid var(--border);
+ border-radius:15px;margin-bottom:18px;overflow:hidden;
+ box-shadow:0 5px 18px #10583c08;
+ animation:onlineBoxEnter .55s ease both;
+}
+@keyframes onlineBoxEnter{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.online-head{
+ padding:14px 16px;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;
+}
+.online-toggle{
+ width:100%;display:flex;align-items:center;gap:11px;
+ border:0;background:transparent;padding:0;text-align:left;
+ color:var(--text);min-width:0;
+}
+.online-icon{
+ width:43px;height:43px;flex-shrink:0;border-radius:13px;
+ background:var(--light);display:grid;place-items:center;font-size:21px;
+}
+.online-title{min-width:0;flex:1}
+.online-title h2{font-size:15px;margin:0}
 .online-title p{font-size:10px;color:var(--muted);margin:4px 0 0}
-.online-count{background:#ffeded;color:#b82d2d;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:950;white-space:nowrap}
+.online-count{
+ background:#ffeded;color:#b82d2d;border-radius:30px;
+ padding:7px 11px;font-size:10px;font-weight:950;
+ white-space:nowrap;transition:background .25s,transform .25s;
+}
 .online-count.zero{background:var(--light);color:var(--dark)}
-.online-actions{display:flex;gap:7px;align-items:center}
-.online-filter{border:1px solid var(--border);background:white;border-radius:8px;padding:8px;font-size:10px;color:var(--text)}
+.online-count.pulse{animation:countPulse .65s ease}
+@keyframes countPulse{
+ 0%{transform:scale(1)}
+ 45%{transform:scale(1.2)}
+ 100%{transform:scale(1)}
+}
+.online-chevron{
+ width:30px;height:30px;flex-shrink:0;border-radius:9px;
+ background:#f3f7f5;color:var(--dark);display:grid;
+ place-items:center;font-size:17px;transition:transform .3s,background .3s;
+}
+.online-section.expanded .online-chevron{
+ transform:rotate(180deg);background:var(--light);
+}
+.online-collapse{
+ display:grid;grid-template-rows:0fr;opacity:0;
+ transition:grid-template-rows .38s ease,opacity .3s ease;
+}
+.online-section.expanded .online-collapse{
+ grid-template-rows:1fr;opacity:1;
+}
+.online-collapse-inner{min-height:0;overflow:hidden}
+.online-tools{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:8px;flex-wrap:wrap;padding:12px 15px;
+ border-top:1px solid var(--border);background:#fbfdfc;
+}
+.online-actions{display:flex;gap:7px;align-items:center;flex:1}
+.online-filter{
+ border:1px solid var(--border);background:white;border-radius:8px;
+ padding:9px;font-size:10px;color:var(--text);flex:1;min-width:0;
+}
+.online-refresh{
+ border:0;background:var(--light);color:var(--dark);
+ border-radius:8px;padding:9px 11px;font-size:10px;font-weight:850;
+}
 .online-list{padding:0}
 .online-empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:12px}
-.online-row{width:100%;border:0;border-bottom:1px solid var(--border);background:white;padding:13px 16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(95px,.7fr) minmax(85px,.6fr) auto;gap:12px;align-items:center;text-align:left;color:var(--text);transition:.15s}
-.online-row:last-child{border-bottom:0}
-.online-row:hover{background:#f8fbf9}
-.online-row:active{background:var(--light)}
-.online-row.is-pending{border-left:4px solid #e7a33b;background:#fffdf8}
-.online-row-main{min-width:0}
-.online-row-number{font-size:12px;font-weight:950}
-.online-row-customer{font-size:11px;font-weight:800;margin-top:4px;overflow-wrap:anywhere}
-.online-row-date{font-size:9px;color:var(--muted);margin-top:4px}
+.online-order-card{
+ background:#fff;border-bottom:1px solid var(--border);
+ padding:14px 16px;animation:orderEnter .4s ease both;
+ transition:background .25s,box-shadow .25s;
+}
+@keyframes orderEnter{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.online-order-card.new-order{
+ background:#fffdf5;
+ border-left:4px solid #e7a33b;
+ animation:newOrderPulse 1.2s ease;
+}
+@keyframes newOrderPulse{
+ 0%{background:#fff1c9}
+ 100%{background:#fffdf5}
+}
+.online-order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.online-order-info{min-width:0}
+.online-order-info strong{font-size:12px}
+.online-order-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.online-order-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px}
 .online-row-items{font-size:10px;color:var(--muted)}
 .online-row-total{font-size:12px;font-weight:900;color:var(--green);white-space:nowrap}
-.online-row-right{display:flex;align-items:center;gap:9px;justify-content:flex-end}
 .status-pill{font-size:9px;font-weight:900;padding:6px 9px;border-radius:30px;white-space:nowrap;background:#f1f3f2;color:#52635a}
 .status-pending{background:#fff2d9;color:#9a6100}
 .status-confirmed{background:#e8f1ff;color:#285b9c}
@@ -133,8 +212,25 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 .status-ready{background:#e2f7ec;color:#167246}
 .status-completed{background:#e7f4ed;color:#176c43}
 .status-cancelled{background:#ffeded;color:#b82d2d}
-.new-label{font-size:8px;font-weight:950;background:#ffeded;color:#b82d2d;padding:4px 6px;border-radius:20px}
-.row-arrow{font-size:17px;color:#9aa9a1}
+.online-status-actions{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:6px;margin-top:12px;
+}
+.online-status-btn{
+ border:1px solid var(--border);background:#f7faf8;color:#52635a;
+ border-radius:8px;padding:9px 3px;font-size:9px;font-weight:900;
+ transition:all .2s;
+}
+.online-status-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 9px #10583c18}
+.online-status-btn.active{background:var(--green);color:white;border-color:var(--green)}
+.online-status-btn:disabled{opacity:.55;cursor:not-allowed}
+.online-status-btn.status-pending.active{background:#a96b09}
+.online-status-btn.status-confirmed.active{background:#285b9c}
+.online-status-btn.status-preparing.active{background:#6342a4}
+.online-status-btn.status-ready.active{background:#167246}
+.online-status-btn.status-completed.active{background:#10583c}
+.online-extra-actions{display:flex;gap:7px;margin-top:9px}
+.online-extra-actions button{flex:1;padding:8px;font-size:10px}
 .online-detail{max-width:520px}
 .online-detail-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .online-detail-number{font-size:12px;font-weight:950}
@@ -156,72 +252,6 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 .online-card-buttons button:disabled{opacity:.5;cursor:wait}
 .detail-close{width:100%;margin-top:9px}
 
-/* DIRECT ONLINE ORDER STATUS BUTTONS */
-.online-order-card{
- background:#fff;
- border-bottom:1px solid var(--border);
- padding:14px 16px;
-}
-.online-order-top{
- display:flex;
- justify-content:space-between;
- align-items:flex-start;
- gap:10px;
-}
-.online-order-info{min-width:0}
-.online-order-info strong{font-size:12px}
-.online-order-info small{
- display:block;
- color:var(--muted);
- font-size:10px;
- margin-top:4px;
-}
-.online-order-summary{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:8px;
- margin-top:9px;
-}
-.online-status-actions{
- display:grid;
- grid-template-columns:repeat(5,minmax(0,1fr));
- gap:6px;
- margin-top:12px;
-}
-.online-status-btn{
- border:1px solid var(--border);
- background:#f7faf8;
- color:#52635a;
- border-radius:8px;
- padding:9px 3px;
- font-size:9px;
- font-weight:900;
-}
-.online-status-btn.active{
- background:var(--green);
- color:white;
- border-color:var(--green);
-}
-.online-status-btn:disabled{
- opacity:.55;
- cursor:not-allowed;
-}
-.online-status-btn.status-pending.active{background:#a96b09}
-.online-status-btn.status-confirmed.active{background:#285b9c}
-.online-status-btn.status-preparing.active{background:#6342a4}
-.online-status-btn.status-ready.active{background:#167246}
-.online-status-btn.status-completed.active{background:#10583c}
-.online-extra-actions{
- display:flex;
- gap:7px;
- margin-top:9px;
-}
-.online-extra-actions button{
- flex:1;
- padding:8px;
- font-size:10px;
-}
 @media(max-width:850px){
  main{padding:14px}
  .layout{grid-template-columns:1fr}
@@ -232,17 +262,17 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
  .cart-items{max-height:250px}
 }
 @media(max-width:560px){
- .online-row{grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:13px 12px}
- .online-row-items{grid-column:1}
- .online-row-right{grid-column:2;grid-row:1/3;flex-direction:column;align-items:flex-end}
- .online-row-total{font-size:12px}
- .online-row-customer{font-size:11px}
- .online-head{padding:13px}
- .online-actions{width:100%}
- .online-filter{flex:1}
+ header{padding:0 12px}
+ main{padding:12px}
+ .online-head{padding:12px}
+ .online-tools{padding:10px}
  .online-order-card{padding:13px 11px}
  .online-status-actions{gap:4px}
  .online-status-btn{font-size:8px;padding:10px 2px}
+ .online-order-info strong{font-size:11px}
+ .online-count{font-size:9px;padding:7px 9px}
+ .online-title h2{font-size:14px}
+ .online-title p{font-size:9px}
 }
 @media(max-width:390px){
  .menu-grid{gap:8px}
@@ -252,6 +282,10 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
  .item-name{font-size:12px}
  .brand h2{font-size:13px}
  .online-status-btn{font-size:7px}
+ .online-icon{width:38px;height:38px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 @media print{
  body *{visibility:hidden!important}
@@ -265,7 +299,6 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 </head>
 
 <body>
-
 <header>
  <div class="brand">
   <div class="logo">CH</div>
@@ -292,29 +325,39 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 
  <div id="notice" class="notice"></div>
 
- <!-- ONLINE ORDER QUEUE -->
- <section class="online-section">
+ <!-- COMPACT ONLINE ORDERS BOX -->
+ <section class="online-section" id="onlineSection">
   <div class="online-head">
-   <div class="online-title">
-    <div>
-     <h2>🛍️ Online Orders</h2>
-     <p>Choose an order status directly below each order.</p>
-    </div>
+   <button type="button" class="online-toggle" id="onlineToggle"
+    aria-expanded="false" aria-controls="onlineCollapse">
+    <span class="online-icon">🛍️</span>
+    <span class="online-title">
+     <h2>Online Orders</h2>
+     <p id="onlineSubtitle">Tap to view and manage customer orders</p>
+    </span>
     <span class="online-count zero" id="onlinePendingCount">0 NEW</span>
-   </div>
-   <div class="online-actions">
-    <select id="onlineFilter" class="online-filter">
-     <option value="Active">Active Orders</option>
-     <option value="Pending">Pending Only</option>
-     <option value="All">All Orders</option>
-     <option value="Completed">Completed</option>
-     <option value="Cancelled">Cancelled</option>
-    </select>
-    <button class="btn secondary" id="refreshOnline">↻ Refresh</button>
-   </div>
+    <span class="online-chevron">⌄</span>
+   </button>
   </div>
-  <div class="online-list" id="onlineOrdersList">
-   <div class="online-empty">Loading online orders...</div>
+
+  <div class="online-collapse" id="onlineCollapse">
+   <div class="online-collapse-inner">
+    <div class="online-tools">
+     <div class="online-actions">
+      <select id="onlineFilter" class="online-filter">
+       <option value="Active">Active Orders</option>
+       <option value="Pending">Pending Only</option>
+       <option value="All">All Orders</option>
+       <option value="Completed">Completed</option>
+       <option value="Cancelled">Cancelled</option>
+      </select>
+      <button class="online-refresh" id="refreshOnline">↻ Refresh</button>
+     </div>
+    </div>
+    <div class="online-list" id="onlineOrdersList">
+     <div class="online-empty">Loading online orders...</div>
+    </div>
+   </div>
   </div>
  </section>
 
@@ -328,11 +371,9 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
      <option value="Canteen 2">Canteen 2</option>
     </select>
    </div>
-
    <div class="categories" id="categories">
     <button class="cat active" data-category="">All Items</button>
    </div>
-
    <div class="menu-grid" id="menuGrid">
     <div class="empty">Loading menu...</div>
    </div>
@@ -418,6 +459,7 @@ let onlineLoading=false;
 let onlineBusyIds=new Set();
 let selectedOnlineOrderId=null;
 let onlineRefreshTimer=null;
+let onlineExpanded=false;
 
 const $=id=>document.getElementById(id);
 const peso=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -548,7 +590,7 @@ function renderMenu(){
   return;
  }
 
- $("menuGrid").innerHTML=list.map(x=>{
+ $("menuGrid").innerHTML=list.map((x,index)=>{
   const stockTracked=!!x.track_stock;
   const stock=Number(x.stock_qty||0);
   const soldOut=stockTracked&&stock<=0;
@@ -556,7 +598,7 @@ function renderMenu(){
    ? `<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`
    : '<div class="item-placeholder">🍽️</div>';
 
-  return `<article class="item">
+  return `<article class="item" style="animation-delay:${Math.min(index*35,350)}ms">
    <div class="item-img">${image}</div>
    <div class="item-body">
     <div class="item-name">${esc(x.name)}</div>
@@ -624,13 +666,38 @@ function orderNumber(id){
  return String(id||"").slice(0,8).toUpperCase();
 }
 
-/* DIRECT STATUS BUTTONS ON EVERY ONLINE ORDER */
+/* OPEN / CLOSE ONLINE ORDERS */
+function toggleOnlineOrders(){
+ onlineExpanded=!onlineExpanded;
+ $("onlineSection").classList.toggle("expanded",onlineExpanded);
+ $("onlineToggle").setAttribute("aria-expanded",String(onlineExpanded));
+
+ if(onlineExpanded){
+  loadOnlineOrders();
+ }
+}
+$("onlineToggle").addEventListener("click",toggleOnlineOrders);
+
+/* RENDER ONLINE ORDERS */
 function renderOnlineOrders(){
  const filter=$("onlineFilter").value;
  const pending=onlineOrders.filter(o=>o.status==="Pending").length;
+ const countEl=$("onlinePendingCount");
+ const previousCount=Number(countEl.dataset.count||0);
 
- $("onlinePendingCount").textContent=pending+" NEW";
- $("onlinePendingCount").classList.toggle("zero",pending===0);
+ countEl.textContent=pending+" NEW";
+ countEl.classList.toggle("zero",pending===0);
+
+ if(pending>previousCount){
+  countEl.classList.remove("pulse");
+  void countEl.offsetWidth;
+  countEl.classList.add("pulse");
+ }
+
+ countEl.dataset.count=String(pending);
+ $("onlineSubtitle").textContent=pending>0
+  ?pending+" order(s) waiting for confirmation"
+  :"Tap to view and manage customer orders";
 
  let list=onlineOrders;
 
@@ -650,11 +717,13 @@ function renderOnlineOrders(){
 
  const statuses=["Pending","Confirmed","Preparing","Ready","Completed"];
 
- $("onlineOrdersList").innerHTML=list.map(order=>{
+ $("onlineOrdersList").innerHTML=list.map((order,index)=>{
   const itemCount=(order.items||[])
    .reduce((sum,item)=>sum+Number(item.quantity||0),0);
 
   const isBusy=onlineBusyIds.has(order.id);
+  const action=nextOrderAction(order.status);
+  const isNew=order._isNew===true;
 
   const buttons=statuses.map(status=>`
    <button type="button"
@@ -667,7 +736,8 @@ function renderOnlineOrders(){
   `).join("");
 
   return `
-   <div class="online-order-card">
+   <div class="online-order-card ${isNew?"new-order":""}"
+    style="animation-delay:${Math.min(index*55,550)}ms">
     <div class="online-order-top">
      <div class="online-order-info">
       <strong>ORDER #${esc(orderNumber(order.id))}</strong>
@@ -710,6 +780,7 @@ function renderOnlineOrders(){
  }).join("");
 }
 
+/* ORDER DETAILS */
 function openOnlineOrder(orderId){
  const order=onlineOrders.find(o=>String(o.id)===String(orderId));
  if(!order)return;
@@ -803,13 +874,11 @@ async function loadOnlineOrders(options={}){
   });
 
   const newOrders=orders.filter(o=>!seenOnlineOrderIds.has(o.id));
+  const pendingNew=newOrders.filter(o=>o.status==="Pending");
 
-  if(!onlineFirstLoad&&showNewNotice&&newOrders.length){
-   const pendingNew=newOrders.filter(o=>o.status==="Pending");
-   if(pendingNew.length){
-    notice("🔔 "+pendingNew.length+" new online order(s) received!","success");
-    document.title="🔔 "+pendingNew.length+" NEW ORDER - Canteen Hub POS";
-   }
+  if(!onlineFirstLoad&&showNewNotice&&pendingNew.length){
+   notice("🔔 "+pendingNew.length+" new online order(s) received!","success");
+   document.title="🔔 "+pendingNew.length+" NEW ORDER - Canteen Hub POS";
   }
 
   orders.forEach(o=>seenOnlineOrderIds.add(o.id));
@@ -817,7 +886,8 @@ async function loadOnlineOrders(options={}){
 
   onlineOrders=orders.map(o=>({
    ...o,
-   items:itemsByOrder[o.id]||[]
+   items:itemsByOrder[o.id]||[],
+   _isNew:!onlineFirstLoad&&pendingNew.some(n=>n.id===o.id)
   }));
 
   renderOnlineOrders();
@@ -874,7 +944,7 @@ async function updateOnlineOrderStatus(orderId,nextStatus){
    openOnlineOrder(orderId);
   }
  }
-} // <-- Ito ang kulang na closing brace!
+}
 
 function setupOnlineRealtime(){
  if(onlineChannel)db.removeChannel(onlineChannel);
