@@ -309,19 +309,48 @@ function orderCard(o,isGuest=false){
  </article>`;
 }
 
+
 /* GUEST ORDER TRACKING */
 async function loadGuestOrders(){
- guestOrders=readGuestOrders();
- if(!guestOrders.length)return "";
- const results=await Promise.all(guestOrders.map(async g=>{
-  try{
-   const {data,error}=await db.rpc("guest_get_order",{p_order_id:g.orderId,p_tracking_token:g.trackingToken});
-   if(error)throw error;
-   return data;
-  }catch(e){console.error("Guest tracking error:",e);return null}
- }));
- const valid=results.filter(Boolean);
- return valid.length?'<h3 style="font-size:14px;margin:20px 0 12px">Guest Order Tracking</h3>'+valid.map(o=>orderCard(o,true)).join(""):'<div class="empty">Unable to retrieve your saved guest orders. Please refresh or check your connection.</div>';
+  guestOrders = readGuestOrders();
+
+  if(!guestOrders.length) return "";
+
+  const results = await Promise.all(
+    guestOrders.map(async g => {
+      try {
+        const { data, error } = await db.rpc(
+          "guest_get_order",
+          {
+            p_order_id: g.orderId,
+            p_tracking_token: g.trackingToken
+          }
+        );
+
+        if(error) throw error;
+
+        // Supabase returns { order: {...} }
+        const order = data?.order ?? data;
+
+        if(!order || !order.id) {
+          throw new Error("Invalid guest order response");
+        }
+
+        return order;
+
+      } catch(e) {
+        console.error("Guest tracking error:", e);
+        return null;
+      }
+    })
+  );
+
+  const valid = results.filter(Boolean);
+
+  return valid.length
+    ? '<h3 style="font-size:14px;margin:20px 0 12px">Guest Order Tracking</h3>' +
+      valid.map(o => orderCard(o, true)).join("")
+    : '<div class="empty">Unable to retrieve your saved guest orders. Please refresh or check your connection.</div>';
 }
 
 /* CUSTOMER AND GUEST ORDER LIST */
