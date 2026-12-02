@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -176,9 +177,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
     <button class="tab" data-tab="staff">Staff Monitoring</button>
   </nav>
 
-  <!-- OVERVIEW -->
   <section class="panel active" id="overview">
-
     <div class="stats">
       <div class="stat">
         <div class="label">MENU ITEMS</div>
@@ -228,7 +227,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
     </div>
   </section>
 
-  <!-- INVENTORY -->
   <section class="panel" id="inventory">
     <div class="card">
       <div class="card-head">
@@ -282,7 +280,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
     </div>
   </section>
 
-  <!-- SALES REPORTS -->
   <section class="panel" id="reports">
     <div class="card">
       <div class="card-head">
@@ -314,7 +311,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
     </div>
   </section>
 
-  <!-- STAFF MONITORING -->
   <section class="panel" id="staff">
     <div class="card">
       <div class="card-head">
@@ -404,6 +400,23 @@ function localDateString(date = new Date()) {
   const d = String(date.getDate()).padStart(2, "0");
 
   return `${y}-${m}-${d}`;
+}
+
+function isCompletedOrder(order) {
+  return String(order.status || "").toLowerCase() === "completed";
+}
+
+function orderDateIsInRange(order, start, end) {
+  if (!order.created_at) return false;
+
+  const orderDate = new Date(order.created_at);
+
+  if (Number.isNaN(orderDate.getTime())) return false;
+
+  const startDate = new Date(start + "T00:00:00");
+  const endDate = new Date(end + "T23:59:59.999");
+
+  return orderDate >= startDate && orderDate <= endDate;
 }
 
 /* ==========================================
@@ -577,8 +590,6 @@ function setupInventoryRealtime() {
           payload.eventType
         );
 
-        // Refresh when an item is added,
-        // updated or deleted in Supabase.
         loadInventory(true);
       }
     )
@@ -614,7 +625,6 @@ function setupInventoryRealtime() {
       }
     });
 
-  // Backup refresh every 30 seconds.
   if (!inventoryRefreshTimer) {
     inventoryRefreshTimer = setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -813,6 +823,27 @@ function renderAlerts() {
 }
 
 /* ==========================================
+   SALES DATA
+   Same calculation approach as Admin:
+   - Read from orders table
+   - Use the latest 500 orders
+   - Count only Completed orders
+   - Sum the orders.total field
+========================================== */
+
+async function getOrdersForSales() {
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(500);
+
+  if (error) throw error;
+
+  return data || [];
+}
+
+/* ==========================================
    SALES REPORTS
 ========================================== */
 
@@ -837,21 +868,22 @@ async function loadReport() {
     return;
   }
 
-  const startDate = new Date(start + "T00:00:00");
-  const endDate = new Date(end + "T23:59:59.999");
-
   document.getElementById("reportDetails").textContent =
     "Generating report...";
 
-  const { data, error } = await db.rpc(
-    "pos_sales_report",
-    {
-      p_start: startDate.toISOString(),
-      p_end: endDate.toISOString()
-    }
-  );
+  try {
+    const allOrders = await getOrdersForSales();
 
-  if (error) {
+    const completedOrders = allOrders.filter(order =>
+      isCompletedOrder(order) &&
+      orderDateIsInRange(order, start, end)
+    );
+
+    renderReport(completedOrders, start, end);
+
+  } catch (error) {
+    console.error("Sales report error:", error);
+
     document.getElementById("reportDetails").textContent =
       "Report unavailable: " + error.message;
 
@@ -859,85 +891,77 @@ async function loadReport() {
       "Sales report error: " + error.message,
       "error"
     );
-    return;
   }
-
-  renderReport(data, start, end);
 }
 
-function renderReport(data, start, end) {
-  const rows = Array.isArray(data)
-    ? data
-    : (data ? [data] : []);
+function renderReport(orders, start, end) {
+  const rows = Array.isArray(orders) ? orders : [];
 
-  let total = 0;
-  let count = 0;
-
-  rows.forEach(row => {
-    const amount = Number(
-      row.total ??
-      row.sales ??
-      row.total_sales ??
-      row.amount ??
-      0
-    );
-
-    total += amount;
-
-    count += Number(
-      row.order_count ??
-      row.orders_count ??
-      1
-    );
-  });
+  const total = rows.reduce(
+    (sum, order) => sum + Number(order.total || 0),
+    0
+  );
 
   document.getElementById("reportTotal").textContent =
     peso(total);
 
   document.getElementById("reportPeriod").textContent =
-    `${start} to ${end} · ${count} reported transaction(s)`;
+    `${start} to ${end} · ${rows.length} completed transaction(s)`;
 
   if (!rows.length) {
     document.getElementById("reportDetails").innerHTML =
-      '<div class="empty">No sales records for this period.</div>';
+      '<div class="empty">No completed sales records for this period.</div>';
     return;
   }
 
-  const keys = Object.keys(rows[0] || {});
-
   document.getElementById("reportDetails").innerHTML = `
     <div class="muted" style="margin-bottom:10px">
-      Report data from Supabase
+      ${rows.length} completed order(s)
     </div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            ${keys.map(k => `
-              <th>${escapeHTML(k.replaceAll("_", " "))}</th>
-            `).join("")}
+            <th>Date</th>
+            <th>Order ID</th>
+            <th>Source</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Amount</th>
           </tr>
         </thead>
 
         <tbody>
-          ${rows.map(row => `
+          ${rows.map(order => `
             <tr>
-              ${keys.map(k => {
-                const value = row[k];
+              <td>
+                ${escapeHTML(
+                  order.created_at
+                    ? new Date(order.created_at).toLocaleString("en-PH")
+                    : "—"
+                )}
+              </td>
 
-                return `
-                  <td>
-                    ${escapeHTML(
-                      value === null
-                        ? "—"
-                        : typeof value === "object"
-                          ? JSON.stringify(value)
-                          : value
-                    )}
-                  </td>
-                `;
-              }).join("")}
+              <td>
+                ${escapeHTML(String(order.id || "—").slice(0, 8))}
+              </td>
+
+              <td>
+                ${escapeHTML(order.source || "—")}
+              </td>
+
+              <td>
+                ${escapeHTML(order.payment || "—")}
+              </td>
+
+              <td>
+                <span class="pill good">Completed</span>
+              </td>
+
+              <td>
+                <strong>${peso(order.total)}</strong>
+              </td>
             </tr>
           `).join("")}
         </tbody>
@@ -1040,54 +1064,41 @@ async function init() {
 
   if (!allowed) return;
 
-  // Load existing menu items.
   await loadInventory();
 
-  // Connect live inventory updates.
   setupInventoryRealtime();
 
-  // Load today's sales.
-  const { data, error } = await db.rpc(
-    "pos_sales_report",
-    {
-      p_start: new Date(
-        today + "T00:00:00"
-      ).toISOString(),
+  // Use the same orders query and calculation as Admin.
+  try {
+    const allOrders = await getOrdersForSales();
 
-      p_end: new Date(
-        today + "T23:59:59.999"
-      ).toISOString()
-    }
-  );
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
 
-  if (!error) {
-    const rows = Array.isArray(data)
-      ? data
-      : (data ? [data] : []);
+    const todaysCompleted = allOrders.filter(order =>
+      isCompletedOrder(order) &&
+      order.created_at &&
+      new Date(order.created_at) >= todayStart
+    );
 
-    let total = 0;
-
-    rows.forEach(row => {
-      total += Number(
-        row.total ??
-        row.sales ??
-        row.total_sales ??
-        row.amount ??
-        0
-      );
-    });
+    const total = todaysCompleted.reduce(
+      (sum, order) => sum + Number(order.total || 0),
+      0
+    );
 
     document.getElementById("todaySales").textContent =
       peso(total);
 
     document.getElementById("overviewReport").textContent =
-      `${peso(total)} reported sales today · ${rows.length} report row(s).`;
+      `${peso(total)} completed sales today · ${todaysCompleted.length} completed order(s).`;
 
-  } else {
+  } catch (error) {
+    console.error("Today's sales loading error:", error);
+
     document.getElementById("todaySales").textContent = "—";
 
     document.getElementById("overviewReport").textContent =
-      error.message;
+      "Sales unavailable: " + error.message;
   }
 }
 
