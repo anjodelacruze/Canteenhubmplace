@@ -289,14 +289,35 @@ $("checkoutBtn").addEventListener("click",checkout);
 
 /* ORDER STATUS */
 const ORDER_STEPS=["Pending","Confirmed","Preparing","Ready","Completed"];
+
+function normalizeOrderStatus(value){
+ const raw=String(value??"Pending").trim().toLowerCase();
+ const aliases={
+  pending:"Pending",
+  confirmed:"Confirmed",
+  preparing:"Preparing",
+  ready:"Ready",
+  complete:"Completed",
+  completed:"Completed",
+  cancelled:"Cancelled",
+  canceled:"Cancelled"
+ };
+ return aliases[raw]||String(value??"Pending").trim()||"Pending";
+}
+
 function renderProgress(status){
+ status=normalizeOrderStatus(status);
  if(status==="Cancelled")return '<div class="cancel-message">This order has been cancelled.</div>';
  const current=ORDER_STEPS.indexOf(status);
  return `<div class="progress-wrap"><div class="progress-title">ORDER PROGRESS</div><div class="progress">${ORDER_STEPS.map((step,i)=>`<div class="progress-step ${i<current?"done":i===current?"current":""}"><div class="progress-dot"></div><span>${step}</span></div>`).join("")}</div></div>`;
 }
+
 function orderCard(o,isGuest=false){
- const status=String(o.status||"Pending"),completed=status==="Completed",cancelled=status==="Cancelled";
+ const status=normalizeOrderStatus(o.status);
+ const completed=status==="Completed";
+ const cancelled=status==="Cancelled";
  const id=String(o.id||o.orderId||"");
+
  return `<article class="order-card"><div class="order-top"><span class="order-id">ORDER #${esc(id.slice(0,8).toUpperCase())}</span><span class="status ${cancelled?"cancelled":""}">${esc(status)}</span></div>
  <div class="order-meta">${esc(o.date||o.created_at||"")} · ${esc(o.payment||"")}${isGuest?" · Guest order":""}</div>
  <div class="order-items">${(o.items||[]).map(i=>`${esc(i.name)} × ${esc(i.qty)} — ${peso(Number(i.price)*Number(i.qty))}`).join("<br>")}</div>
@@ -409,7 +430,7 @@ function openReceipt(orderId,type){
 }
 
 function buildReceipt(order,name,phone){
- if(String(order.status||"").toLowerCase()!=="completed"){
+ if(normalizeOrderStatus(order.status)!=="Completed"){
   alert("Your digital receipt will be available when the order is Completed.");
   return;
  }
@@ -462,7 +483,11 @@ async function init(){
   renderCart();
   renderAccount();
   setupMenuRealtime();
-  if(customerToken)loadOrders();
+
+  // Automatic refresh for BOTH guest and logged-in customers
+  startOrderPolling();
+  await loadOrders();
+
  }catch(e){
   console.error("Website initialization error:",e);
   $("menuGrid").innerHTML='<div class="empty">Unable to start the website. Please refresh.</div>';
