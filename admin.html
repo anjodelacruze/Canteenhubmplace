@@ -6,7 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#124c37">
 <title>Canteen Hub | Admin Dashboard</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="debug.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 
@@ -108,7 +110,29 @@ td{font-weight:500}
 .staff-actions{display:flex;gap:6px;align-items:center}
 .staff-actions .btn{padding:8px 10px;font-size:10px}
 .staff-delete-warning{font-size:12px;line-height:1.7;color:#9d3333;background:#fff3f3;border:1px solid #ffe0e0;border-radius:10px;padding:12px;margin:12px 0}
+
+/* REPORT GRAPHS */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.chart-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
+.chart-panel h3{font-family:Poppins;font-size:14px;margin:0 0 5px}
+.chart-panel p{font-size:11px;color:var(--muted);margin:0 0 15px}
+.chart-wrap{position:relative;height:270px;width:100%}
+.chart-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.chart-highlight{background:#f4faf6;border:1px solid #e3f0e7;border-radius:12px;padding:14px}
+.chart-highlight small{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-bottom:7px}
+.chart-highlight strong{font-family:Poppins;font-size:16px;color:var(--green);display:block;overflow-wrap:anywhere}
+.chart-highlight span{font-size:11px;color:var(--muted);display:block;margin-top:5px}
+.chart-date{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chart-date label{font-size:11px;font-weight:700;color:var(--muted)}
+.chart-date input{border:1px solid var(--line);background:#fbfdfb;border-radius:9px;padding:10px;font-size:12px;color:var(--text)}
+.chart-loading{font-size:12px;color:var(--muted);padding:12px 0}
+.section.active .stat,.section.active .panel,.section.active .chart-panel{animation:fadeUp .55s ease both}
+.section.active .stat:nth-child(2){animation-delay:.07s}
+.section.active .stat:nth-child(3){animation-delay:.14s}
+.section.active .stat:nth-child(4){animation-delay:.21s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.chart-grid{grid-template-columns:1fr}}
 @media(max-width:700px){
 .sidebar{width:265px;transform:translateX(-100%);transition:.25s}
 .sidebar.open{transform:translateX(0)}
@@ -125,6 +149,10 @@ h1{font-size:21px}
 .panel{padding:14px}
 .staff-form-grid{grid-template-columns:1fr}
 .staff-form-grid .field.full{grid-column:auto}
+.chart-panel{padding:14px}
+.chart-wrap{height:240px}
+.chart-summary{grid-template-columns:1fr 1fr}
+.chart-highlight strong{font-size:14px}
 }
 </style>
 </head>
@@ -211,34 +239,17 @@ h1{font-size:21px}
 <div class="notice" id="staffNotice" style="display:none"></div>
 <form id="createStaffForm">
 <div class="staff-form-grid">
-<div class="field">
-<label>FULL NAME</label>
-<input id="newStaffName" type="text" maxlength="100" placeholder="Enter staff full name" required>
-</div>
-<div class="field">
-<label>EMAIL ADDRESS</label>
-<input id="newStaffEmail" type="email" placeholder="staff@example.com" required>
-</div>
-<div class="field">
-<label>TEMPORARY PASSWORD</label>
-<input id="newStaffPassword" type="password" minlength="8" placeholder="Minimum 8 characters" required>
-</div>
-<div class="field">
-<label>STAFF ROLE</label>
-<select id="newStaffRole" required>
-<option value="cashier">Cashier</option>
-<option value="manager">Manager</option>
-</select>
-</div>
+<div class="field"><label>FULL NAME</label><input id="newStaffName" type="text" maxlength="100" placeholder="Enter staff full name" required></div>
+<div class="field"><label>EMAIL ADDRESS</label><input id="newStaffEmail" type="email" placeholder="staff@example.com" required></div>
+<div class="field"><label>TEMPORARY PASSWORD</label><input id="newStaffPassword" type="password" minlength="8" placeholder="Minimum 8 characters" required></div>
+<div class="field"><label>STAFF ROLE</label><select id="newStaffRole" required><option value="cashier">Cashier</option><option value="manager">Manager</option></select></div>
 </div>
 <button class="btn" type="submit" id="createStaffBtn">＋ Create Account</button>
 </form>
 </div>
 
 <div class="panel">
-<div class="panel-head">
-<div><h3>Assign Existing Account</h3><p>Assign a role to an account that already exists in Supabase Auth.</p></div>
-</div>
+<div class="panel-head"><div><h3>Assign Existing Account</h3><p>Assign a role to an account that already exists in Supabase Auth.</p></div></div>
 <div class="toolbar">
 <input id="staffEmail" type="email" placeholder="Existing staff email">
 <select id="staffRole"><option value="cashier">Cashier</option><option value="manager">Manager</option></select>
@@ -247,27 +258,58 @@ h1{font-size:21px}
 </div>
 
 <div class="panel">
-<div class="panel-head">
-<div><h3>Registered Staff</h3><p>Manage existing Cashier and Manager accounts.</p></div>
-<button class="btn secondary" id="refreshStaffBtn" type="button">↻ Refresh</button>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
-<tbody id="staffTable"><tr><td colspan="4" class="empty">Loading staff...</td></tr></tbody>
-</table>
-</div>
+<div class="panel-head"><div><h3>Registered Staff</h3><p>Manage existing Cashier and Manager accounts.</p></div><button class="btn secondary" id="refreshStaffBtn" type="button">↻ Refresh</button></div>
+<div class="table-wrap"><table><thead><tr><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="staffTable"><tr><td colspan="4" class="empty">Loading staff...</td></tr></tbody></table></div>
 </div>
 </section>
 
 <section class="section" id="page-reports">
-<div class="welcome"><div><h1>Sales Reports</h1><div class="sub">Sales summary from recorded orders.</div></div></div>
+<div class="welcome"><div><h1>Sales Reports</h1><div class="sub">Sales summary from recorded completed orders.</div></div></div>
+
 <div class="panel">
-<div class="toolbar"><label style="font-size:11px;align-self:center">From <input type="date" id="reportStart"></label><label style="font-size:11px;align-self:center">To <input type="date" id="reportEnd"></label><button class="btn" id="runReport">Generate report</button></div>
+<div class="toolbar">
+<label style="font-size:11px;align-self:center">From <input type="date" id="reportStart"></label>
+<label style="font-size:11px;align-self:center">To <input type="date" id="reportEnd"></label>
+<button class="btn" id="runReport">Generate report</button>
+</div>
+
 <div class="stats">
 <div class="stat"><div class="stat-label">COMPLETED SALES</div><div class="stat-value" id="reportSales">₱0.00</div></div>
 <div class="stat"><div class="stat-label">COMPLETED ORDERS</div><div class="stat-value" id="reportOrders">0</div></div>
 </div>
+
+<div class="chart-summary">
+<div class="chart-highlight">
+<small>HIGHEST SALES DAY</small>
+<strong id="highestSalesDay">—</strong>
+<span id="highestSalesAmount">Generate a report to view</span>
+</div>
+<div class="chart-highlight">
+<small>BEST SELLER FOR SELECTED DAY</small>
+<strong id="dailyBestSeller">—</strong>
+<span id="dailyBestSellerQty">Select a date and generate report</span>
+</div>
+</div>
+
+<div class="chart-grid">
+<div class="chart-panel">
+<h3>Daily Sales Trend</h3>
+<p>Line graph ng daily completed sales sa napiling date range.</p>
+<div class="chart-wrap"><canvas id="salesTrendChart"></canvas></div>
+</div>
+<div class="chart-panel">
+<h3>Best Sellers</h3>
+<p>Vertical bar graph ng dami ng pagkaing na-order sa date range.</p>
+<div class="chart-wrap"><canvas id="bestSellerChart"></canvas></div>
+</div>
+</div>
+
+<div class="chart-date">
+<label for="bestSellerDate">Daily best seller date:</label>
+<input type="date" id="bestSellerDate">
+<button class="btn secondary" id="refreshBestSeller">View daily best seller</button>
+</div>
+
 <div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDER ID</th><th>SOURCE</th><th>PAYMENT</th><th>AMOUNT</th></tr></thead><tbody id="reportTable"><tr><td colspan="5" class="empty">Choose a date range and generate report.</td></tr></tbody></table></div>
 </div>
 </section>
@@ -312,10 +354,18 @@ let allMenu=[];
 let allStaff=[];
 let allCategories=[];
 let selectedMenuImage=null;
+let salesTrendChart=null;
+let bestSellerChart=null;
+let reportCompletedOrders=[];
 
 const money=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateText=d=>d?new Date(d).toLocaleString("en-PH",{dateStyle:"medium",timeStyle:"short"}):"—";
+const localDateKey=d=>{
+const x=new Date(d);
+return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+};
+const todayKey=()=>localDateKey(new Date());
 
 function notice(text,error=false){
 const el=document.getElementById("notice");
@@ -334,6 +384,21 @@ el.textContent=text;
 el.className="notice"+(error?" error":"");
 el.style.display="block";
 if(error&&typeof window.CanteenDebug?.log==="function")window.CanteenDebug.log(text,"ERROR");
+}
+
+function countUp(element,value,isMoney=false){
+if(!element)return;
+const target=Number(value)||0;
+const duration=750;
+const start=performance.now();
+function step(now){
+const progress=Math.min((now-start)/duration,1);
+const eased=1-Math.pow(1-progress,3);
+const current=target*eased;
+element.textContent=isMoney?money(current):Math.round(current).toLocaleString("en-PH");
+if(progress<1)requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
 }
 
 async function requireAdmin(){
@@ -400,10 +465,8 @@ today.setHours(0,0,0,0);
 const todays=allOrders.filter(o=>new Date(o.created_at)>=today);
 const completed=todays.filter(o=>o.status==="Completed");
 
-document.getElementById("todaySales").textContent=
-money(completed.reduce((s,o)=>s+Number(o.total||0),0));
-
-document.getElementById("todayOrders").textContent=todays.length;
+countUp(document.getElementById("todaySales"),completed.reduce((s,o)=>s+Number(o.total||0),0),true);
+countUp(document.getElementById("todayOrders"),todays.length);
 }
 
 function renderRecent(){
@@ -445,7 +508,7 @@ const {data,error}=await db.from("menu_items").select("*").order("name",{ascendi
 if(error){notice("Menu could not be loaded: "+error.message,true);return;}
 allMenu=data||[];
 renderMenu();
-document.getElementById("menuCount").textContent=allMenu.length;
+countUp(document.getElementById("menuCount"),allMenu.length);
 }
 
 function renderMenu(){
@@ -457,7 +520,6 @@ document.getElementById("menuTable").innerHTML=rows.length?rows.map(m=>{
 const image=m.image_url||m.image||"";
 const category=m.category||m.category_name||"—";
 const stock=m.stock_qty??0;
-
 return `<tr>
 <td>${image?`<img class="food-thumb" src="${safe(image)}" alt="">`:"🍱"}</td>
 <td><strong>${safe(m.name)}</strong></td>
@@ -629,7 +691,7 @@ table.innerHTML=`<tr><td colspan="4" class="empty">${safe(message)}</td></tr>`;
 staffNotice(message,true);return;
 }
 allStaff=Array.isArray(data)?data:[];
-document.getElementById("staffCount").textContent=allStaff.filter(s=>s.active!==false).length;
+countUp(document.getElementById("staffCount"),allStaff.filter(s=>s.active!==false).length);
 
 table.innerHTML=allStaff.length?allStaff.map(s=>{
 const userId=String(s.user_id||"");
@@ -640,104 +702,53 @@ return `<tr>
 <td><strong>${safe(email||"—")}</strong></td>
 <td><span class="role-pill">${safe(role.toUpperCase())}</span></td>
 <td><span class="status ${active?"Ready":"Cancelled"}">${active?"Active":"Inactive"}</span></td>
-<td>
-<div class="staff-actions">
+<td><div class="staff-actions">
 <select class="staff-role-select" aria-label="Change role for ${safe(email)}" onchange="changeStaffRole('${safe(userId)}',this.value)">
 <option value="cashier" ${role==="cashier"?"selected":""}>Cashier</option>
 <option value="manager" ${role==="manager"?"selected":""}>Manager</option>
 </select>
 <button class="btn danger" type="button" onclick="permanentlyDeleteStaff('${safe(userId)}','${safe(email)}')">Delete</button>
-</div>
-</td>
+</div></td>
 </tr>`;
 }).join(""):`<tr><td colspan="4" class="empty">No staff accounts found.</td></tr>`;
 }
 
 async function changeStaffRole(userId,newRole){
-if(!userId||!["cashier","manager"].includes(newRole)){
-staffNotice("Invalid staff account or role.",true);await loadStaff();return;
-}
+if(!userId||!["cashier","manager"].includes(newRole)){staffNotice("Invalid staff account or role.",true);await loadStaff();return;}
 const staff=allStaff.find(s=>String(s.user_id)===String(userId));
 if(!staff)return;
 if(String(staff.role).toLowerCase()===newRole)return;
-
 const email=staff.email||"this staff member";
-if(!confirm("Change "+email+"'s role to "+newRole.toUpperCase()+"?")){
-await loadStaff();return;
-}
-
+if(!confirm("Change "+email+"'s role to "+newRole.toUpperCase()+"?")){await loadStaff();return;}
 staffNotice("Updating staff role...");
-const {error}=await db.rpc("pos_assign_staff",{
-p_email:staff.email,
-p_role:newRole
-});
-if(error){
-staffNotice("Could not update staff role: "+error.message,true);
-await loadStaff();return;
-}
+const {error}=await db.rpc("pos_assign_staff",{p_email:staff.email,p_role:newRole});
+if(error){staffNotice("Could not update staff role: "+error.message,true);await loadStaff();return;}
 staffNotice("Role updated successfully for "+email+".");
 await loadStaff();
 }
 
-function functionErrorMessage(error,data){
-if(data?.error)return data.error;
-if(error?.context?.json){
-return error.context.json().then(body=>body?.error||body?.message||error.message);
-}
-return error?.message||"Unknown error.";
-}
-
 async function permanentlyDeleteStaff(userId,email){
 if(!userId){staffNotice("Missing staff account ID. Refresh the staff list and try again.",true);return;}
-
 const target=String(email||"this staff account");
-const first=confirm(
-"PERMANENT DELETE\n\n"+
-"Account: "+target+"\n\n"+
-"This will permanently delete the Supabase login account and remove its staff role.\n\n"+
-"Previous orders and cash-session history will be retained.\n\n"+
-"Continue?"
-);
+const first=confirm("PERMANENT DELETE\n\nAccount: "+target+"\n\nThis will permanently delete the Supabase login account and remove its staff role.\n\nPrevious orders and cash-session history will be retained.\n\nContinue?");
 if(!first)return;
-
-const typed=prompt(
-"FINAL CONFIRMATION\n\n"+
-"To permanently delete "+target+", type DELETE below.\n\n"+
-"This action cannot be undone."
-);
+const typed=prompt("FINAL CONFIRMATION\n\nTo permanently delete "+target+", type DELETE below.\n\nThis action cannot be undone.");
 if(typed===null)return;
-if(typed.trim()!=="DELETE"){
-staffNotice("Deletion cancelled. You must type DELETE exactly.",true);
-return;
-}
-
+if(typed.trim()!=="DELETE"){staffNotice("Deletion cancelled. You must type DELETE exactly.",true);return;}
 const row=allStaff.find(s=>String(s.user_id)===String(userId));
 if(!row){staffNotice("Staff account was not found in the current list. Refresh and try again.",true);return;}
-
 const table=document.getElementById("staffTable");
 table.innerHTML='<tr><td colspan="4" class="empty">Permanently deleting '+safe(target)+'...</td></tr>';
-
 try{
-const {data,error}=await db.functions.invoke("admin-delete-staff",{
-body:{user_id:userId,confirmation:"delete"}
-});
+const {data,error}=await db.functions.invoke("admin-delete-staff",{body:{user_id:userId,confirmation:"delete"}});
 if(error){
 let message=error.message||"The delete request failed.";
-try{
-if(error.context&&typeof error.context.json==="function"){
-const detail=await error.context.json();
-message=detail.error||detail.message||message;
-}
-}catch(_){}
+try{if(error.context&&typeof error.context.json==="function"){const detail=await error.context.json();message=detail.error||detail.message||message;}}catch(_){}
 throw new Error(message);
 }
 if(data?.error)throw new Error(data.error);
 if(!data?.success)throw new Error("The server did not confirm permanent deletion.");
-
-staffNotice(
-"Permanent deletion successful. "+target+
-" has been removed. Previous order and cash-session history was preserved."
-);
+staffNotice("Permanent deletion successful. "+target+" has been removed. Previous order and cash-session history was preserved.");
 await loadStaff();
 await loadDashboardStaffCount();
 }catch(error){
@@ -750,7 +761,7 @@ async function loadDashboardStaffCount(){
 const {data,error}=await db.rpc("pos_staff_list");
 if(!error){
 const rows=Array.isArray(data)?data:[];
-document.getElementById("staffCount").textContent=rows.filter(s=>s.active!==false).length;
+countUp(document.getElementById("staffCount"),rows.filter(s=>s.active!==false).length);
 }
 }
 
@@ -761,7 +772,6 @@ const email=document.getElementById("newStaffEmail").value.trim().toLowerCase();
 const password=document.getElementById("newStaffPassword").value;
 const role=document.getElementById("newStaffRole").value;
 if(!name||!email||password.length<8){staffNotice("Please complete all fields. Password must be at least 8 characters.",true);return;}
-
 const button=document.getElementById("createStaffBtn");
 button.disabled=true;button.textContent="Creating account...";
 try{
@@ -777,11 +787,8 @@ document.getElementById("createStaffForm").reset();
 staffNotice("Staff account created successfully: "+email);
 await loadStaff();
 await loadDashboardStaffCount();
-}catch(error){
-staffNotice("Could not create staff account: "+(error.message||"Unknown error"),true);
-}finally{
-button.disabled=false;button.textContent="＋ Create Account";
-}
+}catch(error){staffNotice("Could not create staff account: "+(error.message||"Unknown error"),true);}
+finally{button.disabled=false;button.textContent="＋ Create Account";}
 });
 
 document.getElementById("assignStaffBtn").addEventListener("click",async()=>{
@@ -810,25 +817,192 @@ window.loadStaff=loadStaff;
 window.changeStaffRole=changeStaffRole;
 window.permanentlyDeleteStaff=permanentlyDeleteStaff;
 
-document.getElementById("runReport").addEventListener("click",()=>{
+/* SALES REPORTS AND CHARTS */
+
+function getCompletedOrdersInRange(start,end){
+const from=new Date(start+"T00:00:00");
+const to=new Date(end+"T23:59:59.999");
+return allOrders.filter(o=>{
+const date=new Date(o.created_at);
+return o.status==="Completed"&&date>=from&&date<=to;
+});
+}
+
+function renderSalesTrend(rows){
+const daily={};
+rows.forEach(o=>{
+const key=localDateKey(o.created_at);
+daily[key]=(daily[key]||0)+Number(o.total||0);
+});
+
+const labels=Object.keys(daily).sort();
+const values=labels.map(k=>daily[k]);
+
+if(salesTrendChart)salesTrendChart.destroy();
+const ctx=document.getElementById("salesTrendChart");
+salesTrendChart=new Chart(ctx,{
+type:"line",
+data:{
+labels:labels.map(k=>new Date(k+"T00:00:00").toLocaleDateString("en-PH",{month:"short",day:"numeric"})),
+datasets:[{
+label:"Sales",
+data:values,
+borderColor:"#17895c",
+backgroundColor:"rgba(23,137,92,.12)",
+borderWidth:3,
+fill:true,
+tension:.35,
+pointRadius:4,
+pointHoverRadius:7,
+pointBackgroundColor:"#17895c"
+}]
+},
+options:{
+responsive:true,
+maintainAspectRatio:false,
+plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>"Sales: "+money(ctx.raw)}}},
+scales:{
+y:{beginAtZero:true,ticks:{callback:value=>"₱"+Number(value).toLocaleString("en-PH")}},
+x:{grid:{display:false}}
+}
+}
+});
+
+if(!labels.length){
+document.getElementById("highestSalesDay").textContent="No sales yet";
+document.getElementById("highestSalesAmount").textContent="No completed orders in this date range";
+return;
+}
+let bestIndex=0;
+values.forEach((v,i)=>{if(v>values[bestIndex])bestIndex=i;});
+document.getElementById("highestSalesDay").textContent=
+new Date(labels[bestIndex]+"T00:00:00").toLocaleDateString("en-PH",{dateStyle:"medium"});
+document.getElementById("highestSalesAmount").textContent=money(values[bestIndex])+" total sales";
+}
+
+async function getOrderItemsForOrders(orders){
+const ids=orders.map(o=>o.id).filter(Boolean);
+if(!ids.length)return [];
+const {data,error}=await db.from("order_items")
+.select("order_id,item_name,quantity,unit_price,subtotal")
+.in("order_id",ids);
+if(error)throw error;
+return data||[];
+}
+
+function groupBestSellers(items){
+const totals={};
+items.forEach(item=>{
+const name=String(item.item_name||"Unnamed item");
+totals[name]=(totals[name]||0)+Number(item.quantity||0);
+});
+return Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+}
+
+function renderBestSellerChart(items){
+const grouped=groupBestSellers(items);
+const labels=grouped.slice(0,10).map(x=>x[0]);
+const values=grouped.slice(0,10).map(x=>x[1]);
+
+if(bestSellerChart)bestSellerChart.destroy();
+bestSellerChart=new Chart(document.getElementById("bestSellerChart"),{
+type:"bar",
+data:{
+labels,
+datasets:[{
+label:"Quantity ordered",
+data:values,
+backgroundColor:"#17895c",
+borderRadius:7,
+maxBarThickness:42
+}]
+},
+options:{
+indexAxis:"x",
+responsive:true,
+maintainAspectRatio:false,
+plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+" orders/items"}}},
+scales:{
+y:{beginAtZero:true,ticks:{precision:0},title:{display:true,text:"Quantity ordered"}},
+x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:45,minRotation:0}}
+}
+}
+});
+}
+
+async function renderDailyBestSeller(dateValue,orders){
+const targetDate=dateValue||todayKey();
+const dayOrders=orders.filter(o=>localDateKey(o.created_at)===targetDate);
+if(!dayOrders.length){
+document.getElementById("dailyBestSeller").textContent="No orders";
+document.getElementById("dailyBestSellerQty").textContent="No completed orders for this date";
+return [];
+}
+const items=await getOrderItemsForOrders(dayOrders);
+const grouped=groupBestSellers(items);
+if(!grouped.length){
+document.getElementById("dailyBestSeller").textContent="No item data";
+document.getElementById("dailyBestSellerQty").textContent="No order item records found for this date";
+return items;
+}
+document.getElementById("dailyBestSeller").textContent=grouped[0][0];
+document.getElementById("dailyBestSellerQty").textContent=grouped[0][1]+" items ordered";
+return items;
+}
+
+async function generateReport(){
 const start=document.getElementById("reportStart").value;
 const end=document.getElementById("reportEnd").value;
 if(!start||!end){notice("Please select both report dates.",true);return;}
 if(start>end){notice("Start date cannot be later than end date.",true);return;}
-const from=new Date(start+"T00:00:00");
-const to=new Date(end+"T23:59:59.999");
-const rows=allOrders.filter(o=>{
-const date=new Date(o.created_at);
-return o.status==="Completed"&&date>=from&&date<=to;
-});
+
+const rows=getCompletedOrdersInRange(start,end);
+reportCompletedOrders=rows;
+
+/* Existing completed-sales calculation is preserved. */
 const total=rows.reduce((sum,o)=>sum+Number(o.total||0),0);
 document.getElementById("reportSales").textContent=money(total);
-document.getElementById("reportOrders").textContent=rows.length;
+countUp(document.getElementById("reportOrders"),rows.length);
+
 document.getElementById("reportTable").innerHTML=rows.length?rows.map(o=>`
 <tr><td>${dateText(o.created_at)}</td><td>#${safe(String(o.id).slice(0,8))}</td>
 <td>${safe(o.source||"Online")}</td><td>${safe(o.payment||"Cash")}</td><td>${money(o.total)}</td></tr>
 `).join(""):`<tr><td colspan="5" class="empty">No completed orders found for this date range.</td></tr>`;
+
+renderSalesTrend(rows);
+
+try{
+const items=await getOrderItemsForOrders(rows);
+renderBestSellerChart(items);
+const selectedDate=document.getElementById("bestSellerDate").value||todayKey();
+await renderDailyBestSeller(selectedDate,rows);
+}catch(error){
+document.getElementById("dailyBestSeller").textContent="Unable to load";
+document.getElementById("dailyBestSellerQty").textContent="Best Sellers data error: "+error.message;
+notice("Sales report loaded, but Best Sellers could not be loaded: "+error.message,true);
+}
+}
+
+document.getElementById("runReport").addEventListener("click",generateReport);
+
+document.getElementById("refreshBestSeller").addEventListener("click",async()=>{
+const selectedDate=document.getElementById("bestSellerDate").value;
+if(!selectedDate){notice("Please select a date for the daily best seller.",true);return;}
+if(!reportCompletedOrders.length){
+notice("Generate the sales report first so the selected date range can be checked.",true);
+return;
+}
+try{
+const items=await renderDailyBestSeller(selectedDate,reportCompletedOrders);
+if(items.length)notice("Daily best seller updated.");
+}catch(error){notice("Could not load daily best seller: "+error.message,true);}
 });
+
+/* INITIAL DATE VALUES */
+const initialToday=todayKey();
+document.getElementById("reportStart").value=initialToday;
+document.getElementById("reportEnd").value=initialToday;
+document.getElementById("bestSellerDate").value=initialToday;
 
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
 if(!confirm("Are you sure you want to sign out?"))return;
