@@ -84,214 +84,635 @@ input,textarea,select{border:1px solid var(--b);border-radius:11px;padding:13px;
 const SUPABASE_URL="https://gnshodnqpxuxupfvnkoc.supabase.co";
 const SUPABASE_KEY="sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 const $=id=>document.getElementById(id);
 const peso=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
-const SESSION_KEY="canteen_customer_token",USER_KEY="canteen_customer_user",GUEST_KEY="canteen_guest_orders";
-const CATEGORY_ICONS={"Rice Meals":"🍛","Noodles & Pasta":"🍜","Snacks & Meryenda":"🥪","Drinks":"🥤","Desserts":"🍧"};
+
+const SESSION_KEY="canteen_customer_token";
+const USER_KEY="canteen_customer_user";
+const GUEST_KEY="canteen_guest_orders";
+
+const CATEGORY_ICONS={
+ "Rice Meals":"🍛",
+ "Noodles & Pasta":"🍜",
+ "Snacks & Meryenda":"🥪",
+ "Drinks":"🥤",
+ "Desserts":"🍧"
+};
+
 let menu=[],categories=[],cart={},activeCategory="",payment="Cash",customer=null;
-let customerToken=localStorage.getItem(SESSION_KEY)||"",lastOrders=[],guestOrders=[];
-let ordersLoading=false,menuChannel=null,categoryChannel=null,orderPoller=null;
+let customerToken=localStorage.getItem(SESSION_KEY)||"";
+let lastOrders=[],guestOrders=[];
+let ordersLoading=false,ordersRefreshQueued=false;
+let menuChannel=null,categoryChannel=null;
+let guestOrderChannels={};
 let lastPlacedOrder=null;
 
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function showNotice(id,msg,type="success"){$(id).textContent=msg;$(id).className="notice show "+type}
-function hideNotice(id){$(id).className="notice"}
-function openModal(id){$(id).classList.add("show")}
-function closeModal(id){$(id).classList.remove("show")}
-function readGuestOrders(){try{const a=JSON.parse(localStorage.getItem(GUEST_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
-function saveGuestOrders(){localStorage.setItem(GUEST_KEY,JSON.stringify(guestOrders))}
-function categoryLabel(name){return (CATEGORY_ICONS[name]||"🍽️")+" "+name}
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function showNotice(id,msg,type="success"){
+ $(id).textContent=msg;
+ $(id).className="notice show "+type;
+}
+
+function hideNotice(id){
+ $(id).className="notice";
+}
+
+function openModal(id){
+ $(id).classList.add("show");
+}
+
+function closeModal(id){
+ $(id).classList.remove("show");
+}
+
+function readGuestOrders(){
+ try{
+  const a=JSON.parse(localStorage.getItem(GUEST_KEY)||"[]");
+  return Array.isArray(a)?a:[];
+ }catch(e){
+  return [];
+ }
+}
+
+function saveGuestOrders(){
+ localStorage.setItem(GUEST_KEY,JSON.stringify(guestOrders));
+}
+
+function categoryLabel(name){
+ return (CATEGORY_ICONS[name]||"🍽️")+" "+name;
+}
 
 /* CATEGORY */
 async function loadCategories(){
- const {data,error}=await db.from("menu_categories").select("name,sort_order").order("sort_order").order("name");
- if(error){console.error(error);categories=[];renderCategories();return false}
- categories=(data||[]).map(x=>String(x.name||"").trim()).filter(Boolean);
- if(activeCategory&&!categories.some(x=>x.toLowerCase()===activeCategory.toLowerCase()))activeCategory="";
- renderCategories();return true;
+ const {data,error}=await db
+  .from("menu_categories")
+  .select("name,sort_order")
+  .order("sort_order")
+  .order("name");
+
+ if(error){
+  console.error(error);
+  categories=[];
+  renderCategories();
+  return false;
+ }
+
+ categories=(data||[])
+  .map(x=>String(x.name||"").trim())
+  .filter(Boolean);
+
+ if(activeCategory&&!categories.some(x=>x.toLowerCase()===activeCategory.toLowerCase())){
+  activeCategory="";
+ }
+
+ renderCategories();
+ return true;
 }
+
 function renderCategories(){
- $("categories").innerHTML='<button class="cat '+(!activeCategory?"active":"")+'" data-cat="">All Items</button>'+
- categories.map(name=>`<button class="cat ${activeCategory.toLowerCase()===name.toLowerCase()?"active":""}" data-cat="${esc(name)}">${esc(categoryLabel(name))}</button>`).join("");
- $("categories").querySelectorAll(".cat").forEach(b=>b.addEventListener("click",()=>{activeCategory=b.dataset.cat||"";renderCategories();renderMenu()}));
+ $("categories").innerHTML=
+  '<button class="cat '+(!activeCategory?"active":"")+'" data-cat="">All Items</button>'+
+  categories.map(name=>
+   `<button class="cat ${activeCategory.toLowerCase()===name.toLowerCase()?"active":""}" data-cat="${esc(name)}">${esc(categoryLabel(name))}</button>`
+  ).join("");
+
+ $("categories").querySelectorAll(".cat").forEach(b=>{
+  b.addEventListener("click",()=>{
+   activeCategory=b.dataset.cat||"";
+   renderCategories();
+   renderMenu();
+  });
+ });
 }
 
 /* NAVIGATION */
 function setPanel(panel){
  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
  $(panel).classList.add("active");
- document.querySelectorAll(".nav-btn").forEach(x=>x.classList.toggle("active",x.dataset.panel===panel));
+
+ document.querySelectorAll(".nav-btn").forEach(x=>
+  x.classList.toggle("active",x.dataset.panel===panel)
+ );
+
  window.scrollTo({top:0,behavior:"smooth"});
+
  if(panel==="ordersPanel")loadOrders();
  if(panel==="accountPanel")renderAccount();
 }
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>setPanel(b.dataset.panel)));
+
+document.querySelectorAll(".nav-btn").forEach(b=>{
+ b.addEventListener("click",()=>setPanel(b.dataset.panel));
+});
 
 /* CUSTOMER LOGIN / REGISTER */
 function openAuth(mode){
  const reg=mode==="register";
+
  $("authTitle").textContent=reg?"Create Customer Account":"Customer Login";
- $("authSubtitle").textContent=reg?"Register to save and view your order history.":"Login to view your account and order history.";
+ $("authSubtitle").textContent=reg
+  ?"Register to save and view your order history."
+  :"Login to view your account and order history.";
+
  $("registerNameWrap").style.display=reg?"block":"none";
  $("confirmPasswordWrap").style.display=reg?"block":"none";
  $("authSubmit").textContent=reg?"Create Account":"Login";
- $("authSwitch").innerHTML=reg?'Already have an account? <button class="link" onclick="openAuth(\'login\')">Login</button>':'No account yet? <button class="link" onclick="openAuth(\'register\')">Create Account</button>';
- hideNotice("authNotice");openModal("authModal");
+
+ $("authSwitch").innerHTML=reg
+  ?'Already have an account? <button class="link" onclick="openAuth(\'login\')">Login</button>'
+  :'No account yet? <button class="link" onclick="openAuth(\'register\')">Create Account</button>';
+
+ hideNotice("authNotice");
+ openModal("authModal");
 }
-$("accountBtn").addEventListener("click",()=>customer?setPanel("accountPanel"):openAuth("login"));
+
+$("accountBtn").addEventListener("click",()=>{
+ customer?setPanel("accountPanel"):openAuth("login");
+});
 
 async function submitAuth(){
- const phone=$("authPhone").value.trim(),password=$("authPassword").value,reg=$("registerNameWrap").style.display!=="none";
- if(!phone||!password){showNotice("authNotice","Enter your phone number and password.","error");return}
- if(password.length<6){showNotice("authNotice","Password must be at least 6 characters.","error");return}
- const btn=$("authSubmit");btn.disabled=true;btn.textContent="Please wait...";
+ const phone=$("authPhone").value.trim();
+ const password=$("authPassword").value;
+ const reg=$("registerNameWrap").style.display!=="none";
+
+ if(!phone||!password){
+  showNotice("authNotice","Enter your phone number and password.","error");
+  return;
+ }
+
+ if(password.length<6){
+  showNotice("authNotice","Password must be at least 6 characters.","error");
+  return;
+ }
+
+ const btn=$("authSubmit");
+ btn.disabled=true;
+ btn.textContent="Please wait...";
+
  try{
   let result;
+
   if(reg){
    const name=$("registerName").value.trim();
-   if(!name){showNotice("authNotice","Enter your full name.","error");return}
-   if(password!==$("confirmPassword").value){showNotice("authNotice","Passwords do not match.","error");return}
-   result=await db.rpc("register_customer",{p_name:name,p_phone:phone,p_password:password});
-  }else result=await db.rpc("login_customer",{p_phone:phone,p_password:password});
-  if(result.error){showNotice("authNotice",result.error.message||"Something went wrong.","error");return}
+
+   if(!name){
+    showNotice("authNotice","Enter your full name.","error");
+    return;
+   }
+
+   if(password!==$("confirmPassword").value){
+    showNotice("authNotice","Passwords do not match.","error");
+    return;
+   }
+
+   result=await db.rpc("register_customer",{
+    p_name:name,
+    p_phone:phone,
+    p_password:password
+   });
+  }else{
+   result=await db.rpc("login_customer",{
+    p_phone:phone,
+    p_password:password
+   });
+  }
+
+  if(result.error){
+   showNotice("authNotice",result.error.message||"Something went wrong.","error");
+   return;
+  }
+
   const data=result.data||{};
-  if(!data.token||!data.user){showNotice("authNotice","Unexpected login response. Please try again.","error");return}
-  customerToken=data.token;customer=data.user;
-  localStorage.setItem(SESSION_KEY,customerToken);localStorage.setItem(USER_KEY,JSON.stringify(customer));
-  closeModal("authModal");updateHeader();renderAccount();startOrderPolling();loadOrders();
- }catch(e){showNotice("authNotice",e.message||"Unable to login.","error")}
- finally{btn.disabled=false;btn.textContent=reg?"Create Account":"Login"}
+
+  if(!data.token||!data.user){
+   showNotice("authNotice","Unexpected login response. Please try again.","error");
+   return;
+  }
+
+  customerToken=data.token;
+  customer=data.user;
+
+  localStorage.setItem(SESSION_KEY,customerToken);
+  localStorage.setItem(USER_KEY,JSON.stringify(customer));
+
+  closeModal("authModal");
+  updateHeader();
+  renderAccount();
+  loadOrders();
+
+ }catch(e){
+  showNotice("authNotice",e.message||"Unable to login.","error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent=reg?"Create Account":"Login";
+ }
 }
+
 $("authSubmit").addEventListener("click",submitAuth);
 
 async function restoreCustomer(){
- try{customer=JSON.parse(localStorage.getItem(USER_KEY)||"null")}catch(e){customer=null}
- if(!customerToken){customer=null;updateHeader();return}
  try{
-  const {error}=await db.rpc("customer_get_my_orders",{p_token:customerToken});
-  if(error)throw error;
+  customer=JSON.parse(localStorage.getItem(USER_KEY)||"null");
  }catch(e){
-  customer=null;customerToken="";localStorage.removeItem(SESSION_KEY);localStorage.removeItem(USER_KEY);
+  customer=null;
  }
- updateHeader();if(customerToken)startOrderPolling();
-}
-function updateHeader(){$("accountBtn").textContent=customer?"My Account":"Login"}
-async function logoutCustomer(){
- try{if(customerToken)await db.rpc("logout_customer",{p_token:customerToken})}catch(e){console.error(e)}
- customer=null;customerToken="";lastOrders=[];
- if(orderPoller){clearInterval(orderPoller);orderPoller=null}
- localStorage.removeItem(SESSION_KEY);localStorage.removeItem(USER_KEY);
- updateHeader();renderAccount();setPanel("homePanel");
-}
-function renderAccount(){
- if(!customer){
-  $("accountContent").innerHTML='<p>You can order as a guest without an account. Login or register if you want to save your order history.</p><button class="btn primary" onclick="openAuth(\'login\')">Login / Register</button>';
+
+ if(!customerToken){
+  customer=null;
+  updateHeader();
   return;
  }
- $("accountContent").innerHTML=`<div style="font-size:35px">👤</div><h3 style="margin:8px 0">${esc(customer.name)}</h3><p style="font-size:12px;color:var(--m)">${esc(customer.phone)}</p><button class="btn secondary" onclick="setPanel('ordersPanel')">My Orders</button> <button class="btn danger" onclick="logoutCustomer()">Logout</button>`;
+
+ try{
+  const {error}=await db.rpc("customer_get_my_orders",{
+   p_token:customerToken
+  });
+
+  if(error)throw error;
+
+ }catch(e){
+  customer=null;
+  customerToken="";
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(USER_KEY);
+ }
+
+ updateHeader();
+}
+
+function updateHeader(){
+ $("accountBtn").textContent=customer?"My Account":"Login";
+}
+
+async function logoutCustomer(){
+ try{
+  if(customerToken){
+   await db.rpc("logout_customer",{p_token:customerToken});
+  }
+ }catch(e){
+  console.error(e);
+ }
+
+ customer=null;
+ customerToken="";
+ lastOrders=[];
+
+ localStorage.removeItem(SESSION_KEY);
+ localStorage.removeItem(USER_KEY);
+
+ updateHeader();
+ renderAccount();
+ setPanel("homePanel");
+}
+
+function renderAccount(){
+ if(!customer){
+  $("accountContent").innerHTML=
+   '<p>You can order as a guest without an account. Login or register if you want to save your order history.</p>'+
+   '<button class="btn primary" onclick="openAuth(\'login\')">Login / Register</button>';
+  return;
+ }
+
+ $("accountContent").innerHTML=`
+  <div style="font-size:35px">👤</div>
+  <h3 style="margin:8px 0">${esc(customer.name)}</h3>
+  <p style="font-size:12px;color:var(--m)">${esc(customer.phone)}</p>
+  <button class="btn secondary" onclick="setPanel('ordersPanel')">My Orders</button>
+  <button class="btn danger" onclick="logoutCustomer()">Logout</button>
+ `;
 }
 
 /* MENU */
 async function loadMenu(){
- const {data,error}=await db.from("menu_items").select("id,name,description,price,category,image_url,available,track_stock,stock_qty").eq("available",true).order("name");
- if(error){console.error("Menu loading error:",error);$("menuGrid").innerHTML='<div class="empty">Unable to load menu. Please refresh.</div>';$("menuCount").textContent="Menu unavailable";return}
- menu=(data||[]).map(x=>({...x,displayCategory:String(x.category||"").trim()}));renderMenu();
+ const {data,error}=await db
+  .from("menu_items")
+  .select("id,name,description,price,category,image_url,available,track_stock,stock_qty")
+  .eq("available",true)
+  .order("name");
+
+ if(error){
+  console.error("Menu loading error:",error);
+  $("menuGrid").innerHTML='<div class="empty">Unable to load menu. Please refresh.</div>';
+  $("menuCount").textContent="Menu unavailable";
+  return;
+ }
+
+ menu=(data||[]).map(x=>({
+  ...x,
+  displayCategory:String(x.category||"").trim()
+ }));
+
+ renderMenu();
 }
+
 function renderMenu(){
  const search=$("search").value.trim().toLowerCase();
- const list=menu.filter(x=>(!search||String(x.name||"").toLowerCase().includes(search)||String(x.description||"").toLowerCase().includes(search))&&(!activeCategory||String(x.displayCategory||"").toLowerCase()===activeCategory.toLowerCase()));
+
+ const list=menu.filter(x=>
+  (!search||
+   String(x.name||"").toLowerCase().includes(search)||
+   String(x.description||"").toLowerCase().includes(search)
+  )&&
+  (!activeCategory||
+   String(x.displayCategory||"").toLowerCase()===activeCategory.toLowerCase()
+  )
+ );
+
  $("menuCount").textContent=list.length+" items";
- if(!list.length){$("menuGrid").innerHTML='<div class="empty">No available items found.</div>';return}
+
+ if(!list.length){
+  $("menuGrid").innerHTML='<div class="empty">No available items found.</div>';
+  return;
+ }
+
  $("menuGrid").innerHTML=list.map(x=>{
   const soldOut=!!x.track_stock&&Number(x.stock_qty||0)<=0;
-  const image=x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.outerHTML='<div class=&quot;placeholder&quot;>🍽️</div>'">`:'<div class="placeholder">🍽️</div>';
-  return `<article class="item"><div class="item-img">${image}</div><div class="item-body"><div class="item-canteen">${esc(categoryLabel(x.displayCategory||"Uncategorized"))}</div><div class="item-name">${esc(x.name)}</div><div class="item-desc">${esc(x.description||"Freshly prepared for you.")}</div><div class="item-bottom"><span class="price">${peso(x.price)}</span><button class="add" ${soldOut?"disabled":""} onclick="addToCart('${esc(x.id)}')">${soldOut?"Sold Out":"+ Add"}</button></div></div></article>`;
+
+  const image=x.image_url
+   ?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.outerHTML='<div class=&quot;placeholder&quot;>🍽️</div>'">`
+   :'<div class="placeholder">🍽️</div>';
+
+  return `
+   <article class="item">
+    <div class="item-img">${image}</div>
+    <div class="item-body">
+     <div class="item-canteen">${esc(categoryLabel(x.displayCategory||"Uncategorized"))}</div>
+     <div class="item-name">${esc(x.name)}</div>
+     <div class="item-desc">${esc(x.description||"Freshly prepared for you.")}</div>
+     <div class="item-bottom">
+      <span class="price">${peso(x.price)}</span>
+      <button class="add" ${soldOut?"disabled":""} onclick="addToCart('${esc(x.id)}')">${soldOut?"Sold Out":"+ Add"}</button>
+     </div>
+    </div>
+   </article>
+  `;
  }).join("");
 }
+
 $("search").addEventListener("input",renderMenu);
+
 function setupMenuRealtime(){
- if(menuChannel)db.removeChannel(menuChannel);if(categoryChannel)db.removeChannel(categoryChannel);
- menuChannel=db.channel("customer-menu-live").on("postgres_changes",{event:"*",schema:"public",table:"menu_items"},loadMenu).subscribe();
- categoryChannel=db.channel("customer-categories-live").on("postgres_changes",{event:"*",schema:"public",table:"menu_categories"},async()=>{await loadCategories();await loadMenu()}).subscribe();
+ if(menuChannel)db.removeChannel(menuChannel);
+ if(categoryChannel)db.removeChannel(categoryChannel);
+
+ menuChannel=db.channel("customer-menu-live")
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"menu_items"
+  },loadMenu)
+  .subscribe();
+
+ categoryChannel=db.channel("customer-categories-live")
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"menu_categories"
+  },async()=>{
+   await loadCategories();
+   await loadMenu();
+  })
+  .subscribe();
 }
 
 /* CART */
 function addToCart(id){
- const item=menu.find(x=>String(x.id)===String(id));if(!item)return;
+ const item=menu.find(x=>String(x.id)===String(id));
+ if(!item)return;
+
  const qty=cart[id]?.qty||0;
- if(item.track_stock&&qty+1>Number(item.stock_qty||0)){alert("Not enough stock available.");return}
- cart[id]={item,qty:qty+1};renderCart();
-}
-function changeCartQty(id,delta){
- if(!cart[id])return;const next=cart[id].qty+delta;
- if(next<=0)delete cart[id];else{
-  const item=cart[id].item;
-  if(item.track_stock&&next>Number(item.stock_qty||0)){alert("Not enough stock available.");return}
-  cart[id].qty=next;
+
+ if(item.track_stock&&qty+1>Number(item.stock_qty||0)){
+  alert("Not enough stock available.");
+  return;
  }
+
+ cart[id]={item,qty:qty+1};
  renderCart();
 }
-function cartTotal(){return Object.values(cart).reduce((s,x)=>s+Number(x.item.price)*x.qty,0)}
-function cartCount(){return Object.values(cart).reduce((s,x)=>s+x.qty,0)}
+
+function changeCartQty(id,delta){
+ if(!cart[id])return;
+
+ const next=cart[id].qty+delta;
+
+ if(next<=0){
+  delete cart[id];
+ }else{
+  const item=cart[id].item;
+
+  if(item.track_stock&&next>Number(item.stock_qty||0)){
+   alert("Not enough stock available.");
+   return;
+  }
+
+  cart[id].qty=next;
+ }
+
+ renderCart();
+}
+
+function cartTotal(){
+ return Object.values(cart).reduce((s,x)=>s+Number(x.item.price)*x.qty,0);
+}
+
+function cartCount(){
+ return Object.values(cart).reduce((s,x)=>s+x.qty,0);
+}
+
 function renderCart(){
- const rows=Object.entries(cart),count=cartCount();
- $("cartCount").textContent=count;$("headerCount").textContent=count;
- $("cartList").innerHTML=!rows.length?'<div class="empty">Your cart is empty.</div>':rows.map(([id,x])=>`<div class="cart-row"><div><div class="cart-name">${esc(x.item.name)}</div><div class="cart-price">${peso(x.item.price)} each · ${peso(x.item.price*x.qty)}</div></div><div class="qty"><button onclick="changeCartQty('${esc(id)}',-1)">−</button><span>${x.qty}</span><button onclick="changeCartQty('${esc(id)}',1)">+</button></div></div>`).join("");
+ const rows=Object.entries(cart);
+ const count=cartCount();
+
+ $("cartCount").textContent=count;
+ $("headerCount").textContent=count;
+
+ $("cartList").innerHTML=!rows.length
+  ?'<div class="empty">Your cart is empty.</div>'
+  :rows.map(([id,x])=>`
+   <div class="cart-row">
+    <div>
+     <div class="cart-name">${esc(x.item.name)}</div>
+     <div class="cart-price">${peso(x.item.price)} each · ${peso(x.item.price*x.qty)}</div>
+    </div>
+    <div class="qty">
+     <button onclick="changeCartQty('${esc(id)}',-1)">−</button>
+     <span>${x.qty}</span>
+     <button onclick="changeCartQty('${esc(id)}',1)">+</button>
+    </div>
+   </div>
+  `).join("");
+
  $("cartTotal").textContent=peso(cartTotal());
 }
+
 function openCart(){
- renderCart();hideNotice("cartNotice");
+ renderCart();
+ hideNotice("cartNotice");
+
  $("guestFields").style.display=customer?"none":"block";
  $("loggedInCheckout").style.display=customer?"block":"none";
- if(customer)$("loggedInCheckout").textContent="👤 Ordering as "+customer.name+" · "+customer.phone;
+
+ if(customer){
+  $("loggedInCheckout").textContent=
+   "👤 Ordering as "+customer.name+" · "+customer.phone;
+ }
+
  openModal("cartModal");
 }
-$("cartFab").addEventListener("click",openCart);$("headerCart").addEventListener("click",openCart);
-document.querySelectorAll(".pay").forEach(b=>b.addEventListener("click",()=>{payment=b.dataset.pay;document.querySelectorAll(".pay").forEach(x=>x.classList.toggle("active",x===b))}));
 
-/* CHECKOUT: ACCOUNT OR GUEST */
+$("cartFab").addEventListener("click",openCart);
+$("headerCart").addEventListener("click",openCart);
+
+document.querySelectorAll(".pay").forEach(b=>{
+ b.addEventListener("click",()=>{
+  payment=b.dataset.pay;
+  document.querySelectorAll(".pay").forEach(x=>
+   x.classList.toggle("active",x===b)
+  );
+ });
+});
+
+/* CHECKOUT */
 async function checkout(){
- if(!Object.keys(cart).length){showNotice("cartNotice","Your cart is empty.","error");return}
- const guestName=$("guestName").value.trim(),guestPhone=$("guestPhone").value.trim();
- if(!customer&&guestName.length<2){showNotice("cartNotice","Please enter your full name.","error");return}
- if(!customer&&guestPhone.length<7){showNotice("cartNotice","Please enter a valid phone number.","error");return}
- const items=Object.entries(cart).map(([id,x])=>({id,qty:x.qty}));
- const btn=$("checkoutBtn");btn.disabled=true;btn.textContent="Placing Order...";
+ if(!Object.keys(cart).length){
+  showNotice("cartNotice","Your cart is empty.","error");
+  return;
+ }
+
+ const guestName=$("guestName").value.trim();
+ const guestPhone=$("guestPhone").value.trim();
+
+ if(!customer&&guestName.length<2){
+  showNotice("cartNotice","Please enter your full name.","error");
+  return;
+ }
+
+ if(!customer&&guestPhone.length<7){
+  showNotice("cartNotice","Please enter a valid phone number.","error");
+  return;
+ }
+
+ const items=Object.entries(cart).map(([id,x])=>({
+  id,
+  qty:x.qty
+ }));
+
+ const btn=$("checkoutBtn");
+ btn.disabled=true;
+ btn.textContent="Placing Order...";
+
  try{
   let data,error;
+
   if(customer&&customerToken){
-   const result=await db.rpc("customer_create_order",{p_token:customerToken,p_items:items,p_payment:payment,p_notes:$("orderNotes").value.trim()});
-   data=result.data;error=result.error;
+   const result=await db.rpc("customer_create_order",{
+    p_token:customerToken,
+    p_items:items,
+    p_payment:payment,
+    p_notes:$("orderNotes").value.trim()
+   });
+
+   data=result.data;
+   error=result.error;
+
   }else{
    const result=await db.rpc("guest_create_order",{
-    p_customer_name:guestName,p_customer_phone:guestPhone,
-    p_items:items,p_payment:payment,p_notes:$("orderNotes").value.trim()
+    p_customer_name:guestName,
+    p_customer_phone:guestPhone,
+    p_items:items,
+    p_payment:payment,
+    p_notes:$("orderNotes").value.trim()
    });
-   data=result.data;error=result.error;
+
+   data=result.data;
+   error=result.error;
   }
-  if(error){showNotice("cartNotice",error.message||"Unable to place order.","error");return}
-  if(!data?.orderId){showNotice("cartNotice","Order response was incomplete. Please check your orders before trying again.","error");return}
-  lastPlacedOrder={orderId:data.orderId,trackingToken:data.trackingToken||null,isGuest:!customer};
+
+  if(error){
+   showNotice("cartNotice",error.message||"Unable to place order.","error");
+   return;
+  }
+
+  if(!data?.orderId){
+   showNotice("cartNotice","Order response was incomplete. Please check your orders before trying again.","error");
+   return;
+  }
+
+  lastPlacedOrder={
+   orderId:data.orderId,
+   trackingToken:data.trackingToken||null,
+   isGuest:!customer
+  };
+
   if(!customer){
-   if(!data.trackingToken){showNotice("cartNotice","Order was created but tracking information was not returned. Please contact the canteen with your order number.","error");return}
+   if(!data.trackingToken){
+    showNotice("cartNotice","Order was created but tracking information was not returned. Please contact the canteen with your order number.","error");
+    return;
+   }
+
    guestOrders=readGuestOrders();
-   guestOrders.unshift({orderId:data.orderId,trackingToken:data.trackingToken,name:guestName,phone:guestPhone,createdAt:new Date().toISOString()});
-   guestOrders=guestOrders.slice(0,30);saveGuestOrders();
+
+   guestOrders.unshift({
+    orderId:data.orderId,
+    trackingToken:data.trackingToken,
+    name:guestName,
+    phone:guestPhone,
+    createdAt:new Date().toISOString()
+   });
+
+   guestOrders=guestOrders.slice(0,30);
+   saveGuestOrders();
+
+   // Subscribe agad sa bagong guest order.
+   setupGuestOrderRealtime();
   }
-  cart={};$("orderNotes").value="";renderCart();closeModal("cartModal");
-  $("successOrderId").textContent="ORDER #"+String(data.orderId).slice(0,8).toUpperCase();
-  $("successMessage").textContent=customer?"Your order has been sent to Canteen Hub. Track it in My Orders.":"Your order has been sent! Your tracking details are saved on this device. Open My Orders to follow its progress.";
-  openModal("successModal");await loadOrders();await loadMenu();
- }catch(e){console.error(e);showNotice("cartNotice",e.message||"Unable to place order. Please try again.","error")}
- finally{btn.disabled=false;btn.textContent="Place Order"}
+
+  cart={};
+  $("orderNotes").value="";
+  renderCart();
+  closeModal("cartModal");
+
+  $("successOrderId").textContent=
+   "ORDER #"+String(data.orderId).slice(0,8).toUpperCase();
+
+  $("successMessage").textContent=customer
+   ?"Your order has been sent to Canteen Hub. Track it in My Orders."
+   :"Your order has been sent! Your tracking details are saved on this device. Open My Orders to follow its progress.";
+
+  openModal("successModal");
+
+  await loadOrders();
+  await loadMenu();
+
+ }catch(e){
+  console.error(e);
+  showNotice("cartNotice",e.message||"Unable to place order. Please try again.","error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Place Order";
+ }
 }
+
 $("checkoutBtn").addEventListener("click",checkout);
 
 /* ORDER STATUS */
-const ORDER_STEPS=["Pending","Confirmed","Preparing","Ready","Completed"];
+const ORDER_STEPS=[
+ "Pending",
+ "Confirmed",
+ "Preparing",
+ "Ready",
+ "Completed"
+];
 
 function normalizeOrderStatus(value){
  const raw=String(value??"Pending").trim().toLowerCase();
+
  const aliases={
   pending:"Pending",
   confirmed:"Confirmed",
@@ -302,14 +723,32 @@ function normalizeOrderStatus(value){
   cancelled:"Cancelled",
   canceled:"Cancelled"
  };
+
  return aliases[raw]||String(value??"Pending").trim()||"Pending";
 }
 
 function renderProgress(status){
  status=normalizeOrderStatus(status);
- if(status==="Cancelled")return '<div class="cancel-message">This order has been cancelled.</div>';
+
+ if(status==="Cancelled"){
+  return '<div class="cancel-message">This order has been cancelled.</div>';
+ }
+
  const current=ORDER_STEPS.indexOf(status);
- return `<div class="progress-wrap"><div class="progress-title">ORDER PROGRESS</div><div class="progress">${ORDER_STEPS.map((step,i)=>`<div class="progress-step ${i<current?"done":i===current?"current":""}"><div class="progress-dot"></div><span>${step}</span></div>`).join("")}</div></div>`;
+
+ return `
+  <div class="progress-wrap">
+   <div class="progress-title">ORDER PROGRESS</div>
+   <div class="progress">
+    ${ORDER_STEPS.map((step,i)=>`
+     <div class="progress-step ${i<current?"done":i===current?"current":""}">
+      <div class="progress-dot"></div>
+      <span>${step}</span>
+     </div>
+    `).join("")}
+   </div>
+  </div>
+ `;
 }
 
 function orderCard(o,isGuest=false){
@@ -318,74 +757,190 @@ function orderCard(o,isGuest=false){
  const cancelled=status==="Cancelled";
  const id=String(o.id||o.orderId||"");
 
- return `<article class="order-card"><div class="order-top"><span class="order-id">ORDER #${esc(id.slice(0,8).toUpperCase())}</span><span class="status ${cancelled?"cancelled":""}">${esc(status)}</span></div>
- <div class="order-meta">${esc(o.date||o.created_at||"")} · ${esc(o.payment||"")}${isGuest?" · Guest order":""}</div>
- <div class="order-items">${(o.items||[]).map(i=>`${esc(i.name)} × ${esc(i.qty)} — ${peso(Number(i.price)*Number(i.qty))}`).join("<br>")}</div>
- ${o.note?`<div class="order-meta">Note: ${esc(o.note)}</div>`:""}
- <div class="order-total">Total: ${peso(o.total)}</div>${renderProgress(status)}
- ${completed?`<button class="btn primary full" style="margin-top:12px" onclick="openReceipt('${esc(id)}','${isGuest?"guest":"account"}')">🧾 View Digital Receipt</button>`:""}
- </article>`;
+ return `
+  <article class="order-card">
+   <div class="order-top">
+    <span class="order-id">ORDER #${esc(id.slice(0,8).toUpperCase())}</span>
+    <span class="status ${cancelled?"cancelled":""}">${esc(status)}</span>
+   </div>
+
+   <div class="order-meta">
+    ${esc(o.date||o.created_at||"")} · ${esc(o.payment||"")}
+    ${isGuest?" · Guest order":""}
+   </div>
+
+   <div class="order-items">
+    ${(o.items||[]).map(i=>
+     `${esc(i.name)} × ${esc(i.qty)} — ${peso(Number(i.price)*Number(i.qty))}`
+    ).join("<br>")}
+   </div>
+
+   ${o.note?`<div class="order-meta">Note: ${esc(o.note)}</div>`:""}
+
+   <div class="order-total">Total: ${peso(o.total)}</div>
+
+   ${renderProgress(status)}
+
+   ${completed?`
+    <button class="btn primary full" style="margin-top:12px"
+     onclick="openReceipt('${esc(id)}','${isGuest?"guest":"account"}')">
+     🧾 View Digital Receipt
+    </button>
+   `:""}
+  </article>
+ `;
 }
 
-/* GUEST ORDER TRACKING */
+/* GUEST REALTIME TRACKING */
+function setupGuestOrderRealtime(){
+ guestOrders=readGuestOrders();
+
+ guestOrders.forEach(g=>{
+  if(!g.orderId||!g.trackingToken)return;
+
+  const orderId=String(g.orderId);
+
+  // Huwag gumawa ng duplicate subscription.
+  if(guestOrderChannels[orderId])return;
+
+  const topic=
+   "guest-order:"+g.orderId+":"+g.trackingToken;
+
+  const channel=db.channel(topic,{
+   config:{private:true}
+  });
+
+  channel
+   .on("broadcast",{
+    event:"order_status_changed"
+   },payload=>{
+    const msg=payload?.payload||payload;
+
+    if(String(msg?.order_id)!==orderId)return;
+
+    console.log("Guest order status changed:",msg.status);
+
+    // Kunin ang bagong order details mula sa secure RPC.
+    refreshOrdersAfterRealtime();
+   })
+   .subscribe(status=>{
+    console.log("Guest order Realtime:",orderId,status);
+   });
+
+  guestOrderChannels[orderId]=channel;
+ });
+}
+
+/*
+  Kapag may Realtime event habang naglo-load pa ang orders,
+  mag-queue ng isa pang refresh para hindi mawala ang update.
+*/
+function refreshOrdersAfterRealtime(){
+ if(ordersLoading){
+  ordersRefreshQueued=true;
+  return;
+ }
+
+ loadOrders();
+}
+
 async function loadGuestOrders(){
  guestOrders=readGuestOrders();
+
  if(!guestOrders.length)return "";
+
+ // Siguraduhing may Realtime subscription ang bawat saved guest order.
+ setupGuestOrderRealtime();
+
  const results=await Promise.all(guestOrders.map(async g=>{
   try{
    const {data,error}=await db.rpc("guest_get_order",{
     p_order_id:g.orderId,
     p_tracking_token:g.trackingToken
    });
+
    if(error)throw error;
+
    const order=data?.order??data;
-   if(!order||!order.id)throw new Error("Invalid guest order response");
+
+   if(!order||!order.id){
+    throw new Error("Invalid guest order response");
+   }
+
    return order;
+
   }catch(e){
    console.error("Guest tracking error:",e);
    return null;
   }
  }));
+
  const valid=results.filter(Boolean);
+
  return valid.length
-  ?'<h3 style="font-size:14px;margin:20px 0 12px">Guest Order Tracking</h3>'+valid.map(o=>orderCard(o,true)).join("")
+  ?'<h3 style="font-size:14px;margin:20px 0 12px">Guest Order Tracking</h3>'+
+   valid.map(o=>orderCard(o,true)).join("")
   :'<div class="empty">Unable to retrieve your saved guest orders. Please refresh or check your connection.</div>';
 }
 
 /* CUSTOMER AND GUEST ORDER LIST */
 async function loadOrders(){
- if(ordersLoading)return;
+ if(ordersLoading){
+  ordersRefreshQueued=true;
+  return;
+ }
+
  ordersLoading=true;
+
  try{
   let accountHtml="";
+
   if(customerToken){
-   const {data,error}=await db.rpc("customer_get_my_orders",{p_token:customerToken});
-   if(error)accountHtml='<div class="empty">Unable to load account orders. Please login again.</div>';
-   else{
+   const {data,error}=await db.rpc("customer_get_my_orders",{
+    p_token:customerToken
+   });
+
+   if(error){
+    accountHtml='<div class="empty">Unable to load account orders. Please login again.</div>';
+   }else{
     lastOrders=data?.orders||[];
+
     accountHtml=lastOrders.length
-     ?'<h3 style="font-size:14px;margin:20px 0 12px">Account Order History</h3>'+lastOrders.slice().reverse().map(o=>orderCard(o,false)).join("")
+     ?'<h3 style="font-size:14px;margin:20px 0 12px">Account Order History</h3>'+
+      lastOrders.slice().reverse().map(o=>orderCard(o,false)).join("")
      :'<div class="empty">No account orders yet. Start ordering your favorite food!</div>';
    }
   }
+
   const guestHtml=await loadGuestOrders();
-  $("ordersList").innerHTML=(accountHtml||"")+(guestHtml||"")||'<div class="empty">No orders yet. You can place an order without creating an account.</div>';
+
+  $("ordersList").innerHTML=
+   (accountHtml||"")+(guestHtml||"")||
+   '<div class="empty">No orders yet. You can place an order without creating an account.</div>';
+
  }catch(e){
   console.error("Order loading error:",e);
   $("ordersList").innerHTML='<div class="empty">Unable to load orders. Please try again.</div>';
+
  }finally{
   ordersLoading=false;
+
+  if(ordersRefreshQueued){
+   ordersRefreshQueued=false;
+
+   // Ulitin pagkatapos matapos ang kasalukuyang request.
+   Promise.resolve().then(()=>loadOrders());
+  }
  }
 }
-function startOrderPolling(){
- if(orderPoller)clearInterval(orderPoller);
- orderPoller=setInterval(()=>loadOrders(),15000);
-}
 
-/* DIGITAL RECEIPT — FIXED */
+/* DIGITAL RECEIPT */
 function openReceipt(orderId,type){
  if(type==="guest"){
-  const saved=readGuestOrders().find(x=>String(x.orderId)===String(orderId));
+  const saved=readGuestOrders().find(
+   x=>String(x.orderId)===String(orderId)
+  );
+
   if(!saved||!saved.trackingToken){
    alert("Guest tracking details are not available on this device.");
    return;
@@ -401,7 +956,6 @@ function openReceipt(orderId,type){
     return;
    }
 
-   // The RPC response contains the actual order inside data.order.
    const guestOrder=data.order??data;
 
    if(!guestOrder||!guestOrder.id){
@@ -414,19 +968,27 @@ function openReceipt(orderId,type){
     guestOrder.name||saved.name||"Guest Customer",
     guestOrder.phone||saved.phone||""
    );
+
   }).catch(error=>{
    console.error("Guest receipt request failed:",error);
    alert("Unable to load this receipt. Please try again.");
   });
+
   return;
  }
 
  const order=lastOrders.find(o=>String(o.id)===String(orderId));
+
  if(!order){
   alert("Receipt not found. Please refresh My Orders.");
   return;
  }
- buildReceipt(order,customer?.name||"Customer",customer?.phone||"");
+
+ buildReceipt(
+  order,
+  customer?.name||"Customer",
+  customer?.phone||""
+ );
 }
 
 function buildReceipt(order,name,phone){
@@ -436,10 +998,17 @@ function buildReceipt(order,name,phone){
  }
 
  const items=Array.isArray(order.items)?order.items:[];
+
  const itemRows=items.map(i=>{
   const qty=Number(i.qty||i.quantity||0);
   const price=Number(i.price||i.unit_price||0);
-  return `<div class="receipt-line"><span>${esc(i.name||i.item_name)} × ${qty}</span><span>${peso(price*qty)}</span></div>`;
+
+  return `
+   <div class="receipt-line">
+    <span>${esc(i.name||i.item_name)} × ${qty}</span>
+    <span>${peso(price*qty)}</span>
+   </div>
+  `;
  }).join("");
 
  const orderIdValue=order.id||order.orderId||"";
@@ -449,48 +1018,66 @@ function buildReceipt(order,name,phone){
  const orderNote=order.note||order.notes||"";
 
  $("receiptContent").innerHTML=`
- <h3>CANTEEN HUB MPLACE</h3>
- <div class="receipt-center">CUSTOMER DIGITAL RECEIPT</div>
- <hr>
- <div>Order: ${esc(String(orderIdValue).toUpperCase())}</div>
- <div>Date: ${esc(orderDate)}</div>
- <div>Customer: ${esc(name||order.name||"Customer")}</div>
- <div>Phone: ${esc(phone||order.phone||"")}</div>
- <div>Status: COMPLETED</div>
- <hr>
- <div style="font-weight:900">ORDER ITEMS</div>
- <div class="receipt-items">${itemRows||"No order items found."}</div>
- <hr>
- <div class="receipt-line"><strong>TOTAL</strong><strong>${peso(orderTotal)}</strong></div>
- <div>Payment: ${esc(orderPayment)}</div>
- ${orderNote?`<div>Note: ${esc(orderNote)}</div>`:""}
- <hr>
- <div class="receipt-center">Thank you for ordering!</div>
- <div class="receipt-center">Canteen Hub Mplace</div>`;
+  <h3>CANTEEN HUB MPLACE</h3>
+  <div class="receipt-center">CUSTOMER DIGITAL RECEIPT</div>
+  <hr>
+  <div>Order: ${esc(String(orderIdValue).toUpperCase())}</div>
+  <div>Date: ${esc(orderDate)}</div>
+  <div>Customer: ${esc(name||order.name||"Customer")}</div>
+  <div>Phone: ${esc(phone||order.phone||"")}</div>
+  <div>Status: COMPLETED</div>
+  <hr>
+  <div style="font-weight:900">ORDER ITEMS</div>
+  <div class="receipt-items">${itemRows||"No order items found."}</div>
+  <hr>
+  <div class="receipt-line">
+   <strong>TOTAL</strong>
+   <strong>${peso(orderTotal)}</strong>
+  </div>
+  <div>Payment: ${esc(orderPayment)}</div>
+  ${orderNote?`<div>Note: ${esc(orderNote)}</div>`:""}
+  <hr>
+  <div class="receipt-center">Thank you for ordering!</div>
+  <div class="receipt-center">Canteen Hub Mplace</div>
+ `;
 
  openModal("receiptModal");
 }
 
 $("printCustomerReceipt").addEventListener("click",()=>window.print());
-$("viewOrderBtn").addEventListener("click",()=>{closeModal("successModal");setPanel("ordersPanel")});
+
+$("viewOrderBtn").addEventListener("click",()=>{
+ closeModal("successModal");
+ setPanel("ordersPanel");
+});
 
 /* START */
 async function init(){
  try{
   guestOrders=readGuestOrders();
+
   await restoreCustomer();
-  await Promise.all([loadCategories(),loadMenu()]);
+
+  await Promise.all([
+   loadCategories(),
+   loadMenu()
+  ]);
+
   renderCart();
   renderAccount();
+
   setupMenuRealtime();
 
-  // Automatic refresh for BOTH guest and logged-in customers
-  startOrderPolling();
+  // Subscribe sa lahat ng saved guest orders.
+  setupGuestOrderRealtime();
+
+  // Initial load lang. Wala nang 15-second polling.
   await loadOrders();
 
  }catch(e){
   console.error("Website initialization error:",e);
-  $("menuGrid").innerHTML='<div class="empty">Unable to start the website. Please refresh.</div>';
+  $("menuGrid").innerHTML=
+   '<div class="empty">Unable to start the website. Please refresh.</div>';
  }
 }
 
