@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -55,7 +56,6 @@ input,textarea,select{border:1px solid var(--b);border-radius:11px;padding:13px;
 <nav class="bottom-nav"><button class="nav-btn active" data-panel="homePanel">⌂ Home</button><button class="nav-btn" data-panel="ordersPanel">▤ Orders</button><button class="nav-btn" data-panel="accountPanel">◎ Account</button></nav>
 <footer>Canteen Hub Mplace · Online Food Ordering</footer>
 
-<!-- LOGIN / REGISTER -->
 <div class="overlay" id="authModal"><div class="modal"><button class="modal-close" onclick="closeModal('authModal')">✕</button><h2 id="authTitle">Customer Login</h2><p id="authSubtitle">Login to view your account and order history.</p><div id="authNotice" class="notice"></div>
  <div id="registerNameWrap" style="display:none"><label class="field-label">FULL NAME</label><input id="registerName" placeholder="Enter your full name"></div>
  <label class="field-label">PHONE NUMBER</label><input id="authPhone" type="tel" placeholder="09XXXXXXXXX">
@@ -64,7 +64,6 @@ input,textarea,select{border:1px solid var(--b);border-radius:11px;padding:13px;
  <button class="btn primary full" id="authSubmit" style="margin-top:17px">Login</button><div id="authSwitch" style="text-align:center;margin-top:15px;font-size:11px">No account yet? <button class="link" onclick="openAuth('register')">Create Account</button></div>
 </div></div>
 
-<!-- CART AND GUEST DETAILS -->
 <div class="overlay" id="cartModal"><div class="modal"><button class="modal-close" onclick="closeModal('cartModal')">✕</button><h2>Your Shopping Cart</h2><p>Review your items before checkout.</p><div id="cartNotice" class="notice"></div>
  <div class="cart-list" id="cartList"><div class="empty">Your cart is empty.</div></div><div class="total-line"><span>Total</span><strong id="cartTotal">₱0.00</strong></div>
  <div id="guestFields"><div style="background:#eaf7f0;color:#10583c;padding:11px;border-radius:10px;font-size:11px;margin-top:10px">👋 Checking out as a guest. No account is required.</div>
@@ -77,10 +76,8 @@ input,textarea,select{border:1px solid var(--b);border-radius:11px;padding:13px;
  <p style="text-align:center">Already have an account? <button class="link" onclick="closeModal('cartModal');openAuth('login')">Login here</button></p>
 </div></div>
 
-<!-- ORDER SUCCESS -->
 <div class="overlay" id="successModal"><div class="modal" style="text-align:center"><div style="font-size:48px">🎉</div><h2>Order Placed!</h2><p id="successMessage">Your order has been sent to Canteen Hub.</p><div id="successOrderId" style="font-size:11px;color:var(--g);font-weight:900;margin:15px 0"></div><button class="btn primary full" id="viewOrderBtn">Track My Order</button><button class="btn secondary full" style="margin-top:8px" onclick="closeModal('successModal')">Continue Shopping</button></div></div>
 
-<!-- RECEIPT -->
 <div class="overlay" id="receiptModal"><div class="modal"><button class="modal-close" onclick="closeModal('receiptModal')">✕</button><h2>Digital Receipt</h2><p>Your completed Canteen Hub order receipt.</p><div id="receiptContent" class="receipt-paper"></div><div class="receipt-actions"><button class="btn secondary" onclick="closeModal('receiptModal')">Close</button><button class="btn primary" id="printCustomerReceipt">Print Receipt</button></div></div></div>
 
 <script>
@@ -309,53 +306,35 @@ function orderCard(o,isGuest=false){
  </article>`;
 }
 
-
 /* GUEST ORDER TRACKING */
 async function loadGuestOrders(){
-  guestOrders = readGuestOrders();
-
-  if(!guestOrders.length) return "";
-
-  const results = await Promise.all(
-    guestOrders.map(async g => {
-      try {
-        const { data, error } = await db.rpc(
-          "guest_get_order",
-          {
-            p_order_id: g.orderId,
-            p_tracking_token: g.trackingToken
-          }
-        );
-
-        if(error) throw error;
-
-        // Supabase returns { order: {...} }
-        const order = data?.order ?? data;
-
-        if(!order || !order.id) {
-          throw new Error("Invalid guest order response");
-        }
-
-        return order;
-
-      } catch(e) {
-        console.error("Guest tracking error:", e);
-        return null;
-      }
-    })
-  );
-
-  const valid = results.filter(Boolean);
-
-  return valid.length
-    ? '<h3 style="font-size:14px;margin:20px 0 12px">Guest Order Tracking</h3>' +
-      valid.map(o => orderCard(o, true)).join("")
-    : '<div class="empty">Unable to retrieve your saved guest orders. Please refresh or check your connection.</div>';
+ guestOrders=readGuestOrders();
+ if(!guestOrders.length)return "";
+ const results=await Promise.all(guestOrders.map(async g=>{
+  try{
+   const {data,error}=await db.rpc("guest_get_order",{
+    p_order_id:g.orderId,
+    p_tracking_token:g.trackingToken
+   });
+   if(error)throw error;
+   const order=data?.order??data;
+   if(!order||!order.id)throw new Error("Invalid guest order response");
+   return order;
+  }catch(e){
+   console.error("Guest tracking error:",e);
+   return null;
+  }
+ }));
+ const valid=results.filter(Boolean);
+ return valid.length
+  ?'<h3 style="font-size:14px;margin:20px 0 12px">Guest Order Tracking</h3>'+valid.map(o=>orderCard(o,true)).join("")
+  :'<div class="empty">Unable to retrieve your saved guest orders. Please refresh or check your connection.</div>';
 }
 
 /* CUSTOMER AND GUEST ORDER LIST */
 async function loadOrders(){
- if(ordersLoading)return;ordersLoading=true;
+ if(ordersLoading)return;
+ ordersLoading=true;
  try{
   let accountHtml="";
   if(customerToken){
@@ -363,42 +342,114 @@ async function loadOrders(){
    if(error)accountHtml='<div class="empty">Unable to load account orders. Please login again.</div>';
    else{
     lastOrders=data?.orders||[];
-    accountHtml=lastOrders.length?'<h3 style="font-size:14px;margin:20px 0 12px">Account Order History</h3>'+lastOrders.slice().reverse().map(o=>orderCard(o,false)).join(""):'<div class="empty">No account orders yet. Start ordering your favorite food!</div>';
+    accountHtml=lastOrders.length
+     ?'<h3 style="font-size:14px;margin:20px 0 12px">Account Order History</h3>'+lastOrders.slice().reverse().map(o=>orderCard(o,false)).join("")
+     :'<div class="empty">No account orders yet. Start ordering your favorite food!</div>';
    }
   }
   const guestHtml=await loadGuestOrders();
   $("ordersList").innerHTML=(accountHtml||"")+(guestHtml||"")||'<div class="empty">No orders yet. You can place an order without creating an account.</div>';
- }catch(e){console.error("Order loading error:",e);$("ordersList").innerHTML='<div class="empty">Unable to load orders. Please try again.</div>'}
- finally{ordersLoading=false}
+ }catch(e){
+  console.error("Order loading error:",e);
+  $("ordersList").innerHTML='<div class="empty">Unable to load orders. Please try again.</div>';
+ }finally{
+  ordersLoading=false;
+ }
 }
 function startOrderPolling(){
  if(orderPoller)clearInterval(orderPoller);
  orderPoller=setInterval(()=>loadOrders(),15000);
 }
 
-/* DIGITAL RECEIPT */
+/* DIGITAL RECEIPT — FIXED */
 function openReceipt(orderId,type){
- let order;
  if(type==="guest"){
-  // Guest order is fetched securely using the locally saved tracking token.
   const saved=readGuestOrders().find(x=>String(x.orderId)===String(orderId));
-  if(!saved){alert("Guest tracking details are not available on this device.");return}
-  db.rpc("guest_get_order",{p_order_id:saved.orderId,p_tracking_token:saved.trackingToken}).then(({data,error})=>{
-   if(error||!data){alert("Unable to load this receipt.");return}
-   buildReceipt(data,saved.name,saved.phone);
+  if(!saved||!saved.trackingToken){
+   alert("Guest tracking details are not available on this device.");
+   return;
+  }
+
+  db.rpc("guest_get_order",{
+   p_order_id:saved.orderId,
+   p_tracking_token:saved.trackingToken
+  }).then(({data,error})=>{
+   if(error||!data){
+    console.error("Guest receipt error:",error);
+    alert("Unable to load this receipt. Please try again.");
+    return;
+   }
+
+   // The RPC response contains the actual order inside data.order.
+   const guestOrder=data.order??data;
+
+   if(!guestOrder||!guestOrder.id){
+    alert("Invalid receipt information.");
+    return;
+   }
+
+   buildReceipt(
+    guestOrder,
+    guestOrder.name||saved.name||"Guest Customer",
+    guestOrder.phone||saved.phone||""
+   );
+  }).catch(error=>{
+   console.error("Guest receipt request failed:",error);
+   alert("Unable to load this receipt. Please try again.");
   });
   return;
  }
- order=lastOrders.find(o=>String(o.id)===String(orderId));
- if(!order){alert("Receipt not found. Please refresh My Orders.");return}
+
+ const order=lastOrders.find(o=>String(o.id)===String(orderId));
+ if(!order){
+  alert("Receipt not found. Please refresh My Orders.");
+  return;
+ }
  buildReceipt(order,customer?.name||"Customer",customer?.phone||"");
 }
+
 function buildReceipt(order,name,phone){
- if(order.status!=="Completed"){alert("Your digital receipt will be available when the order is Completed.");return}
- const itemRows=(order.items||[]).map(i=>`<div class="receipt-line"><span>${esc(i.name)} × ${esc(i.qty)}</span><span>${peso(Number(i.price)*Number(i.qty))}</span></div>`).join("");
- $("receiptContent").innerHTML=`<h3>CANTEEN HUB MPLACE</h3><div class="receipt-center">CUSTOMER DIGITAL RECEIPT</div><hr><div>Order: ${esc(String(order.id||order.orderId).toUpperCase())}</div><div>Date: ${esc(order.date||"")}</div><div>Customer: ${esc(name)}</div><div>Phone: ${esc(phone)}</div><div>Status: ${esc(order.status)}</div><hr><div style="font-weight:900">ORDER ITEMS</div><div class="receipt-items">${itemRows}</div><hr><div class="receipt-line"><strong>TOTAL</strong><strong>${peso(order.total)}</strong></div><div>Payment: ${esc(order.payment||"")}</div>${order.note?`<div>Note: ${esc(order.note)}</div>`:""}<hr><div class="receipt-center">Thank you for ordering!</div><div class="receipt-center">Canteen Hub Mplace</div>`;
+ if(String(order.status||"").toLowerCase()!=="completed"){
+  alert("Your digital receipt will be available when the order is Completed.");
+  return;
+ }
+
+ const items=Array.isArray(order.items)?order.items:[];
+ const itemRows=items.map(i=>{
+  const qty=Number(i.qty||i.quantity||0);
+  const price=Number(i.price||i.unit_price||0);
+  return `<div class="receipt-line"><span>${esc(i.name||i.item_name)} × ${qty}</span><span>${peso(price*qty)}</span></div>`;
+ }).join("");
+
+ const orderIdValue=order.id||order.orderId||"";
+ const orderDate=order.date||order.created_at||"";
+ const orderTotal=order.total??order.total_amount??0;
+ const orderPayment=order.payment||order.payment_method||"";
+ const orderNote=order.note||order.notes||"";
+
+ $("receiptContent").innerHTML=`
+ <h3>CANTEEN HUB MPLACE</h3>
+ <div class="receipt-center">CUSTOMER DIGITAL RECEIPT</div>
+ <hr>
+ <div>Order: ${esc(String(orderIdValue).toUpperCase())}</div>
+ <div>Date: ${esc(orderDate)}</div>
+ <div>Customer: ${esc(name||order.name||"Customer")}</div>
+ <div>Phone: ${esc(phone||order.phone||"")}</div>
+ <div>Status: COMPLETED</div>
+ <hr>
+ <div style="font-weight:900">ORDER ITEMS</div>
+ <div class="receipt-items">${itemRows||"No order items found."}</div>
+ <hr>
+ <div class="receipt-line"><strong>TOTAL</strong><strong>${peso(orderTotal)}</strong></div>
+ <div>Payment: ${esc(orderPayment)}</div>
+ ${orderNote?`<div>Note: ${esc(orderNote)}</div>`:""}
+ <hr>
+ <div class="receipt-center">Thank you for ordering!</div>
+ <div class="receipt-center">Canteen Hub Mplace</div>`;
+
  openModal("receiptModal");
 }
+
 $("printCustomerReceipt").addEventListener("click",()=>window.print());
 $("viewOrderBtn").addEventListener("click",()=>{closeModal("successModal");setPanel("ordersPanel")});
 
@@ -408,10 +459,16 @@ async function init(){
   guestOrders=readGuestOrders();
   await restoreCustomer();
   await Promise.all([loadCategories(),loadMenu()]);
-  renderCart();renderAccount();setupMenuRealtime();
+  renderCart();
+  renderAccount();
+  setupMenuRealtime();
   if(customerToken)loadOrders();
- }catch(e){console.error("Website initialization error:",e);$("menuGrid").innerHTML='<div class="empty">Unable to start the website. Please refresh.</div>'}
+ }catch(e){
+  console.error("Website initialization error:",e);
+  $("menuGrid").innerHTML='<div class="empty">Unable to start the website. Please refresh.</div>';
+ }
 }
+
 window.addToCart=addToCart;
 window.changeCartQty=changeCartQty;
 window.openAuth=openAuth;
@@ -419,6 +476,7 @@ window.closeModal=closeModal;
 window.setPanel=setPanel;
 window.logoutCustomer=logoutCustomer;
 window.openReceipt=openReceipt;
+
 init();
 </script>
 </body>
