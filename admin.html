@@ -380,15 +380,49 @@ await Promise.all([loadOrders(),loadMenu(),loadCategories(),loadStaff()]);
 }
 
 async function loadOrders(){
-const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(500);
-if(error){notice("Orders could not be loaded: "+error.message,true);return;}
+const {data,error}=await db.from("orders")
+.select("*")
+.order("created_at",{ascending:false})
+.limit(500);
+
+if(error){
+notice("Orders could not be loaded: "+error.message,true);
+return;
+}
+
 allOrders=data||[];
 renderOrders();
 renderRecent();
-const today=new Date();today.setHours(0,0,0,0);
-const todays=allOrders.filter(o=>new Date(o.created_at)>=today);
-const completed=todays.filter(o=>o.status==="Completed");
-document.getElementById("todaySales").textContent=money(completed.reduce((s,o)=>s+Number(o.total||0),0));
+
+const today=new Date();
+const start=new Date(today);
+start.setHours(0,0,0,0);
+
+const end=new Date(today);
+end.setHours(23,59,59,999);
+
+const {data:salesRows,error:salesError}=await db.rpc("pos_sales_report",{
+p_start:start.toISOString(),
+p_end:end.toISOString()
+});
+
+if(salesError){
+notice("Today's sales report failed: "+salesError.message,true);
+document.getElementById("todaySales").textContent="Error";
+return;
+}
+
+const rows=Array.isArray(salesRows)?salesRows:[];
+const total=rows.reduce((sum,row)=>
+sum+Number(row.total??row.sales??row.total_sales??row.amount??0),0);
+
+document.getElementById("todaySales").textContent=money(total);
+
+const todays=allOrders.filter(o=>{
+const date=new Date(o.created_at);
+return date>=start&&date<=end;
+});
+
 document.getElementById("todayOrders").textContent=todays.length;
 }
 
@@ -438,14 +472,19 @@ function renderMenu(){
 const q=(document.getElementById("menuSearch")?.value||"").toLowerCase();
 const canteen=document.getElementById("canteenFilter")?.value||"";
 const rows=allMenu.filter(m=>(!q||String(m.name||"").toLowerCase().includes(q))&&(!canteen||m.canteen===canteen));
+
 document.getElementById("menuTable").innerHTML=rows.length?rows.map(m=>{
-const image=m.image||m.image_url||"";
+const image=m.image_url||m.image||"";
 const category=m.category||m.category_name||"—";
-const stock=m.stock_quantity??m.stock??0;
+const stock=m.stock_qty??0;
+
 return `<tr>
 <td>${image?`<img class="food-thumb" src="${safe(image)}" alt="">`:"🍱"}</td>
-<td><strong>${safe(m.name)}</strong></td><td>${safe(m.canteen||"—")}</td>
-<td>${safe(category)}</td><td>${money(m.price)}</td><td>${m.track_stock?Number(stock):"—"}</td>
+<td><strong>${safe(m.name)}</strong></td>
+<td>${safe(m.canteen||"—")}</td>
+<td>${safe(category)}</td>
+<td>${money(m.price)}</td>
+<td>${m.track_stock?Number(stock):"—"}</td>
 <td><span class="status ${m.available?"Ready":"Cancelled"}">${m.available?"Available":"Unavailable"}</span></td>
 <td><div class="menu-actions">
 <button class="btn secondary" onclick="editMenu('${safe(m.id)}')">Edit</button>
@@ -530,7 +569,7 @@ document.getElementById("itemDescription").value=item.description||"";
 document.getElementById("itemPrice").value=item.price||0;
 document.getElementById("itemAvailable").checked=!!item.available;
 document.getElementById("itemTrackStock").checked=!!item.track_stock;
-document.getElementById("itemStock").value=item.stock_quantity??item.stock??0;
+document.getElementById("itemStock").value=item.stock_qty??0;
 document.getElementById("itemImage").value=item.image||item.image_url||"";
 const image=item.image||item.image_url||"";
 if(image){document.getElementById("itemImagePreview").src=image;document.getElementById("itemImagePreview").style.display="block";}
@@ -571,10 +610,10 @@ canteen:document.getElementById("itemCanteen").value,
 category:document.getElementById("itemCategory").value,
 description:document.getElementById("itemDescription").value.trim(),
 price:Number(document.getElementById("itemPrice").value),
-image,
+image_url:image,
 available:document.getElementById("itemAvailable").checked,
 track_stock:document.getElementById("itemTrackStock").checked,
-stock_quantity:Number(document.getElementById("itemStock").value||0)
+stock_qty:Number(document.getElementById("itemStock").value||0)
 };
 if(!item.name||!item.category||!Number.isFinite(item.price)||item.price<0){notice("Please complete the required menu fields.",true);return;}
 const id=document.getElementById("itemId").value;
