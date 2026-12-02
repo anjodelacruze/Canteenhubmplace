@@ -395,33 +395,13 @@ renderOrders();
 renderRecent();
 
 const today=new Date();
-const start=new Date(today);
-start.setHours(0,0,0,0);
+today.setHours(0,0,0,0);
 
-const end=new Date(today);
-end.setHours(23,59,59,999);
+const todays=allOrders.filter(o=>new Date(o.created_at)>=today);
+const completed=todays.filter(o=>o.status==="Completed");
 
-const {data:salesRows,error:salesError}=await db.rpc("pos_sales_report",{
-p_start:start.toISOString(),
-p_end:end.toISOString()
-});
-
-if(salesError){
-notice("Today's sales report failed: "+salesError.message,true);
-document.getElementById("todaySales").textContent="Error";
-return;
-}
-
-const rows=Array.isArray(salesRows)?salesRows:[];
-const total=rows.reduce((sum,row)=>
-sum+Number(row.total??row.sales??row.total_sales??row.amount??0),0);
-
-document.getElementById("todaySales").textContent=money(total);
-
-const todays=allOrders.filter(o=>{
-const date=new Date(o.created_at);
-return date>=start&&date<=end;
-});
+document.getElementById("todaySales").textContent=
+money(completed.reduce((s,o)=>s+Number(o.total||0),0));
 
 document.getElementById("todayOrders").textContent=todays.length;
 }
