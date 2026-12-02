@@ -4,90 +4,1020 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10583c">
-<title>Canteen Hub POS</title>
+<title>Canteen Hub Mplace | Order Online</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--green:#168456;--dark:#10583c;--light:#eaf7f0;--bg:#f3f7f5;--white:#fff;--text:#18352a;--muted:#78877f;--border:#e5ece8;--red:#d94747;--amber:#fff4dd}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}header{height:65px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:10}.brand{display:flex;align-items:center;gap:11px}.logo{height:39px;width:39px;border-radius:12px;background:#ffffff25;display:grid;place-items:center;font-weight:900}.brand h2{font-size:15px;margin:0}.brand small{font-size:10px;opacity:.75}.header-actions{display:flex;align-items:center;gap:9px}.staff-label{font-size:11px;background:#ffffff20;padding:8px 11px;border-radius:30px}.header-btn{background:transparent;border:1px solid #ffffff65;color:#fff;padding:8px 11px;border-radius:9px;font-size:11px;font-weight:700}main{max-width:1450px;margin:auto;padding:18px}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}.topline h1{font-size:23px;margin:0}.topline p{font-size:12px;color:var(--muted);margin:5px 0 0}.session-box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 13px;display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;border-radius:50%;background:#d5a13b}.dot.open{background:#1b9b61}.session-box strong{font-size:11px}.session-box small{display:block;color:var(--muted);font-size:10px}.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:750;font-size:12px}.primary{background:var(--green);color:#fff}.secondary{background:var(--light);color:var(--dark)}.darkbtn{background:var(--dark);color:#fff}.danger{background:#ffeded;color:#b82d2d}.btn:disabled{opacity:.5;cursor:not-allowed}.notice{display:none;padding:11px 13px;border-radius:9px;margin-bottom:13px;font-size:12px}.notice.show{display:block}.notice.error{background:#ffeded;color:#a52d2d}.notice.success{background:#e7f7ed;color:#176c43}.panel{background:#fff;border:1px solid var(--border);border-radius:15px;margin-bottom:16px;overflow:hidden}.panel-head{padding:15px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.panel-head h2{font-size:16px;margin:0}.panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.panel-body{padding:15px 17px}.two-panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px}.stat{background:#f5faf7;border:1px solid var(--border);border-radius:10px;padding:11px}.stat small{display:block;color:var(--muted);font-size:9px;font-weight:800;text-transform:uppercase}.stat strong{display:block;color:var(--green);font-size:17px;margin-top:5px}.field-label{font-size:10px;color:var(--muted);font-weight:800;display:block;margin:10px 0 6px}input,select,textarea{border:1px solid var(--border);border-radius:9px;padding:11px 12px;background:#fff;color:var(--text);font-size:12px;min-width:0;width:100%}textarea{min-height:65px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.form-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.form-actions .btn{flex:1}.balance-card{background:linear-gradient(135deg,#10583c,#168456);color:#fff;padding:16px;border-radius:13px;margin-bottom:12px}.balance-card small{font-size:10px;opacity:.8;font-weight:800}.balance-card strong{display:block;font-size:29px;margin-top:5px}.balance-card p{font-size:10px;opacity:.8;margin:5px 0 0}.history{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}.history h3{font-size:12px;margin:0 0 8px}.history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f3f1;font-size:10px}.history-row:last-child{border-bottom:0}.history-row strong{font-size:11px}.positive{color:#168456}.negative{color:#c33}.muted{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:12px}.online-count{background:#ffeded;color:#b82d2d;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:950;white-space:nowrap}.online-count.zero{background:var(--light);color:var(--dark)}.online-actions{display:flex;gap:7px;align-items:center}.online-filter{width:auto;padding:8px;font-size:10px}.online-order-card{border-bottom:1px solid var(--border);padding:13px 16px}.online-order-top{display:flex;justify-content:space-between;gap:10px}.online-order-info strong{font-size:12px}.online-order-info small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.status-pill{font-size:9px;font-weight:900;padding:6px 9px;border-radius:30px;white-space:nowrap;background:#f1f3f2;color:#52635a;height:max-content}.status-pending{background:#fff2d9;color:#9a6100}.status-confirmed{background:#e8f1ff;color:#285b9c}.status-preparing{background:#eee9ff;color:#6342a4}.status-ready{background:#e2f7ec;color:#167246}.status-completed{background:#e7f4ed;color:#176c43}.status-cancelled{background:#ffeded;color:#b82d2d}.online-order-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px}.online-row-total{font-size:12px;font-weight:900;color:var(--green)}.online-status-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:11px}.online-status-btn{border:1px solid var(--border);background:#f7faf8;color:#52635a;border-radius:8px;padding:9px 3px;font-size:9px;font-weight:900}.online-status-btn.active{background:var(--green);color:#fff;border-color:var(--green)}.online-status-btn:disabled{opacity:.5}.online-extra-actions{display:flex;gap:7px;margin-top:8px}.online-extra-actions button{flex:1;padding:8px;font-size:10px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 365px;gap:17px;align-items:start}.toolbar{display:flex;gap:9px;margin-bottom:13px;flex-wrap:wrap}.search{flex:1;min-width:170px}.toolbar select{width:145px}.categories{display:flex;gap:7px;overflow:auto;padding:1px 0 12px}.cat{border:1px solid var(--border);background:#fff;color:#61736a;border-radius:30px;padding:8px 13px;font-size:11px;font-weight:750;white-space:nowrap;flex-shrink:0}.cat.active{background:var(--green);color:#fff;border-color:var(--green)}.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.item{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;min-width:0}.item-img{height:125px;background:#eaf7f0;display:grid;place-items:center;overflow:hidden}.item-img img{width:110px;height:110px;border-radius:50%;object-fit:contain;background:#fff;padding:5px;border:3px solid #d2ebdc}.item-placeholder{font-size:35px}.item-body{padding:12px}.item-name{font-weight:800;font-size:13px;line-height:1.3;min-height:33px}.item-meta{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:9px 0}.price{font-weight:900;color:var(--green);font-size:15px}.stock{font-size:9px;color:var(--muted)}.add-btn{width:100%;background:var(--light);color:var(--dark);border:0;border-radius:8px;padding:9px;font-size:11px;font-weight:850}.add-btn:disabled{opacity:.4}.right{background:#fff;border:1px solid var(--border);border-radius:15px;position:sticky;top:82px;overflow:hidden}.cart-head{padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}.cart-head h2{font-size:16px;margin:0}.cart-count{background:var(--light);color:var(--dark);padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}.cart-items{padding:10px 15px;max-height:280px;overflow:auto}.cart-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid var(--border)}.cart-name{font-size:12px;font-weight:800}.cart-price{font-size:11px;color:var(--muted);margin-top:4px}.qty{display:flex;align-items:center;gap:8px}.qty button{width:26px;height:26px;border:0;border-radius:7px;background:var(--light);color:var(--dark);font-weight:900}.qty span{font-size:12px;font-weight:800;min-width:12px;text-align:center}.cart-summary{border-top:1px solid var(--border);padding:15px}.payment-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pay-option{border:1px solid var(--border);border-radius:9px;padding:10px;background:#fff;font-size:11px;font-weight:800}.pay-option.active{border-color:var(--green);background:var(--light);color:var(--dark)}.total-line{display:flex;justify-content:space-between;align-items:center;margin-top:15px}.total-line span{font-size:12px;color:var(--muted)}.total-line strong{font-size:23px;color:var(--green)}.change-line{display:flex;justify-content:space-between;font-size:12px;padding:10px 0;color:var(--muted)}.checkout{width:100%;padding:14px;font-size:13px;margin-top:8px}.full{width:100%}.overlay{position:fixed;inset:0;background:#10251dcc;z-index:30;display:none;align-items:center;justify-content:center;padding:15px}.overlay.show{display:flex}.modal{background:#fff;border-radius:16px;padding:21px;width:100%;max-width:420px;max-height:90vh;overflow:auto}.modal h2{font-size:18px;margin:0 0 7px}.modal p{font-size:12px;color:var(--muted);line-height:1.5}.modal-actions{display:flex;gap:8px;margin-top:16px}.modal-actions button{flex:1}.receipt{font-family:monospace;font-size:12px;line-height:1.65;border:1px dashed #bbb;padding:15px;margin-top:12px}.receipt h3{text-align:center;margin:0}.receipt .center{text-align:center}.receipt-row{display:flex;justify-content:space-between;gap:8px}.online-detail{max-width:520px}.online-items{border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);margin-top:14px;padding:10px 0}.online-item{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:11px}.online-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.online-total strong{font-size:21px;color:var(--green)}footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
-@media(max-width:900px){main{padding:13px}.layout{grid-template-columns:1fr}.right{position:static}.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item-img{height:112px}.item-img img{width:98px;height:98px}.cart-items{max-height:230px}.two-panels{grid-template-columns:1fr}}
-@media(max-width:560px){header{padding:0 12px}.brand h2{font-size:13px}.staff-label{font-size:9px}.header-btn{font-size:10px;padding:8px}.topline h1{font-size:21px}.online-status-actions{gap:4px}.online-status-btn{font-size:8px;padding:10px 2px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:14px}.panel-head,.panel-body{padding:13px}.online-order-card{padding:12px}.form-grid{gap:7px}}
-@media print{body *{visibility:hidden!important}#receiptContent,#receiptContent *{visibility:visible!important}#receiptContent{position:absolute;left:0;top:0;width:100%;border:0}.overlay{position:static;background:#fff;display:block;padding:0}.modal{max-width:none;padding:0}.modal-actions{display:none}}
+:root{--g:#168456;--d:#10583c;--l:#eaf7f0;--bg:#f5f8f6;--w:#fff;--t:#19372b;--m:#829087;--b:#e5ece8;--r:#d94747}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(15px);border-bottom:1px solid var(--b);padding:11px max(15px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--d);color:white;display:grid;place-items:center;font-weight:950}
+.brand h2{font-size:15px;margin:0;color:var(--d)}
+.brand small{font-size:10px;color:var(--m)}
+.actions{display:flex;gap:7px;align-items:center}
+.btn{border:0;border-radius:10px;padding:11px 15px;font-size:12px;font-weight:800}
+.primary{background:var(--g);color:white}
+.secondary{background:var(--l);color:var(--d)}
+.outline{background:white;border:1px solid var(--b);color:var(--d)}
+.danger{background:#ffeded;color:#b52c2c}
+main{max-width:1200px;margin:auto;padding:22px 18px 110px}
+.hero{background:linear-gradient(120deg,#10583c,#168456);border-radius:22px;padding:34px;color:white;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:210px;overflow:hidden}
+.hero-content{max-width:560px}
+.tag{font-size:10px;letter-spacing:2px;font-weight:900;color:#b9f2d2}
+.hero h1{font-size:clamp(27px,5vw,43px);line-height:1.1;margin:12px 0}
+.hero p{font-size:13px;line-height:1.7;color:#e0f5e9;max-width:430px}
+.hero-art{font-size:85px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 15px}
+.section-head h2{font-size:20px;margin:0}
+.section-head p{font-size:11px;color:var(--m);margin:5px 0 0}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.toolbar input{flex:1;min-width:170px}
+input,textarea,select{border:1px solid var(--b);border-radius:10px;padding:12px;background:white;color:var(--t);font-size:12px;min-width:0;width:100%}
+.categories{display:flex;gap:9px;overflow:auto;padding:5px 0 17px;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;border:1px solid var(--b);background:white;color:#66776e;border-radius:30px;padding:10px 15px;font-size:11px;font-weight:800;transition:.2s}
+.cat.active{background:var(--g);border-color:var(--g);color:white}
+.cat:active{transform:scale(.96)}
+.menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.item{background:white;border:1px solid var(--b);border-radius:15px;overflow:hidden;min-width:0;transition:transform .2s ease,box-shadow .2s ease}
+.item:hover{transform:translateY(-3px);box-shadow:0 8px 22px #10583c12}
+.item-img{height:155px;background:#eaf7f0;display:grid;place-items:center;overflow:hidden}
+.item-img img{width:135px;height:135px;aspect-ratio:1/1;border-radius:50%;object-fit:contain;background:white;padding:5px;border:3px solid #d2ebdc;box-shadow:0 4px 12px #10583c18;display:block}
+.placeholder{font-size:45px}
+.item-body{padding:13px}
+.item-canteen{display:inline-block;font-size:9px;color:var(--g);font-weight:900;background:#eaf7f0;padding:5px 8px;border-radius:20px;letter-spacing:.3px}
+.item-name{font-size:13px;font-weight:850;margin:8px 0 6px;min-height:34px;line-height:1.3}
+.item-desc{font-size:10px;color:var(--m);min-height:26px;line-height:1.4}
+.item-bottom{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-top:12px}
+.price{font-size:16px;font-weight:950;color:var(--g)}
+.add{border:0;background:var(--l);color:var(--d);border-radius:9px;padding:9px 12px;font-size:11px;font-weight:900}
+.add:disabled{opacity:.4;cursor:not-allowed}
+.empty{padding:35px 15px;text-align:center;color:var(--m);font-size:12px;grid-column:1/-1}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.info-card{background:white;border:1px solid var(--b);border-radius:14px;padding:17px}
+.info-card strong{font-size:12px}
+.info-card p{font-size:11px;color:var(--m);line-height:1.6}
+.panel{display:none}
+.panel.active{display:block}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:25;background:#ffffffed;backdrop-filter:blur(15px);border-top:1px solid var(--b);display:flex;justify-content:center;gap:10px;padding:9px 10px max(9px,env(safe-area-inset-bottom))}
+.nav-btn{border:0;background:transparent;color:var(--m);padding:8px 15px;border-radius:10px;font-size:10px;font-weight:800}
+.nav-btn.active{background:var(--l);color:var(--d)}
+.cart-fab{position:fixed;right:18px;bottom:82px;z-index:24;border:0;border-radius:50px;background:var(--d);color:white;padding:14px 19px;font-weight:900;box-shadow:0 8px 25px #123a2240}
+.count{background:white;color:var(--d);border-radius:30px;padding:3px 7px;margin-left:5px}
+.overlay{position:fixed;inset:0;background:#10251dcc;z-index:50;display:none;align-items:center;justify-content:center;padding:15px}
+.overlay.show{display:flex}
+.modal{background:white;border-radius:18px;padding:22px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.modal h2{font-size:19px;margin:0 0 7px}
+.modal p{font-size:11px;color:var(--m);line-height:1.6}
+.modal-close{float:right;border:0;background:var(--l);color:var(--d);border-radius:8px;padding:7px 10px}
+.field-label{display:block;font-size:10px;font-weight:850;color:var(--m);margin:13px 0 6px}
+.full{width:100%}
+.notice{display:none;padding:12px;border-radius:10px;font-size:11px;margin:12px 0}
+.notice.show{display:block}
+.notice.error{background:#ffeded;color:#a52d2d}
+.notice.success{background:#e7f7ed;color:#176c43}
+.cart-list{max-height:300px;overflow:auto}
+.cart-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--b)}
+.cart-name{font-size:12px;font-weight:850}
+.cart-price{font-size:11px;color:var(--m);margin-top:4px}
+.qty{display:flex;align-items:center;gap:9px}
+.qty button{border:0;background:var(--l);color:var(--d);border-radius:7px;width:27px;height:27px;font-weight:900}
+.total-line{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-top:1px solid var(--b);margin-top:10px}
+.total-line strong{font-size:22px;color:var(--g)}
+.pay-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay{border:1px solid var(--b);background:white;border-radius:10px;padding:12px;font-size:11px;font-weight:850}
+.pay.active{background:var(--l);border-color:var(--g);color:var(--d)}
+.order-card{background:white;border:1px solid var(--b);border-radius:14px;padding:15px;margin-bottom:12px}
+.order-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.order-id{font-size:11px;font-weight:900}
+.status{font-size:10px;font-weight:900;border-radius:30px;padding:6px 10px;background:var(--l);color:var(--d)}
+.status.cancelled{background:#ffeded;color:#b52c2c}
+.order-meta{font-size:10px;color:var(--m);margin:9px 0}
+.order-items{font-size:11px;line-height:1.8;color:#53645a}
+.order-total{font-size:14px;font-weight:900;color:var(--g);margin-top:8px}
+.account-card{background:white;border:1px solid var(--b);border-radius:15px;padding:20px}
+.link{border:0;background:none;color:var(--g);font-size:11px;font-weight:900;text-decoration:underline;padding:4px}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+/* ORDER PROGRESS */
+.progress-wrap{margin-top:16px;padding:13px;background:#f8fbf9;border:1px solid var(--b);border-radius:12px}
+.progress-title{font-size:10px;font-weight:900;color:var(--d);margin-bottom:12px}
+.progress{display:flex;justify-content:space-between;gap:3px;position:relative}
+.progress-step{flex:1;text-align:center;position:relative;z-index:1}
+.progress-dot{width:19px;height:19px;border-radius:50%;background:#dce6e0;margin:0 auto 6px;border:3px solid white;box-shadow:0 0 0 1px #dce6e0}
+.progress-step.done .progress-dot{background:var(--g);box-shadow:0 0 0 1px var(--g)}
+.progress-step.current .progress-dot{background:#f2b84b;box-shadow:0 0 0 2px #f2b84b}
+.progress-step span{font-size:8px;color:var(--m);display:block;line-height:1.3}
+.progress-step.done span,.progress-step.current span{color:var(--d);font-weight:900}
+.cancel-message{font-size:11px;color:#b52c2c;background:#fff0f0;padding:10px;border-radius:9px;margin-top:12px}
+.receipt-paper{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.7;border:1px dashed #aebbb3;border-radius:8px;padding:17px;margin-top:15px;background:#fff}
+.receipt-paper h3{text-align:center;font-size:16px;margin:0}
+.receipt-center{text-align:center}
+.receipt-line{display:flex;justify-content:space-between;gap:10px}
+.receipt-items{margin:12px 0}
+.receipt-actions{display:flex;gap:8px;margin-top:14px}
+.receipt-actions button{flex:1}
+footer{text-align:center;padding:25px;color:var(--m);font-size:10px}
+
+@media(max-width:900px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+ main{padding:14px 13px 110px}
+ header{padding:10px 13px}
+ .hero{padding:25px 20px;min-height:190px}
+ .hero-art{font-size:55px}
+ .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .item-img{height:140px}
+ .item-img img{width:115px;height:115px}
+ .item-body{padding:10px}
+ .item-name{font-size:12px}
+ .item-desc{font-size:9px}
+ .add{padding:8px}
+ .info-grid{grid-template-columns:1fr}
+ .brand h2{font-size:13px}
+ .bottom-nav{justify-content:space-around;gap:0}
+ .nav-btn{padding:8px 9px}
+ .progress-step span{font-size:7px}
+}
+@media(max-width:360px){
+ .hero-art{display:none}
+ .item-img{height:120px}
+ .item-img img{width:100px;height:100px}
+}
+@media print{
+ body *{visibility:hidden!important}
+ #receiptContent,#receiptContent *{visibility:visible!important}
+ #receiptContent{position:absolute;left:0;top:0;width:100%;border:0}
+ #receiptModal{position:static;background:white;display:block;padding:0}
+ #receiptModal .modal{max-width:none;max-height:none;padding:0;overflow:visible}
+ #receiptModal .modal-close,#receiptModal .receipt-actions{display:none!important}
+}
 </style>
 </head>
+
 <body>
-<header><div class="brand"><div class="logo">CH</div><div><h2>Canteen Hub Mplace</h2><small>POINT OF SALE</small></div></div><div class="header-actions"><span class="staff-label" id="staffLabel">CASHIER</span><button class="header-btn" id="logoutBtn">Logout</button></div></header>
-<main>
- <div class="topline"><div><h1>Cashier POS</h1><p>Walk-in sales · Admin orders · Personal change fund</p></div><div class="session-box"><span class="dot" id="sessionDot"></span><div><strong id="sessionStatus">Checking session...</strong><small id="sessionSub">Cash register</small></div><button class="btn secondary" id="sessionAction">...</button></div></div>
- <div id="notice" class="notice"></div>
- <div class="two-panels">
-  <section class="panel"><div class="panel-head"><div><h2>💵 Personal Change Fund</h2><p>Your own money only — separate from canteen sales and admin cash.</p></div></div><div class="panel-body"><div class="balance-card"><small>MY CURRENT PERSONAL FUND</small><strong id="personalBalance">₱0.00</strong><p>Admin-provided cash and walk-in sales are not included here.</p></div><div class="form-grid"><div><label class="field-label" for="fundAction">ACTION</label><select id="fundAction"><option value="set">Set Starting Fund</option><option value="add">Add Personal Money</option><option value="withdraw">Withdraw Personal Money</option></select></div><div><label class="field-label" for="fundAmount">AMOUNT (₱)</label><input id="fundAmount" type="number" min="0.01" step="0.01" placeholder="e.g. 300"></div></div><label class="field-label" for="fundNotes">NOTE (OPTIONAL)</label><input id="fundNotes" placeholder="e.g. Starting fund today"><div class="form-actions"><button class="btn primary" id="saveFundBtn">Save Fund Update</button><button class="btn secondary" id="refreshFundBtn">Refresh</button></div><div class="history"><h3>Recent Personal Fund History</h3><div id="fundHistory"><div class="empty">Loading fund history...</div></div></div></div></section>
-  <section class="panel"><div class="panel-head"><div><h2>🧾 Admin Orders</h2><p>Record cash received from admin, food purchase total, and change returned.</p></div></div><div class="panel-body"><div class="stats"><div class="stat"><small>Admin Cash Today</small><strong id="adminReceivedToday">₱0.00</strong></div><div class="stat"><small>Food Purchases</small><strong id="adminPurchaseToday">₱0.00</strong></div><div class="stat"><small>Change Given</small><strong id="adminChangeToday">₱0.00</strong></div></div><label class="field-label" for="adminName">ADMIN NAME</label><input id="adminName" placeholder="Enter admin name"><div class="form-grid"><div><label class="field-label" for="adminCash">CASH RECEIVED (₱)</label><input id="adminCash" type="number" min="0" step="0.01" placeholder="e.g. 1000"></div><div><label class="field-label" for="adminPurchase">FOOD PURCHASE TOTAL (₱)</label><input id="adminPurchase" type="number" min="0" step="0.01" placeholder="e.g. 350"></div></div><div class="change-line"><span>Change to return to admin</span><strong id="adminChangePreview">₱0.00</strong></div><label class="field-label" for="adminNotes">NOTES (OPTIONAL)</label><input id="adminNotes" placeholder="e.g. Lunch food purchase"><button class="btn primary full" id="saveAdminOrderBtn" style="margin-top:12px">Save Admin Order</button><div class="history"><h3>Recent Admin Orders</h3><div id="adminOrderHistory"><div class="empty">Loading admin order history...</div></div></div></div></section>
+<header>
+ <div class="brand">
+  <div class="logo">CH</div>
+  <div><h2>Canteen Hub Mplace</h2><small>ONLINE FOOD ORDERING</small></div>
  </div>
- <section class="panel"><div class="panel-head"><div><h2>🛍️ Online Orders</h2><p>Update order status directly below each order.</p></div><div class="online-actions"><span class="online-count zero" id="onlinePendingCount">0 NEW</span><select id="onlineFilter" class="online-filter"><option value="Active">Active</option><option value="Pending">Pending</option><option value="All">All</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select><button class="btn secondary" id="refreshOnline">↻</button></div></div><div id="onlineOrdersList"><div class="empty">Loading online orders...</div></div></section>
- <div class="layout"><section><div class="toolbar"><input class="search" id="search" placeholder="Search food or drink..."><select id="canteen"><option value="">All Canteens</option><option value="Canteen 1">Canteen 1</option><option value="Canteen 2">Canteen 2</option></select></div><div class="categories" id="categories"><button class="cat active" data-category="">All Items</button></div><div class="menu-grid" id="menuGrid"><div class="empty">Loading menu...</div></div></section>
- <aside class="right"><div class="cart-head"><h2>Walk-in Order</h2><span class="cart-count" id="cartCount">0 ITEMS</span></div><div class="cart-items" id="cartItems"><div class="empty">Your cart is empty.</div></div><div class="cart-summary"><label class="field-label" for="customerName">CUSTOMER NAME</label><input class="full" id="customerName" value="Walk-in Customer"><label class="field-label">PAYMENT METHOD</label><div class="payment-options"><button class="pay-option active" data-payment="Cash">💵 Cash</button><button class="pay-option" data-payment="GCash">📱 GCash</button></div><div id="cashFields"><label class="field-label" for="cashReceived">CASH RECEIVED</label><input class="full" type="number" min="0" step="0.01" id="cashReceived" placeholder="Enter amount received"><div class="change-line"><span>Change</span><strong id="changeDue">₱0.00</strong></div></div><div class="total-line"><span>Total Amount</span><strong id="total">₱0.00</strong></div><button class="btn primary checkout" id="checkoutBtn">Complete Transaction</button><button class="btn secondary full" id="clearCart" style="margin-top:8px">Clear Cart</button></div></aside></div>
-</main><footer>Canteen Hub Mplace · Cashier Terminal</footer>
-<div class="overlay" id="sessionModal"><div class="modal"><h2 id="sessionModalTitle">Open Cash Register</h2><p id="sessionModalText">Enter the starting cash amount in your drawer.</p><label class="field-label" for="sessionAmount">CASH AMOUNT (₱)</label><input class="full" id="sessionAmount" type="number" min="0" step="0.01" value="0"><div class="modal-actions"><button class="btn secondary" id="sessionCancel">Cancel</button><button class="btn primary" id="sessionConfirm">Confirm</button></div></div></div>
-<div class="overlay" id="onlineDetailModal"><div class="modal online-detail"><div id="onlineDetailContent"></div><button class="btn secondary full" id="onlineDetailClose" style="margin-top:10px">Close Details</button></div></div>
-<div class="overlay" id="receiptModal"><div class="modal"><h2>Transaction Successful!</h2><p>Your order has been recorded in Canteen Hub.</p><div class="receipt" id="receiptContent"></div><div class="modal-actions"><button class="btn secondary" id="receiptClose">Close</button><button class="btn primary" id="printReceipt">Print Receipt</button></div></div></div>
+ <div class="actions">
+  <button class="btn outline" id="accountBtn">Login</button>
+  <button class="btn primary" id="headerCart">Cart <span id="headerCount">0</span></button>
+ </div>
+</header>
+
+<main>
+<section class="panel active" id="homePanel">
+ <div class="hero">
+  <div class="hero-content">
+   <div class="tag">WELCOME TO CANTEEN HUB</div>
+   <h1>Your favorite meals,<br>just a few taps away.</h1>
+   <p>Discover delicious meals, refreshing drinks and tasty snacks. Easy ordering, convenient checkout and order tracking.</p>
+   <button class="btn" style="background:white;color:#10583c" onclick="document.getElementById('menuSection').scrollIntoView({behavior:'smooth'})">Explore Menu ↓</button>
+  </div>
+  <div class="hero-art">🍱</div>
+ </div>
+
+ <div id="menuSection">
+  <div class="section-head">
+   <div><h2>Explore Our Menu</h2><p>Freshly prepared food, snacks and drinks</p></div>
+   <span id="menuCount" style="font-size:11px;color:var(--m)">Loading...</span>
+  </div>
+  <div class="toolbar">
+   <input id="search" placeholder="🔍 Search food or drinks...">
+  </div>
+  <div class="categories" id="categories">
+   <button class="cat active" data-cat="">All Items</button>
+  </div>
+  <div class="menu-grid" id="menuGrid">
+   <div class="empty">Loading menu...</div>
+  </div>
+ </div>
+
+ <div class="info-grid">
+  <div class="info-card"><strong>🍽️ Easy Ordering</strong><p>Browse the menu and order your favorites in just a few taps.</p></div>
+  <div class="info-card"><strong>📦 Track Your Order</strong><p>Check your order progress from Pending to Completed.</p></div>
+  <div class="info-card"><strong>💳 Convenient Payment</strong><p>Choose Cash or GCash at checkout.</p></div>
+ </div>
+</section>
+
+<section class="panel" id="ordersPanel">
+ <div class="section-head"><div><h2>My Orders</h2><p>Track your order status and history</p></div></div>
+ <div id="ordersList"><div class="empty">Please log in to view your orders.</div></div>
+</section>
+
+<section class="panel" id="accountPanel">
+ <div class="section-head"><div><h2>My Account</h2><p>Your customer profile</p></div></div>
+ <div class="account-card" id="accountContent">
+  <p>Please log in to view your account.</p>
+  <button class="btn primary" onclick="openAuth('login')">Login / Register</button>
+ </div>
+</section>
+</main>
+
+<button class="cart-fab" id="cartFab">🛒 View Cart <span class="count" id="cartCount">0</span></button>
+
+<nav class="bottom-nav">
+ <button class="nav-btn active" data-panel="homePanel">⌂ Home</button>
+ <button class="nav-btn" data-panel="ordersPanel">▤ Orders</button>
+ <button class="nav-btn" data-panel="accountPanel">◎ Account</button>
+</nav>
+
+<footer>Canteen Hub Mplace · Online Food Ordering</footer>
+
+<!-- LOGIN / REGISTER -->
+<div class="overlay" id="authModal">
+ <div class="modal">
+  <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+  <h2 id="authTitle">Customer Login</h2>
+  <p id="authSubtitle">Login to order and track your food.</p>
+  <div id="authNotice" class="notice"></div>
+  <div id="registerNameWrap" style="display:none">
+   <label class="field-label">FULL NAME</label>
+   <input id="registerName" placeholder="Enter your full name">
+  </div>
+  <label class="field-label">PHONE NUMBER</label>
+  <input id="authPhone" type="tel" placeholder="09XXXXXXXXX">
+  <label class="field-label">PASSWORD</label>
+  <input id="authPassword" type="password" placeholder="Enter password">
+  <div id="confirmPasswordWrap" style="display:none">
+   <label class="field-label">CONFIRM PASSWORD</label>
+   <input id="confirmPassword" type="password" placeholder="Confirm password">
+  </div>
+  <button class="btn primary full" id="authSubmit" style="margin-top:17px">Login</button>
+  <div id="authSwitch" style="text-align:center;margin-top:15px;font-size:11px">
+   No account yet? <button class="link" onclick="openAuth('register')">Create Account</button>
+  </div>
+ </div>
+</div>
+
+<!-- CART -->
+<div class="overlay" id="cartModal">
+ <div class="modal">
+  <button class="modal-close" onclick="closeModal('cartModal')">✕</button>
+  <h2>Your Shopping Cart</h2>
+  <p>Review your items before checkout.</p>
+  <div id="cartNotice" class="notice"></div>
+  <div class="cart-list" id="cartList"><div class="empty">Your cart is empty.</div></div>
+  <div class="total-line"><span>Total</span><strong id="cartTotal">₱0.00</strong></div>
+  <label class="field-label">PAYMENT METHOD</label>
+  <div class="pay-options">
+   <button class="pay active" data-pay="Cash">💵 Cash</button>
+   <button class="pay" data-pay="GCash">📱 GCash</button>
+  </div>
+  <label class="field-label">ORDER NOTES / INSTRUCTIONS</label>
+  <textarea id="orderNotes" rows="2" placeholder="Optional instructions..."></textarea>
+  <button class="btn primary full" id="checkoutBtn" style="margin-top:15px">Place Order</button>
+ </div>
+</div>
+
+<!-- ORDER SUCCESS -->
+<div class="overlay" id="successModal">
+ <div class="modal" style="text-align:center">
+  <div style="font-size:48px">🎉</div>
+  <h2>Order Placed!</h2>
+  <p>Your order has been sent to Canteen Hub. You can track its status in My Orders.</p>
+  <div id="successOrderId" style="font-size:11px;color:var(--g);font-weight:900;margin:15px 0"></div>
+  <button class="btn primary full" id="viewOrderBtn">Track My Order</button>
+ </div>
+</div>
+
+<!-- DIGITAL RECEIPT -->
+<div class="overlay" id="receiptModal">
+ <div class="modal">
+  <button class="modal-close" onclick="closeModal('receiptModal')">✕</button>
+  <h2>Digital Receipt</h2>
+  <p>Your completed Canteen Hub order receipt.</p>
+  <div id="receiptContent" class="receipt-paper"></div>
+  <div class="receipt-actions">
+   <button class="btn secondary" onclick="closeModal('receiptModal')">Close</button>
+   <button class="btn primary" id="printCustomerReceipt">Print Receipt</button>
+  </div>
+ </div>
+</div>
+
 <script>
 const SUPABASE_URL="https://gnshodnqpxuxupfvnkoc.supabase.co";
 const SUPABASE_KEY="sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,role="",menu=[],categories=[],cart={},payment="Cash",cashSession=null,activeCategory="";
-let categoryChannel=null,menuChannel=null,onlineChannel=null,onlineOrders=[],onlineLoading=false,onlineBusyIds=new Set(),seenOnlineOrderIds=new Set(),onlineFirstLoad=true,onlineRefreshTimer=null,selectedOnlineOrderId=null;
+
 const $=id=>document.getElementById(id);
 const peso=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function notice(msg,type="success"){$("notice").textContent=msg;$("notice").className="notice show "+type;}
-function hideNotice(){$("notice").className="notice";}
-function roleValue(data){if(typeof data==="string")return data.toLowerCase();if(Array.isArray(data)){const r=data[0];if(typeof r==="string")return r.toLowerCase();return String(r?.role||r?.pos_my_role||"").toLowerCase();}return String(data?.role||data?.pos_my_role||"").toLowerCase();}
-async function checkAccess(){const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace("login.html");return false;}user=session.user;const {data,error:roleError}=await db.rpc("pos_my_role");if(roleError){notice("Role check failed: "+roleError.message,"error");return false;}role=roleValue(data);if(role!=="cashier"){alert("Cashier POS access only.");location.replace(role==="admin"?"admin.html":role==="manager"?"manager.html":"login.html");return false;}$("staffLabel").textContent=(user.email||"CASHIER").toUpperCase();return true;}
 
-/* PERSONAL CHANGE FUND — kept separate from canteen/admin cash */
-async function loadPersonalFund(){const {data,error}=await db.from("pos_personal_funds").select("balance,updated_at").eq("cashier_id",user.id).maybeSingle();if(error){notice("Personal fund error: "+error.message,"error");return;}$("personalBalance").textContent=peso(data?.balance||0);const {data:rows,error:histError}=await db.from("pos_personal_fund_transactions").select("id,transaction_type,amount,balance_after,notes,created_at").eq("cashier_id",user.id).order("created_at",{ascending:false}).limit(12);if(histError){$("fundHistory").innerHTML='<div class="empty">Could not load fund history.</div>';return;}if(!rows?.length){$("fundHistory").innerHTML='<div class="empty">No personal fund transactions yet. Set your starting amount above.</div>';return;}$("fundHistory").innerHTML=rows.map(x=>{const label={set:"Starting fund set",add:"Personal money added",withdraw:"Personal money withdrawn"}[x.transaction_type]||x.transaction_type;const sign=x.transaction_type==="withdraw"?"−":"+";return `<div class="history-row"><div><strong>${esc(label)}</strong><div class="muted">${esc(new Date(x.created_at).toLocaleString("en-PH"))}${x.notes?" · "+esc(x.notes):""}</div><div class="muted">Balance: ${peso(x.balance_after)}</div></div><strong class="${x.transaction_type==="withdraw"?"negative":"positive"}">${sign}${peso(x.amount)}</strong></div>`;}).join("");}
-async function saveFundUpdate(){const action=$("fundAction").value,amount=Number($("fundAmount").value),notes=$("fundNotes").value.trim();if(!Number.isFinite(amount)||amount<=0){notice("Enter an amount greater than zero.","error");return;}const btn=$("saveFundBtn");btn.disabled=true;btn.textContent="Saving...";const {data,error}=await db.rpc("pos_adjust_personal_fund",{p_action:action,p_amount:amount,p_notes:notes||null});btn.disabled=false;btn.textContent="Save Fund Update";if(error){notice("Could not update personal fund: "+error.message,"error");return;}$("fundAmount").value="";$("fundNotes").value="";notice("Personal fund updated. New balance: "+peso(data?.balance),"success");await loadPersonalFund();}
+const SESSION_KEY="canteen_customer_token";
+const USER_KEY="canteen_customer_user";
 
-/* ADMIN ORDERS — separate ledger, does not touch personal fund or POS sales */
-function updateAdminChangePreview(){const received=Number($("adminCash").value||0),purchase=Number($("adminPurchase").value||0),change=received-purchase;$("adminChangePreview").textContent=peso(Math.max(0,change));$("adminChangePreview").style.color=change<0?"#c33":"#168456";}
-function startOfLocalDay(){const d=new Date();d.setHours(0,0,0,0);return d.toISOString();}
-async function loadAdminOrders(){const {data,error}=await db.from("pos_admin_orders").select("id,admin_name,amount_received,purchase_total,change_given,notes,created_at").eq("cashier_id",user.id).order("created_at",{ascending:false}).limit(60);if(error){$("adminOrderHistory").innerHTML='<div class="empty">Could not load admin order history.</div>';notice("Admin order history: "+error.message,"error");return;}const rows=data||[],today=rows.filter(x=>new Date(x.created_at)>=new Date(startOfLocalDay()));const sum=k=>today.reduce((s,x)=>s+Number(x[k]||0),0);$("adminReceivedToday").textContent=peso(sum("amount_received"));$("adminPurchaseToday").textContent=peso(sum("purchase_total"));$("adminChangeToday").textContent=peso(sum("change_given"));if(!rows.length){$("adminOrderHistory").innerHTML='<div class="empty">No admin orders recorded yet.</div>';return;}$("adminOrderHistory").innerHTML=rows.slice(0,12).map(x=>`<div class="history-row"><div><strong>${esc(x.admin_name||"Admin")}</strong><div class="muted">${esc(new Date(x.created_at).toLocaleString("en-PH"))}</div><div class="muted">Received ${peso(x.amount_received)} · Purchase ${peso(x.purchase_total)}${x.notes?" · "+esc(x.notes):""}</div></div><strong class="positive">Change ${peso(x.change_given)}</strong></div>`).join("");}
-async function saveAdminOrder(){const adminName=$("adminName").value.trim(),received=Number($("adminCash").value),purchase=Number($("adminPurchase").value),notes=$("adminNotes").value.trim();if(!adminName){notice("Enter the admin name.","error");return;}if(!Number.isFinite(received)||!Number.isFinite(purchase)||received<0||purchase<0){notice("Enter valid cash and purchase amounts.","error");return;}if(received<purchase){notice("Cash received cannot be less than food purchase total.","error");return;}const btn=$("saveAdminOrderBtn");btn.disabled=true;btn.textContent="Saving...";const {data,error}=await db.rpc("pos_record_admin_order",{p_admin_name:adminName,p_amount_received:received,p_purchase_total:purchase,p_notes:notes||null});btn.disabled=false;btn.textContent="Save Admin Order";if(error){notice("Could not save admin order: "+error.message,"error");return;}$("adminCash").value="";$("adminPurchase").value="";$("adminNotes").value="";updateAdminChangePreview();notice("Admin order saved. Change to return: "+peso(data?.change_given??received-purchase),"success");await loadAdminOrders();}
+const CATEGORY_ICONS={
+ "Rice Meals":"🍛",
+ "Noodles & Pasta":"🍜",
+ "Snacks & Meryenda":"🥪",
+ "Drinks":"🥤",
+ "Desserts":"🍧"
+};
 
-/* MENU AND CATEGORIES */
-async function loadCategories(){const {data,error}=await db.from("menu_categories").select("*").order("name");if(error){notice("Category loading error: "+error.message,"error");return;}categories=data||[];renderCategories();}
-function renderCategories(){const container=$("categories"),previous=activeCategory;const buttons=[`<button class="cat ${!activeCategory?"active":""}" data-category="">All Items</button>`,...categories.map(c=>{const name=String(c.name||"").trim();return name?`<button class="cat ${activeCategory.toLowerCase()===name.toLowerCase()?"active":""}" data-category="${esc(name)}">${esc(name)}</button>`:"";})];container.innerHTML=buttons.join("");container.querySelectorAll(".cat").forEach(button=>button.addEventListener("click",()=>{activeCategory=button.dataset.category||"";container.querySelectorAll(".cat").forEach(b=>b.classList.toggle("active",b===button));renderMenu();}));if(previous&&!categories.some(c=>String(c.name||"").toLowerCase()===previous.toLowerCase()))activeCategory="";}
-async function loadMenu(){$("menuGrid").innerHTML='<div class="empty">Loading menu...</div>';const {data,error}=await db.from("menu_items").select("*").eq("available",true).order("name");if(error){$("menuGrid").innerHTML='<div class="empty">Could not load menu.</div>';notice("Menu error: "+error.message,"error");return;}menu=(data||[]).map(x=>({...x,image_url:x.image_url||x.image||"",stock_qty:x.stock_qty??x.stock_quantity??x.stock??0,category:x.category||x.category_name||""}));renderMenu();}
-function renderMenu(){const search=$("search").value.toLowerCase(),canteen=$("canteen").value;const list=menu.filter(x=>String(x.name||"").toLowerCase().includes(search)&&(!canteen||x.canteen===canteen)&&(!activeCategory||String(x.category||"").toLowerCase()===activeCategory.toLowerCase()));if(!list.length){$("menuGrid").innerHTML='<div class="empty">No available items found.</div>';return;}$("menuGrid").innerHTML=list.map(x=>{const tracked=!!x.track_stock,stock=Number(x.stock_qty||0),soldOut=tracked&&stock<=0,image=x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`:'<div class="item-placeholder">🍽️</div>';return `<article class="item"><div class="item-img">${image}</div><div class="item-body"><div class="item-name">${esc(x.name)}</div><div class="item-meta"><span class="price">${peso(x.price)}</span><span class="stock">${tracked?stock+" left":esc(x.canteen||"")}</span></div><button class="add-btn" ${soldOut?"disabled":""} onclick="addItem('${esc(x.id)}')">${soldOut?"OUT OF STOCK":"+ Add to Order"}</button></div></article>`;}).join("");}
-function setupRealtime(){if(categoryChannel)db.removeChannel(categoryChannel);if(menuChannel)db.removeChannel(menuChannel);categoryChannel=db.channel("pos-categories-live").on("postgres_changes",{event:"*",schema:"public",table:"menu_categories"},async()=>{await loadCategories();await loadMenu();}).subscribe();menuChannel=db.channel("pos-menu-live").on("postgres_changes",{event:"*",schema:"public",table:"menu_items"},loadMenu).subscribe();}
+let menu=[],categories=[],cart={},activeCategory="",payment="Cash",customer=null;
+let customerToken=localStorage.getItem(SESSION_KEY)||"";
+let lastOrders=[];
+let ordersLoading=false;
+let menuChannel=null;
+let categoryChannel=null;
+let orderPoller=null;
 
-/* ONLINE ORDERS */
-function statusClass(s){return "status-"+String(s||"").toLowerCase();}function formatOrderDate(v){if(!v)return "Date unavailable";const d=new Date(v);return Number.isNaN(d.getTime())?"Date unavailable":d.toLocaleString("en-PH",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});}function orderNumber(id){return String(id||"").slice(0,8).toUpperCase();}
-function renderOnlineOrders(){const filter=$("onlineFilter").value,pending=onlineOrders.filter(o=>o.status==="Pending").length;$("onlinePendingCount").textContent=pending+" NEW";$("onlinePendingCount").classList.toggle("zero",pending===0);let list=onlineOrders;if(filter==="Active")list=list.filter(o=>!["Completed","Cancelled"].includes(o.status));else if(filter==="Pending")list=list.filter(o=>o.status==="Pending");else if(filter==="Completed"||filter==="Cancelled")list=list.filter(o=>o.status===filter);if(!list.length){$("onlineOrdersList").innerHTML='<div class="empty">No orders in this filter.</div>';return;}const statuses=["Pending","Confirmed","Preparing","Ready","Completed"];$("onlineOrdersList").innerHTML=list.map(o=>{const count=(o.items||[]).reduce((s,i)=>s+Number(i.quantity||0),0),busy=onlineBusyIds.has(o.id),buttons=statuses.map(s=>`<button class="online-status-btn ${statusClass(s)} ${o.status===s?"active":""}" data-status-order="${esc(o.id)}" data-status-value="${s}" ${busy||o.status===s||o.status==="Cancelled"?"disabled":""}>${s}</button>`).join("");return `<div class="online-order-card"><div class="online-order-top"><div class="online-order-info"><strong>ORDER #${esc(orderNumber(o.id))}</strong><small>${esc(o.customer_name||"Online Customer")}</small><small>${esc(formatOrderDate(o.created_at))}</small></div><span class="status-pill ${statusClass(o.status)}">${esc(o.status)}</span></div><div class="online-order-summary"><span class="muted">${count} item${count===1?"":"s"}</span><strong class="online-row-total">${peso(o.total)}</strong></div><div class="online-status-actions">${buttons}</div><div class="online-extra-actions"><button class="btn secondary" data-open-order="${esc(o.id)}">View Details</button>${!["Completed","Cancelled"].includes(o.status)?`<button class="btn danger" data-status-order="${esc(o.id)}" data-status-value="Cancelled" ${busy?"disabled":""}>Cancel Order</button>`:""}</div></div>`;}).join("");}
-function openOnlineOrder(id){const o=onlineOrders.find(x=>String(x.id)===String(id));if(!o)return;selectedOnlineOrderId=o.id;const items=o.items||[],itemHTML=items.length?items.map(i=>`<div class="online-item"><span>${esc(i.item_name)} × ${Number(i.quantity||0)}</span><strong>${peso(i.subtotal)}</strong></div>`).join(""):'<div class="online-item">No item details found.</div>';const next={Pending:["Confirm Order","Confirmed"],Confirmed:["Start Preparing","Preparing"],Preparing:["Mark Ready","Ready"],Ready:["Complete Order","Completed"]}[o.status];$("onlineDetailContent").innerHTML=`<h2>Order #${esc(orderNumber(o.id))}</h2><p>${esc(formatOrderDate(o.created_at))}</p><div><strong>${esc(o.customer_name||"Online Customer")}</strong><p>${esc(o.customer_phone||"No phone number")}</p><span class="status-pill ${statusClass(o.status)}">${esc(o.status)}</span></div><div class="online-items">${itemHTML}</div><div class="online-total"><span>ORDER TOTAL</span><strong>${peso(o.total)}</strong></div>${o.notes?`<p>${esc(o.notes)}</p>`:""}<div class="form-actions">${next?`<button class="btn primary" data-detail-action="${esc(o.id)}" data-next-status="${next[1]}">${next[0]}</button>`:""}${!["Completed","Cancelled"].includes(o.status)?`<button class="btn danger" data-detail-action="${esc(o.id)}" data-next-status="Cancelled">Cancel</button>`:""}</div>`;$("onlineDetailModal").classList.add("show");}
-async function loadOnlineOrders(){if(onlineLoading)return;onlineLoading=true;try{const {data,error}=await db.from("orders").select("id,source,status,customer_name,customer_phone,canteen,total,payment,notes,created_at,updated_at").eq("source","Online").order("created_at",{ascending:false}).limit(100);if(error){notice("Online orders error: "+error.message,"error");return;}const orders=data||[],ids=orders.map(o=>o.id);let items=[];if(ids.length){const r=await db.from("order_items").select("id,order_id,item_name,quantity,unit_price,subtotal").in("order_id",ids);if(r.error)notice("Order item loading error: "+r.error.message,"error");else items=r.data||[];}const by={};items.forEach(i=>(by[i.order_id]??=[]).push(i));const newPending=orders.filter(o=>!seenOnlineOrderIds.has(o.id)&&o.status==="Pending");if(!onlineFirstLoad&&newPending.length)notice("🔔 "+newPending.length+" new online order(s) received!","success");orders.forEach(o=>seenOnlineOrderIds.add(o.id));onlineFirstLoad=false;onlineOrders=orders.map(o=>({...o,items:by[o.id]||[]}));renderOnlineOrders();if(selectedOnlineOrderId&&$("onlineDetailModal").classList.contains("show"))openOnlineOrder(selectedOnlineOrderId);}catch(e){console.error(e);notice("Unable to refresh online orders.","error");}finally{onlineLoading=false;}}
-async function updateOnlineOrderStatus(id,status){if(onlineBusyIds.has(id))return;if(status==="Cancelled"&&!confirm("Cancel this online order?"))return;onlineBusyIds.add(id);renderOnlineOrders();try{const {data,error}=await db.rpc("pos_update_online_order_status",{p_order_id:id,p_status:status});if(error){notice("Could not update order: "+error.message,"error");return;}notice("Order updated: "+(data?.status||status));await loadOnlineOrders();}finally{onlineBusyIds.delete(id);renderOnlineOrders();if($("onlineDetailModal").classList.contains("show"))openOnlineOrder(id);}}
-function setupOnlineRealtime(){if(onlineChannel)db.removeChannel(onlineChannel);onlineChannel=db.channel("pos-online-orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},p=>{if(p.new?.source==="Online"||p.old?.source==="Online")loadOnlineOrders();}).on("postgres_changes",{event:"*",schema:"public",table:"order_items"},loadOnlineOrders).subscribe();if(onlineRefreshTimer)clearInterval(onlineRefreshTimer);onlineRefreshTimer=setInterval(loadOnlineOrders,15000);}
-$("onlineOrdersList").addEventListener("click",e=>{const b=e.target.closest("[data-status-order]");if(b){updateOnlineOrderStatus(b.dataset.statusOrder,b.dataset.statusValue);return;}const d=e.target.closest("[data-open-order]");if(d)openOnlineOrder(d.dataset.openOrder);});$("onlineDetailContent").addEventListener("click",e=>{const b=e.target.closest("[data-detail-action]");if(b)updateOnlineOrderStatus(b.dataset.detailAction,b.dataset.nextStatus);});$("onlineDetailClose").addEventListener("click",()=>{$("onlineDetailModal").classList.remove("show");selectedOnlineOrderId=null;});$("onlineDetailModal").addEventListener("click",e=>{if(e.target===$("onlineDetailModal")){$("onlineDetailModal").classList.remove("show");selectedOnlineOrderId=null;}});$("onlineFilter").addEventListener("change",renderOnlineOrders);$("refreshOnline").addEventListener("click",loadOnlineOrders);
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
 
-/* WALK-IN CART AND CHECKOUT */
-function addItem(id){const x=menu.find(i=>String(i.id)===String(id));if(!x)return;const current=cart[id]?.qty||0;if(x.track_stock&&current+1>Number(x.stock_qty||0)){notice("Not enough stock for "+x.name,"error");return;}cart[id]={item:x,qty:current+1};hideNotice();renderCart();}
-function changeQty(id,delta){if(!cart[id])return;const x=cart[id].item,next=cart[id].qty+delta;if(next<=0)delete cart[id];else{if(x.track_stock&&next>Number(x.stock_qty||0)){notice("Not enough stock available.","error");return;}cart[id].qty=next;}renderCart();}
-function cartTotal(){return Object.values(cart).reduce((s,x)=>s+Number(x.item.price)*x.qty,0);}
-function renderCart(){const rows=Object.entries(cart),count=rows.reduce((s,[,x])=>s+x.qty,0);$("cartCount").textContent=count+" ITEMS";$("cartItems").innerHTML=!rows.length?'<div class="empty">Your cart is empty.</div>':rows.map(([id,x])=>`<div class="cart-row"><div><div class="cart-name">${esc(x.item.name)}</div><div class="cart-price">${peso(x.item.price)} each · ${peso(x.item.price*x.qty)}</div></div><div class="qty"><button onclick="changeQty('${esc(id)}',-1)">−</button><span>${x.qty}</span><button onclick="changeQty('${esc(id)}',1)">+</button></div></div>`).join("");$("total").textContent=peso(cartTotal());updateChange();}
-function updateChange(){const received=Number($("cashReceived").value||0),change=received-cartTotal();$("changeDue").textContent=peso(Math.max(0,change));$("changeDue").style.color=change<0?"#c33":"#168456";}
-function setPayment(v){payment=v;document.querySelectorAll(".pay-option").forEach(b=>b.classList.toggle("active",b.dataset.payment===v));$("cashFields").style.display=v==="Cash"?"block":"none";}document.querySelectorAll(".pay-option").forEach(b=>b.addEventListener("click",()=>setPayment(b.dataset.payment)));
-async function refreshSession(){const {data,error}=await db.rpc("pos_get_open_session");if(error){notice("Cash session error: "+error.message,"error");return;}cashSession=data||null;$("sessionDot").classList.toggle("open",!!cashSession);$("sessionStatus").textContent=cashSession?"Register Open":"Register Closed";$("sessionSub").textContent=cashSession?"Opening cash: "+peso(cashSession.opening_float):"Open a session before checkout";$("sessionAction").textContent=cashSession?"Close Register":"Open Register";$("checkoutBtn").disabled=!cashSession;$("checkoutBtn").style.opacity=cashSession?"1":".5";}
-function openSessionModal(){const closing=!!cashSession;$("sessionModalTitle").textContent=closing?"Close Cash Register":"Open Cash Register";$("sessionModalText").textContent=closing?"Count the cash currently in your drawer and enter the closing amount.":"Enter the starting cash amount in your drawer. This is the register float, not your personal change fund.";$("sessionAmount").value=closing?"":String(cashSession?.opening_float||0);$("sessionConfirm").textContent=closing?"Close Session":"Open Session";$("sessionModal").classList.add("show");}$("sessionAction").addEventListener("click",openSessionModal);$("sessionCancel").addEventListener("click",()=>$("sessionModal").classList.remove("show"));
-$("sessionConfirm").addEventListener("click",async()=>{const amount=Number($("sessionAmount").value);if(!Number.isFinite(amount)||amount<0){notice("Enter a valid cash amount.","error");return;}const btn=$("sessionConfirm");btn.disabled=true;const result=cashSession?await db.rpc("pos_close_cash_session",{p_closing_cash:amount}):await db.rpc("pos_open_cash_session",{p_opening_float:amount});btn.disabled=false;if(result.error){notice("Cash session failed: "+result.error.message,"error");return;}$("sessionModal").classList.remove("show");if(cashSession){const r=result.data||{};alert("Cash session closed.\nExpected: "+peso(r.expected_cash)+"\nCounted: "+peso(r.closing_cash)+"\nDifference: "+peso(r.difference));}else notice("Cash register opened successfully.");await refreshSession();});
-async function checkout(){const rows=Object.entries(cart);if(!rows.length){notice("Your cart is empty.","error");return;}if(!cashSession){notice("Open your cash register first.","error");return;}const total=cartTotal(),received=Number($("cashReceived").value||0);if(payment==="Cash"&&received<total){notice("Cash received is less than the total.","error");return;}const items=rows.map(([id,x])=>({id,qty:x.qty})),btn=$("checkoutBtn");btn.disabled=true;btn.textContent="Processing...";const {data,error}=await db.rpc("pos_checkout",{p_items:items,p_payment:payment,p_cash_received:payment==="Cash"?received:null,p_customer_name:$("customerName").value.trim()||"Walk-in Customer",p_customer_phone:"",p_notes:""});btn.textContent="Complete Transaction";btn.disabled=!cashSession;if(error){notice("Checkout failed: "+error.message,"error");await loadMenu();return;}if(!data||!data.order_id){notice("Transaction response was incomplete. Check order records before retrying.","error");return;}showReceipt(data,rows);cart={};$("cashReceived").value="";renderCart();await loadMenu();await refreshSession();}
-function showReceipt(data,rows){const date=new Date(data.created_at||Date.now());$("receiptContent").innerHTML=`<h3>CANTEEN HUB MPLACE</h3><div class="center">OFFICIAL POS RECEIPT</div><hr><div>Order: ${esc(data.order_id)}</div><div>Date: ${esc(date.toLocaleString())}</div><div>Cashier: ${esc(user?.email||"Staff")}</div><div>Customer: ${esc($("customerName").value||"Walk-in Customer")}</div><hr>${rows.map(([,x])=>`<div class="receipt-row"><span>${esc(x.item.name)} x${x.qty}</span><span>${peso(x.item.price*x.qty)}</span></div>`).join("")}<hr><div class="receipt-row"><strong>TOTAL</strong><strong>${peso(data.total)}</strong></div><div>Payment: ${esc(data.payment)}</div>${data.payment==="Cash"?`<div>Cash received: ${peso(data.cash_received)}</div><div>Change: ${peso(data.change_due)}</div>`:""}<hr><div class="center">Thank you! Please come again.</div>`;$("receiptModal").classList.add("show");}
+function showNotice(id,msg,type="success"){
+ $(id).textContent=msg;
+ $(id).className="notice show "+type;
+}
+function hideNotice(id){$(id).className="notice"}
+function openModal(id){$(id).classList.add("show")}
+function closeModal(id){$(id).classList.remove("show")}
 
-/* EVENTS AND STARTUP */
-$("saveFundBtn").addEventListener("click",saveFundUpdate);$("refreshFundBtn").addEventListener("click",loadPersonalFund);$("adminCash").addEventListener("input",updateAdminChangePreview);$("adminPurchase").addEventListener("input",updateAdminChangePreview);$("saveAdminOrderBtn").addEventListener("click",saveAdminOrder);$("checkoutBtn").addEventListener("click",checkout);$("clearCart").addEventListener("click",()=>{cart={};renderCart();hideNotice();});$("cashReceived").addEventListener("input",updateChange);$("search").addEventListener("input",renderMenu);$("canteen").addEventListener("change",renderMenu);$("receiptClose").addEventListener("click",()=>$("receiptModal").classList.remove("show"));$("printReceipt").addEventListener("click",()=>window.print());
-$("logoutBtn").addEventListener("click",async()=>{if(cashSession){alert("Close your cash register before logging out.");return;}if(onlineChannel)db.removeChannel(onlineChannel);if(categoryChannel)db.removeChannel(categoryChannel);if(menuChannel)db.removeChannel(menuChannel);if(onlineRefreshTimer)clearInterval(onlineRefreshTimer);await db.auth.signOut();location.replace("login.html");});
-async function init(){const allowed=await checkAccess();if(!allowed)return;await Promise.all([loadCategories(),loadMenu(),refreshSession(),loadOnlineOrders(),loadPersonalFund(),loadAdminOrders()]);renderCart();updateAdminChangePreview();setupRealtime();setupOnlineRealtime();}
-window.addItem=addItem;window.changeQty=changeQty;init();
+/* CATEGORY DISPLAY */
+function categoryLabel(name){
+ const icon=CATEGORY_ICONS[name]||"🍽️";
+ return icon+" "+name;
+}
+
+async function loadCategories(){
+ const {data,error}=await db.from("menu_categories")
+  .select("name,sort_order")
+  .order("sort_order")
+  .order("name");
+
+ if(error){
+  console.error("Category loading error:",error);
+  categories=[];
+  renderCategories();
+  return false;
+ }
+
+ categories=(data||[]).map(x=>String(x.name||"").trim()).filter(Boolean);
+
+ if(activeCategory&&!categories.some(x=>x.toLowerCase()===activeCategory.toLowerCase())){
+  activeCategory="";
+ }
+
+ renderCategories();
+ return true;
+}
+
+function renderCategories(){
+ $("categories").innerHTML=
+  '<button class="cat '+(!activeCategory?"active":"")+'" data-cat="">All Items</button>'+
+  categories.map(name=>
+   `<button class="cat ${activeCategory.toLowerCase()===name.toLowerCase()?"active":""}" data-cat="${esc(name)}">${esc(categoryLabel(name))}</button>`
+  ).join("");
+
+ $("categories").querySelectorAll(".cat").forEach(b=>{
+  b.addEventListener("click",()=>{
+   activeCategory=b.dataset.cat||"";
+   $("categories").querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));
+   renderMenu();
+  });
+ });
+}
+
+/* NAVIGATION */
+function setPanel(panel){
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ $(panel).classList.add("active");
+
+ document.querySelectorAll(".nav-btn").forEach(x=>
+  x.classList.toggle("active",x.dataset.panel===panel)
+ );
+
+ window.scrollTo({top:0,behavior:"smooth"});
+
+ if(panel==="ordersPanel")loadOrders();
+ if(panel==="accountPanel")renderAccount();
+}
+
+document.querySelectorAll(".nav-btn").forEach(b=>
+ b.addEventListener("click",()=>setPanel(b.dataset.panel))
+);
+
+/* CUSTOMER AUTH */
+function openAuth(mode){
+ closeModal("cartModal");
+ const reg=mode==="register";
+
+ $("authTitle").textContent=reg?"Create Customer Account":"Customer Login";
+ $("authSubtitle").textContent=reg?"Register to start ordering.":"Login to order and track your food.";
+ $("registerNameWrap").style.display=reg?"block":"none";
+ $("confirmPasswordWrap").style.display=reg?"block":"none";
+ $("authSubmit").textContent=reg?"Create Account":"Login";
+
+ $("authSwitch").innerHTML=reg
+  ?'Already have an account? <button class="link" onclick="openAuth(\'login\')">Login</button>'
+  :'No account yet? <button class="link" onclick="openAuth(\'register\')">Create Account</button>';
+
+ hideNotice("authNotice");
+ openModal("authModal");
+}
+
+$("accountBtn").addEventListener("click",()=>
+ customer?setPanel("accountPanel"):openAuth("login")
+);
+
+async function submitAuth(){
+ const phone=$("authPhone").value.trim();
+ const password=$("authPassword").value;
+ const reg=$("registerNameWrap").style.display!=="none";
+
+ if(!phone||!password){
+  showNotice("authNotice","Enter your phone number and password.","error");
+  return;
+ }
+
+ if(password.length<6){
+  showNotice("authNotice","Password must be at least 6 characters.","error");
+  return;
+ }
+
+ $("authSubmit").disabled=true;
+ $("authSubmit").textContent="Please wait...";
+
+ let result;
+
+ try{
+  if(reg){
+   const name=$("registerName").value.trim();
+
+   if(!name){
+    showNotice("authNotice","Enter your full name.","error");
+    $("authSubmit").disabled=false;
+    $("authSubmit").textContent="Create Account";
+    return;
+   }
+
+   if(password!==$("confirmPassword").value){
+    showNotice("authNotice","Passwords do not match.","error");
+    $("authSubmit").disabled=false;
+    $("authSubmit").textContent="Create Account";
+    return;
+   }
+
+   result=await db.rpc("register_customer",{
+    p_name:name,p_phone:phone,p_password:password
+   });
+  }else{
+   result=await db.rpc("login_customer",{
+    p_phone:phone,p_password:password
+   });
+  }
+ }catch(e){
+  result={error:e};
+ }
+
+ $("authSubmit").disabled=false;
+ $("authSubmit").textContent=reg?"Create Account":"Login";
+
+ if(result.error){
+  showNotice("authNotice",result.error.message||"Something went wrong.","error");
+  return;
+ }
+
+ const data=result.data||{};
+
+ if(!data.token||!data.user){
+  showNotice("authNotice","Unexpected login response. Please try again.","error");
+  return;
+ }
+
+ customerToken=data.token;
+ customer=data.user;
+
+ localStorage.setItem(SESSION_KEY,customerToken);
+ localStorage.setItem(USER_KEY,JSON.stringify(customer));
+
+ closeModal("authModal");
+ updateHeader();
+ renderAccount();
+ startOrderPolling();
+ loadOrders();
+}
+
+$("authSubmit").addEventListener("click",submitAuth);
+
+async function restoreCustomer(){
+ const saved=localStorage.getItem(USER_KEY);
+
+ if(saved){
+  try{customer=JSON.parse(saved)}
+  catch(e){customer=null}
+ }
+
+ if(!customerToken){
+  customer=null;
+  updateHeader();
+  return;
+ }
+
+ try{
+  const {error}=await db.rpc("customer_get_my_orders",{p_token:customerToken});
+
+  if(error){
+   customer=null;
+   customerToken="";
+   localStorage.removeItem(SESSION_KEY);
+   localStorage.removeItem(USER_KEY);
+  }
+ }catch(e){
+  customer=null;
+  customerToken="";
+  localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(USER_KEY);
+ }
+
+ updateHeader();
+ if(customerToken)startOrderPolling();
+}
+
+function updateHeader(){
+ $("accountBtn").textContent=customer?"My Account":"Login";
+}
+
+async function logoutCustomer(){
+ if(customerToken){
+  await db.rpc("logout_customer",{p_token:customerToken});
+ }
+
+ customer=null;
+ customerToken="";
+ lastOrders=[];
+
+ if(orderPoller){
+  clearInterval(orderPoller);
+  orderPoller=null;
+ }
+
+ localStorage.removeItem(SESSION_KEY);
+ localStorage.removeItem(USER_KEY);
+
+ updateHeader();
+ renderAccount();
+ setPanel("homePanel");
+}
+
+function renderAccount(){
+ if(!customer){
+  $("accountContent").innerHTML=
+   '<p>Please login or create an account to order food and track your orders.</p><button class="btn primary" onclick="openAuth(\'login\')">Login / Register</button>';
+  return;
+ }
+
+ $("accountContent").innerHTML=`
+  <div style="font-size:35px">👤</div>
+  <h3 style="margin:8px 0">${esc(customer.name)}</h3>
+  <p style="font-size:12px;color:var(--m)">${esc(customer.phone)}</p>
+  <button class="btn secondary" onclick="setPanel('ordersPanel')">My Orders</button>
+  <button class="btn danger" onclick="logoutCustomer()">Logout</button>
+ `;
+}
+
+/* MENU */
+async function loadMenu(){
+ const {data,error}=await db.from("menu_items")
+  .select("id,name,description,price,category,image_url,available,track_stock,stock_qty")
+  .eq("available",true)
+  .order("name");
+
+ if(error){
+  console.error("Menu loading error:",error);
+  $("menuGrid").innerHTML='<div class="empty">Unable to load menu. Please refresh.</div>';
+  $("menuCount").textContent="Menu unavailable";
+  return;
+ }
+
+ menu=(data||[]).map(item=>({
+  ...item,
+  displayCategory:String(item.category||"").trim()
+ }));
+
+ renderMenu();
+}
+
+function renderMenu(){
+ const search=$("search").value.trim().toLowerCase();
+
+ const list=menu.filter(x=>
+  (
+   !search||
+   String(x.name||"").toLowerCase().includes(search)||
+   String(x.description||"").toLowerCase().includes(search)
+  )&&
+  (
+   !activeCategory||
+   String(x.displayCategory||"").toLowerCase()===activeCategory.toLowerCase()
+  )
+ );
+
+ $("menuCount").textContent=list.length+" items";
+
+ if(!list.length){
+  $("menuGrid").innerHTML='<div class="empty">No available items found.</div>';
+  return;
+ }
+
+ $("menuGrid").innerHTML=list.map(x=>{
+  const tracked=!!x.track_stock;
+  const stock=Number(x.stock_qty||0);
+  const soldOut=tracked&&stock<=0;
+
+  const image=x.image_url
+   ?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`
+   :'<div class="placeholder">🍽️</div>';
+
+  const categoryText=categoryLabel(x.displayCategory||"Uncategorized");
+
+  return `
+   <article class="item">
+    <div class="item-img">${image}</div>
+    <div class="item-body">
+     <div class="item-canteen">${esc(categoryText)}</div>
+     <div class="item-name">${esc(x.name)}</div>
+     <div class="item-desc">${esc(x.description||"Freshly prepared for you.")}</div>
+     <div class="item-bottom">
+      <span class="price">${peso(x.price)}</span>
+      <button class="add" ${soldOut?"disabled":""} onclick="addToCart('${esc(x.id)}')">
+       ${soldOut?"Sold Out":"+ Add"}
+      </button>
+     </div>
+    </div>
+   </article>
+  `;
+ }).join("");
+}
+
+$("search").addEventListener("input",renderMenu);
+
+/* LIVE MENU AND CATEGORY REFRESH */
+function setupMenuRealtime(){
+ if(menuChannel)db.removeChannel(menuChannel);
+ if(categoryChannel)db.removeChannel(categoryChannel);
+
+ menuChannel=db.channel("customer-menu-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"menu_items"},()=>{
+   loadMenu();
+  })
+  .subscribe();
+
+ categoryChannel=db.channel("customer-categories-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"menu_categories"},async()=>{
+   await loadCategories();
+   await loadMenu();
+  })
+  .subscribe();
+}
+
+/* CART */
+function addToCart(id){
+ const item=menu.find(x=>String(x.id)===String(id));
+ if(!item)return;
+
+ const qty=cart[id]?.qty||0;
+
+ if(item.track_stock&&qty+1>Number(item.stock_qty||0)){
+  alert("Not enough stock available.");
+  return;
+ }
+
+ cart[id]={item,qty:qty+1};
+ renderCart();
+}
+
+function changeCartQty(id,delta){
+ if(!cart[id])return;
+
+ const next=cart[id].qty+delta;
+
+ if(next<=0){
+  delete cart[id];
+ }else{
+  const item=cart[id].item;
+
+  if(item.track_stock&&next>Number(item.stock_qty||0)){
+   alert("Not enough stock available.");
+   return;
+  }
+
+  cart[id].qty=next;
+ }
+
+ renderCart();
+}
+
+function cartTotal(){
+ return Object.values(cart).reduce((s,x)=>s+Number(x.item.price)*x.qty,0);
+}
+
+function cartCount(){
+ return Object.values(cart).reduce((s,x)=>s+x.qty,0);
+}
+
+function renderCart(){
+ const rows=Object.entries(cart);
+ const count=cartCount();
+
+ $("cartCount").textContent=count;
+ $("headerCount").textContent=count;
+
+ if(!rows.length){
+  $("cartList").innerHTML='<div class="empty">Your cart is empty.</div>';
+ }else{
+  $("cartList").innerHTML=rows.map(([id,x])=>`
+   <div class="cart-row">
+    <div>
+     <div class="cart-name">${esc(x.item.name)}</div>
+     <div class="cart-price">${peso(x.item.price)} each · ${peso(x.item.price*x.qty)}</div>
+    </div>
+    <div class="qty">
+     <button onclick="changeCartQty('${esc(id)}',-1)">−</button>
+     <span>${x.qty}</span>
+     <button onclick="changeCartQty('${esc(id)}',1)">+</button>
+    </div>
+   </div>
+  `).join("");
+ }
+
+ $("cartTotal").textContent=peso(cartTotal());
+}
+
+function openCart(){
+ renderCart();
+ hideNotice("cartNotice");
+ openModal("cartModal");
+}
+
+$("cartFab").addEventListener("click",openCart);
+$("headerCart").addEventListener("click",openCart);
+
+/* PAYMENT */
+document.querySelectorAll(".pay").forEach(b=>
+ b.addEventListener("click",()=>{
+  payment=b.dataset.pay;
+  document.querySelectorAll(".pay").forEach(x=>
+   x.classList.toggle("active",x===b)
+  );
+ })
+);
+
+/* CHECKOUT */
+async function checkout(){
+ if(!Object.keys(cart).length){
+  showNotice("cartNotice","Your cart is empty.","error");
+  return;
+ }
+
+ if(!customer||!customerToken){
+  openAuth("login");
+  return;
+ }
+
+ const items=Object.entries(cart).map(([id,x])=>({id,qty:x.qty}));
+ const btn=$("checkoutBtn");
+
+ btn.disabled=true;
+ btn.textContent="Placing Order...";
+
+ try{
+  const {data,error}=await db.rpc("customer_create_order",{
+   p_token:customerToken,
+   p_items:items,
+   p_payment:payment,
+   p_notes:$("orderNotes").value.trim()
+  });
+
+  btn.disabled=false;
+  btn.textContent="Place Order";
+
+  if(error){
+   showNotice("cartNotice",error.message,"error");
+   return;
+  }
+
+  const orderId=data?.orderId;
+
+  if(!orderId){
+   showNotice("cartNotice","Order response was incomplete. Check My Orders before trying again.","error");
+   return;
+  }
+
+  cart={};
+  $("orderNotes").value="";
+  renderCart();
+
+  closeModal("cartModal");
+  $("successOrderId").textContent="ORDER #"+String(orderId).slice(0,8).toUpperCase();
+  openModal("successModal");
+
+  await loadOrders();
+  await loadMenu();
+
+ }catch(e){
+  btn.disabled=false;
+  btn.textContent="Place Order";
+  showNotice("cartNotice",e.message||"Unable to place order. Please try again.","error");
+ }
+}
+
+$("checkoutBtn").addEventListener("click",checkout);
+
+/* ORDER STATUS TRACKER */
+const ORDER_STEPS=["Pending","Confirmed","Preparing","Ready","Completed"];
+
+function renderProgress(status){
+ if(status==="Cancelled"){
+  return '<div class="cancel-message">This order has been cancelled.</div>';
+ }
+
+ const current=ORDER_STEPS.indexOf(status);
+ return `
+  <div class="progress-wrap">
+   <div class="progress-title">ORDER PROGRESS</div>
+   <div class="progress">
+    ${ORDER_STEPS.map((step,i)=>`
+     <div class="progress-step ${i<current?"done":i===current?"current":""}">
+      <div class="progress-dot"></div>
+      <span>${step}</span>
+     </div>
+    `).join("")}
+   </div>
+  </div>
+ `;
+}
+
+/* CUSTOMER ORDERS */
+async function loadOrders(){
+ if(!customerToken){
+  $("ordersList").innerHTML=
+   '<div class="empty">Please login to view your orders.<br><br><button class="btn primary" onclick="openAuth(\'login\')">Login</button></div>';
+  return;
+ }
+
+ if(ordersLoading)return;
+ ordersLoading=true;
+
+ try{
+  const {data,error}=await db.rpc("customer_get_my_orders",{p_token:customerToken});
+
+  if(error){
+   $("ordersList").innerHTML=
+    '<div class="empty">Unable to load orders. Please login again.</div>';
+   ordersLoading=false;
+   return;
+  }
+
+  const orders=data?.orders||[];
+  lastOrders=orders;
+
+  if(!orders.length){
+   $("ordersList").innerHTML=
+    '<div class="empty">No orders yet. Start ordering your favorite food!</div>';
+   ordersLoading=false;
+   return;
+  }
+
+  $("ordersList").innerHTML=orders.slice().reverse().map(o=>{
+   const status=String(o.status||"Pending");
+   const isCompleted=status==="Completed";
+   const isCancelled=status==="Cancelled";
+
+   return `
+    <article class="order-card">
+     <div class="order-top">
+      <span class="order-id">ORDER #${esc(String(o.id).slice(0,8).toUpperCase())}</span>
+      <span class="status ${isCancelled?"cancelled":""}">${esc(status)}</span>
+     </div>
+
+     <div class="order-meta">${esc(o.date||"")} · ${esc(o.payment||"")}</div>
+
+     <div class="order-items">
+      ${(o.items||[]).map(i=>
+       `${esc(i.name)} × ${esc(i.qty)} — ${peso(Number(i.price)*Number(i.qty))}`
+      ).join("<br>")}
+     </div>
+
+     ${o.note?`<div class="order-meta">Note: ${esc(o.note)}</div>`:""}
+
+     <div class="order-total">Total: ${peso(o.total)}</div>
+
+     ${renderProgress(status)}
+
+     ${isCompleted?`
+      <button class="btn primary full" style="margin-top:12px" onclick="openReceipt('${esc(o.id)}')">
+       🧾 View Digital Receipt
+      </button>
+     `:""}
+    </article>
+   `;
+  }).join("");
+
+ }catch(e){
+  console.error("Order loading error:",e);
+  $("ordersList").innerHTML='<div class="empty">Unable to load orders. Please try again.</div>';
+ }
+
+ ordersLoading=false;
+}
+
+/* AUTO REFRESH CUSTOMER ORDERS */
+function startOrderPolling(){
+ if(orderPoller)clearInterval(orderPoller);
+ if(!customerToken)return;
+
+ orderPoller=setInterval(()=>{
+  if(customerToken)loadOrders();
+ },12000);
+}
+
+/* DIGITAL RECEIPT */
+function openReceipt(orderId){
+ const order=lastOrders.find(o=>String(o.id)===String(orderId));
+
+ if(!order){
+  alert("Receipt not found. Please refresh My Orders.");
+  return;
+ }
+
+ if(order.status!=="Completed"){
+  alert("Your digital receipt will be available when the order is Completed.");
+  return;
+ }
+
+ const items=order.items||[];
+ const itemRows=items.map(i=>`
+  <div class="receipt-line">
+   <span>${esc(i.name)} × ${esc(i.qty)}</span>
+   <span>${peso(Number(i.price)*Number(i.qty))}</span>
+  </div>
+ `).join("");
+
+ $("receiptContent").innerHTML=`
+  <h3>CANTEEN HUB MPLACE</h3>
+  <div class="receipt-center">CUSTOMER DIGITAL RECEIPT</div>
+  <hr>
+  <div>Order: ${esc(String(order.id).toUpperCase())}</div>
+  <div>Date: ${esc(order.date||"")}</div>
+  <div>Customer: ${esc(customer?.name||"Customer")}</div>
+  <div>Phone: ${esc(customer?.phone||"")}</div>
+  <div>Status: ${esc(order.status)}</div>
+  <hr>
+  <div style="font-weight:900">ORDER ITEMS</div>
+  <div class="receipt-items">${itemRows}</div>
+  <hr>
+  <div class="receipt-line"><strong>TOTAL</strong><strong>${peso(order.total)}</strong></div>
+  <div>Payment: ${esc(order.payment||"")}</div>
+  ${order.note?`<div>Note: ${esc(order.note)}</div>`:""}
+  <hr>
+  <div class="receipt-center">Thank you for ordering!</div>
+  <div class="receipt-center">Canteen Hub Mplace</div>
+ `;
+
+ openModal("receiptModal");
+}
+
+$("printCustomerReceipt").addEventListener("click",()=>window.print());
+
+$("viewOrderBtn").addEventListener("click",()=>{
+ closeModal("successModal");
+ setPanel("ordersPanel");
+});
+
+/* START WEBSITE */
+async function init(){
+ await restoreCustomer();
+
+ await Promise.all([
+  loadCategories(),
+  loadMenu()
+ ]);
+
+ renderCart();
+ renderAccount();
+ setupMenuRealtime();
+
+ if(customerToken)loadOrders();
+}
+
+window.addToCart=addToCart;
+window.changeCartQty=changeCartQty;
+window.openAuth=openAuth;
+window.closeModal=closeModal;
+window.setPanel=setPanel;
+window.logoutCustomer=logoutCustomer;
+window.openReceipt=openReceipt;
+
+init();
 </script>
 </body>
 </html>
