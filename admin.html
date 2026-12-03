@@ -197,7 +197,7 @@ h1{font-size:21px}
 <button data-page="reports"><span class="nav-icon">▥</span> Sales Reports</button>
 <button data-page="schedule"><span class="nav-icon">◷</span> Store Schedule</button>
 </nav>
-<div class="sidebar-bottom"><p class="admin-tag">🔐 Administrator Access</p><button class="logout" id="logoutBtn">↪ Sign out</button></div>
+<div class="sidebar-bottom"><p class="admin-tag"> Administrator Access</p><button class="logout" id="logoutBtn">↪ Sign out</button></div>
 </aside>
 
 <main class="main">
@@ -216,9 +216,9 @@ h1{font-size:21px}
 <div class="welcome"><div><h1>Good day, Boss Anjo</h1><div class="sub">Here's what's happening in your canteen today.</div></div><div class="date-label" id="todayDate"></div></div>
 <div class="stats">
 <div class="stat"><div class="stat-top"><span class="stat-label">TODAY'S SALES</span><span class="stat-icon">₱</span></div><div class="stat-value" id="todaySales">₱0.00</div></div>
-<div class="stat"><div class="stat-top"><span class="stat-label">TOTAL ORDERS</span><span class="stat-icon">🛍️</span></div><div class="stat-value" id="todayOrders">0</div></div>
-<div class="stat"><div class="stat-top"><span class="stat-label">MENU ITEMS</span><span class="stat-icon">🍱</span></div><div class="stat-value" id="menuCount">0</div></div>
-<div class="stat"><div class="stat-top"><span class="stat-label">ACTIVE STAFF</span><span class="stat-icon">👥</span></div><div class="stat-value" id="staffCount">0</div></div>
+<div class="stat"><div class="stat-top"><span class="stat-label">TOTAL ORDERS</span><span class="stat-icon">•</span></div><div class="stat-value" id="todayOrders">0</div></div>
+<div class="stat"><div class="stat-top"><span class="stat-label">MENU ITEMS</span><span class="stat-icon">•</span></div><div class="stat-value" id="menuCount">0</div></div>
+<div class="stat"><div class="stat-top"><span class="stat-label">ACTIVE STAFF</span><span class="stat-icon">•</span></div><div class="stat-value" id="staffCount">0</div></div>
 </div>
 <div class="panel">
 <div class="panel-head"><div><h3>Recent Orders</h3><p>Latest customer and POS transactions</p></div><button class="btn secondary" onclick="showPage('orders')">View all</button></div>
@@ -356,21 +356,21 @@ h1{font-size:21px}
 
 <div class="schedule-mode-grid">
 <label class="schedule-mode">
-<span class="mode-icon">🔒</span>
+<span class="mode-icon">•</span>
 <strong>Temporarily Close</strong>
 <small>Keep the store closed until you manually change the mode. No countdown and no automatic opening.</small>
 <input type="radio" name="storeMode" value="closed">
 </label>
 
 <label class="schedule-mode">
-<span class="mode-icon">🕒</span>
+<span class="mode-icon">•</span>
 <strong>Open on Schedule</strong>
 <small>Automatically open and close based on your selected opening and closing times.</small>
 <input type="radio" name="storeMode" value="schedule" checked>
 </label>
 
 <label class="schedule-mode">
-<span class="mode-icon">🟢</span>
+<span class="mode-icon">•</span>
 <strong>Open Now</strong>
 <small>Manually open the store immediately. It stays open until you change the mode.</small>
 <input type="radio" name="storeMode" value="now">
@@ -394,7 +394,7 @@ h1{font-size:21px}
 </label>
 
 <div class="schedule-preview" id="schedulePreview">
-<div class="schedule-preview-icon" id="schedulePreviewIcon">🕒</div>
+<div class="schedule-preview-icon" id="schedulePreviewIcon">•</div>
 <div><strong id="schedulePreviewTitle">OPENING SOON</strong><small id="schedulePreviewText">Your store will follow the configured opening and closing times.</small></div>
 </div>
 
@@ -549,17 +549,17 @@ preview.className="schedule-preview";
 
 if(mode==="closed"){
 preview.classList.add("closed");
-icon.textContent="🔒";
+icon.textContent="•";
 title.textContent="TEMPORARILY CLOSED";
 description.textContent="The store will remain closed until you manually change this setting. No countdown will be shown.";
 }else if(mode==="now"){
 preview.classList.add("open");
-icon.textContent="🟢";
+icon.textContent="•";
 title.textContent="WE ARE OPEN!";
 description.textContent="The store is manually open now and will stay open until you change the mode.";
 }else{
 preview.classList.add("open");
-icon.textContent="🕒";
+icon.textContent="•";
 title.textContent="OPEN ON SCHEDULE";
 description.textContent="Opening: "+open+" · Closing: "+close+". "+(countdown?"Customer opening countdown is enabled.":"Customer opening countdown is disabled.");
 }
