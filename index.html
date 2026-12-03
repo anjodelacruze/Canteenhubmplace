@@ -100,6 +100,7 @@ html.ordering-closed{overflow:hidden!important}
 </div>
 <div id="closedScreen" aria-live="polite">
  <div class="closed-card">
+  <div class="closed-lock" id="closedIcon">⚿</div>
   <h1 class="closed-title" id="closedTitle">LOADING STORE</h1>
   <p class="closed-message" id="closedMessage">Please wait while we check the store schedule.</p>
   <div class="closed-divider"></div>
@@ -161,11 +162,11 @@ const SESSION_KEY="canteen_customer_token";
 const USER_KEY="canteen_customer_user";
 const GUEST_KEY="canteen_guest_orders";
 const CATEGORY_ICONS={
- "Rice Meals":"",
- "Noodles & Pasta":"",
- "Snacks & Meryenda":"",
- "Drinks":"",
- "Desserts":""
+ "Rice Meals":"🍛",
+ "Noodles & Pasta":"🍜",
+ "Snacks & Meryenda":"🥪",
+ "Drinks":"🥤",
+ "Desserts":"🍧"
 };
 let menu=[],categories=[],cart={},activeCategory="",payment="Cash",customer=null;
 let customerToken=localStorage.getItem(SESSION_KEY)||"";
@@ -279,7 +280,7 @@ function updateOrderingSchedule(){
  }
  if(mode==="closed"){
   orderingIsOpen=false;
-  $("closedIcon").textContent="•••";
+  $("closedIcon").textContent="🔒";
   $("closedHoursText").innerHTML="CANTEEN HUB MPLACE";
   setClosedScreen(
    "TEMPORARILY CLOSED",
@@ -322,7 +323,7 @@ function updateOrderingSchedule(){
   return;
  }
  orderingIsOpen=false;
- $("closedIcon").textContent="•••";
+ $("closedIcon").textContent="🔒";
  $("closedHoursText").innerHTML=
   "DAILY SCHEDULE: <strong>"+
   esc(formatStoreTime(storeSchedule.open_time))+
@@ -987,7 +988,7 @@ function orderCard(o,isGuest=false){
    ${completed?`
     <button class="btn primary full" style="margin-top:12px"
      onclick="openReceipt('${esc(id)}','${isGuest?"guest":"account"}')">
-      View Digital Receipt
+     🧾 View Digital Receipt
     </button>
    `:""}
   </article>
