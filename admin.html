@@ -126,13 +126,39 @@ td{font-weight:500}
 .chart-date label{font-size:11px;font-weight:700;color:var(--muted)}
 .chart-date input{border:1px solid var(--line);background:#fbfdfb;border-radius:9px;padding:10px;font-size:12px;color:var(--text)}
 .chart-loading{font-size:12px;color:var(--muted);padding:12px 0}
+
+/* STORE SCHEDULE */
+.schedule-mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.schedule-mode{border:1px solid var(--line);background:#fbfdfb;border-radius:13px;padding:16px;cursor:pointer;transition:.2s;display:block}
+.schedule-mode:has(input:checked){border:2px solid var(--green);background:#f0faf4;box-shadow:0 5px 16px #17895c12}
+.schedule-mode input{accent-color:var(--green);margin:0 7px 0 0}
+.schedule-mode strong{font-size:13px;display:block;margin:10px 0 5px}
+.schedule-mode small{font-size:10px;line-height:1.5;color:var(--muted);display:block}
+.schedule-mode .mode-icon{font-size:23px}
+.schedule-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.schedule-time-grid .field{margin:8px 0}
+.schedule-time-grid input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:#fbfdfb;color:var(--text)}
+.schedule-toggle{display:flex;align-items:center;gap:10px;background:#f5faf6;border:1px solid var(--line);padding:14px;border-radius:11px;margin-top:15px}
+.schedule-toggle input{width:18px;height:18px;accent-color:var(--green)}
+.schedule-toggle strong{font-size:12px;display:block}
+.schedule-toggle small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.schedule-preview{display:flex;align-items:center;gap:14px;padding:17px;border-radius:12px;background:#f3faf5;border:1px solid #e1efe5;margin-top:15px}
+.schedule-preview-icon{width:43px;height:43px;flex:0 0 43px;border-radius:12px;background:white;display:grid;place-items:center;font-size:21px}
+.schedule-preview strong{font-family:Poppins;font-size:14px;display:block}
+.schedule-preview small{font-size:11px;color:var(--muted);display:block;margin-top:4px;line-height:1.5}
+.schedule-preview.closed{background:#fff5f3;border-color:#f5dfdb}
+.schedule-preview.closed .schedule-preview-icon{color:#c44;background:white}
+.schedule-preview.open{background:#effaf3;border-color:#d9efdf}
+.schedule-preview.open .schedule-preview-icon{color:var(--green)}
+.schedule-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.schedule-help{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px}
 .section.active .stat,.section.active .panel,.section.active .chart-panel{animation:fadeUp .55s ease both}
 .section.active .stat:nth-child(2){animation-delay:.07s}
 .section.active .stat:nth-child(3){animation-delay:.14s}
 .section.active .stat:nth-child(4){animation-delay:.21s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:800px){.chart-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.chart-grid{grid-template-columns:1fr}.schedule-mode-grid{grid-template-columns:1fr}}
 @media(max-width:700px){
 .sidebar{width:265px;transform:translateX(-100%);transition:.25s}
 .sidebar.open{transform:translateX(0)}
@@ -153,6 +179,7 @@ h1{font-size:21px}
 .chart-wrap{height:240px}
 .chart-summary{grid-template-columns:1fr 1fr}
 .chart-highlight strong{font-size:14px}
+.schedule-time-grid{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -168,6 +195,7 @@ h1{font-size:21px}
 <button data-page="menu"><span class="nav-icon">☷</span> Menu Management</button>
 <button data-page="staff"><span class="nav-icon">♙</span> Staff Management</button>
 <button data-page="reports"><span class="nav-icon">▥</span> Sales Reports</button>
+<button data-page="schedule"><span class="nav-icon">◷</span> Store Schedule</button>
 </nav>
 <div class="sidebar-bottom"><p class="admin-tag">🔐 Administrator Access</p><button class="logout" id="logoutBtn">↪ Sign out</button></div>
 </aside>
@@ -313,6 +341,74 @@ h1{font-size:21px}
 <div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDER ID</th><th>SOURCE</th><th>PAYMENT</th><th>AMOUNT</th></tr></thead><tbody id="reportTable"><tr><td colspan="5" class="empty">Choose a date range and generate report.</td></tr></tbody></table></div>
 </div>
 </section>
+
+<!-- STORE SCHEDULE -->
+<section class="section" id="page-schedule">
+<div class="welcome">
+<div><h1>Store Schedule</h1><div class="sub">Control when customers can access Canteen Hub and place orders.</div></div>
+</div>
+
+<div class="panel">
+<div class="panel-head">
+<div><h3>Store Availability</h3><p>Choose how your canteen should appear on the customer website.</p></div>
+<button class="btn secondary" type="button" id="refreshScheduleBtn">↻ Refresh</button>
+</div>
+
+<div class="schedule-mode-grid">
+<label class="schedule-mode">
+<span class="mode-icon">🔒</span>
+<strong>Temporarily Close</strong>
+<small>Keep the store closed until you manually change the mode. No countdown and no automatic opening.</small>
+<input type="radio" name="storeMode" value="closed">
+</label>
+
+<label class="schedule-mode">
+<span class="mode-icon">🕒</span>
+<strong>Open on Schedule</strong>
+<small>Automatically open and close based on your selected opening and closing times.</small>
+<input type="radio" name="storeMode" value="schedule" checked>
+</label>
+
+<label class="schedule-mode">
+<span class="mode-icon">🟢</span>
+<strong>Open Now</strong>
+<small>Manually open the store immediately. It stays open until you change the mode.</small>
+<input type="radio" name="storeMode" value="now">
+</label>
+</div>
+
+<div class="schedule-time-grid" style="margin-top:22px">
+<div class="field">
+<label for="storeOpenTime">OPENING TIME</label>
+<input type="time" id="storeOpenTime" value="10:00">
+</div>
+<div class="field">
+<label for="storeCloseTime">CLOSING TIME</label>
+<input type="time" id="storeCloseTime" value="17:00">
+</div>
+</div>
+
+<label class="schedule-toggle">
+<input type="checkbox" id="storeCountdown" checked>
+<span><strong>Enable opening countdown</strong><small>Show customers the countdown before the scheduled opening time.</small></span>
+</label>
+
+<div class="schedule-preview" id="schedulePreview">
+<div class="schedule-preview-icon" id="schedulePreviewIcon">🕒</div>
+<div><strong id="schedulePreviewTitle">OPENING SOON</strong><small id="schedulePreviewText">Your store will follow the configured opening and closing times.</small></div>
+</div>
+
+<div class="schedule-help">
+All schedule times use Philippine Time (Asia/Manila, UTC+8). The customer website will read these saved settings from Supabase.
+</div>
+
+<div class="schedule-actions">
+<button class="btn" type="button" id="saveScheduleBtn">Save Settings</button>
+<button class="btn secondary" type="button" id="refreshScheduleBtnBottom">Reload Settings</button>
+</div>
+</div>
+</section>
+
 </div>
 </main>
 </div>
@@ -421,18 +517,153 @@ return false;
 return true;
 }
 
+/* STORE SCHEDULE SETTINGS */
+
+function getSelectedStoreMode(){
+return document.querySelector('input[name="storeMode"]:checked')?.value||"schedule";
+}
+
+function getManilaTimeParts(){
+const parts=new Intl.DateTimeFormat("en-GB",{
+timeZone:"Asia/Manila",
+hour:"2-digit",
+minute:"2-digit",
+hourCycle:"h23"
+}).formatToParts(new Date());
+const hour=Number(parts.find(p=>p.type==="hour")?.value||0);
+const minute=Number(parts.find(p=>p.type==="minute")?.value||0);
+return {hour,minute,total:hour*60+minute};
+}
+
+function updateSchedulePreview(){
+const mode=getSelectedStoreMode();
+const open=document.getElementById("storeOpenTime").value||"10:00";
+const close=document.getElementById("storeCloseTime").value||"17:00";
+const countdown=document.getElementById("storeCountdown").checked;
+const preview=document.getElementById("schedulePreview");
+const icon=document.getElementById("schedulePreviewIcon");
+const title=document.getElementById("schedulePreviewTitle");
+const description=document.getElementById("schedulePreviewText");
+
+preview.className="schedule-preview";
+
+if(mode==="closed"){
+preview.classList.add("closed");
+icon.textContent="🔒";
+title.textContent="TEMPORARILY CLOSED";
+description.textContent="The store will remain closed until you manually change this setting. No countdown will be shown.";
+}else if(mode==="now"){
+preview.classList.add("open");
+icon.textContent="🟢";
+title.textContent="WE ARE OPEN!";
+description.textContent="The store is manually open now and will stay open until you change the mode.";
+}else{
+preview.classList.add("open");
+icon.textContent="🕒";
+title.textContent="OPEN ON SCHEDULE";
+description.textContent="Opening: "+open+" · Closing: "+close+". "+(countdown?"Customer opening countdown is enabled.":"Customer opening countdown is disabled.");
+}
+}
+
+async function loadStoreSettings(){
+const button=document.getElementById("refreshScheduleBtn");
+const bottomButton=document.getElementById("refreshScheduleBtnBottom");
+if(button){button.disabled=true;button.textContent="Loading...";}
+if(bottomButton)bottomButton.disabled=true;
+
+try{
+const {data,error}=await db.from("store_settings")
+.select("id,mode,open_time,close_time,countdown_enabled")
+.eq("id",1)
+.maybeSingle();
+
+if(error)throw error;
+if(!data)throw new Error("No store settings row found. Please check the store_settings table in Supabase.");
+
+const mode=["closed","schedule","now"].includes(data.mode)?data.mode:"schedule";
+document.querySelectorAll('input[name="storeMode"]').forEach(input=>{
+input.checked=input.value===mode;
+});
+
+document.getElementById("storeOpenTime").value=String(data.open_time||"10:00").slice(0,5);
+document.getElementById("storeCloseTime").value=String(data.close_time||"17:00").slice(0,5);
+document.getElementById("storeCountdown").checked=data.countdown_enabled!==false;
+
+updateSchedulePreview();
+}catch(error){
+notice("Could not load store settings: "+error.message,true);
+}finally{
+if(button){button.disabled=false;button.textContent="↻ Refresh";}
+if(bottomButton)bottomButton.disabled=false;
+}
+}
+
+async function saveStoreSettings(){
+const mode=getSelectedStoreMode();
+const openTime=document.getElementById("storeOpenTime").value;
+const closeTime=document.getElementById("storeCloseTime").value;
+const countdownEnabled=document.getElementById("storeCountdown").checked;
+const button=document.getElementById("saveScheduleBtn");
+
+if(!openTime||!closeTime){
+notice("Please select both opening and closing times.",true);
+return;
+}
+
+if(mode==="schedule"&&closeTime<=openTime){
+notice("Closing time must be later than opening time. Overnight schedules are not supported yet.",true);
+return;
+}
+
+button.disabled=true;
+button.textContent="Saving...";
+
+try{
+const payload={
+id:1,
+mode,
+open_time:openTime,
+close_time:closeTime,
+countdown_enabled:countdownEnabled,
+updated_at:new Date().toISOString()
+};
+
+const {error}=await db.from("store_settings").upsert(payload,{onConflict:"id"});
+if(error)throw error;
+
+updateSchedulePreview();
+notice("Store schedule settings saved successfully!");
+}catch(error){
+notice("Could not save store settings: "+error.message,true);
+}finally{
+button.disabled=false;
+button.textContent="Save Settings";
+}
+}
+
+document.querySelectorAll('input[name="storeMode"]').forEach(input=>{
+input.addEventListener("change",updateSchedulePreview);
+});
+document.getElementById("storeOpenTime").addEventListener("change",updateSchedulePreview);
+document.getElementById("storeCloseTime").addEventListener("change",updateSchedulePreview);
+document.getElementById("storeCountdown").addEventListener("change",updateSchedulePreview);
+document.getElementById("saveScheduleBtn").addEventListener("click",saveStoreSettings);
+document.getElementById("refreshScheduleBtn").addEventListener("click",loadStoreSettings);
+document.getElementById("refreshScheduleBtnBottom").addEventListener("click",loadStoreSettings);
+
 function showPage(name){
 const page=document.getElementById("page-"+name);
 if(!page)return;
 document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
 page.classList.add("active");
 document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-const titles={overview:"Overview",orders:"Customer Orders",menu:"Menu Management",staff:"Staff Management",reports:"Sales Reports"};
+const titles={overview:"Overview",orders:"Customer Orders",menu:"Menu Management",staff:"Staff Management",reports:"Sales Reports",schedule:"Store Schedule"};
 document.getElementById("pageTitle").textContent=titles[name]||"Dashboard";
 document.getElementById("sidebar").classList.remove("open");
 if(name==="orders")renderOrders();
 if(name==="menu"){loadCategories();renderMenu();}
 if(name==="staff")loadStaff();
+if(name==="schedule")loadStoreSettings();
 }
 window.showPage=showPage;
 
