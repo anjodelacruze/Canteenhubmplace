@@ -280,7 +280,7 @@ function updateOrderingSchedule(){
  }
  if(mode==="closed"){
   orderingIsOpen=false;
-  $("closedIcon").textContent="🔒";
+  $("closedIcon").textContent="";
   $("closedHoursText").innerHTML="CANTEEN HUB MPLACE";
   setClosedScreen(
    "TEMPORARILY CLOSED",
@@ -323,7 +323,7 @@ function updateOrderingSchedule(){
   return;
  }
  orderingIsOpen=false;
- $("closedIcon").textContent="🔒";
+ $("closedIcon").textContent="";
  $("closedHoursText").innerHTML=
   "DAILY SCHEDULE: <strong>"+
   esc(formatStoreTime(storeSchedule.open_time))+
