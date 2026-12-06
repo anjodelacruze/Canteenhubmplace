@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,14 +22,14 @@ body{margin:0;background:var(--bg);font-family:Inter,sans-serif;color:var(--text
 button,input,select{font:inherit}
 button{cursor:pointer}
 .layout{min-height:100vh}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:var(--dark);color:white;padding:22px 16px;display:flex;flex-direction:column;z-index:20}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:var(--dark);color:white;padding:22px 16px;display:flex;flex-direction:column;z-index:20;transition:.25s}
 .brand{display:flex;align-items:center;gap:11px;padding:4px 7px 27px}
 .logo{width:43px;height:43px;border-radius:13px;background:white;color:var(--green);display:grid;place-items:center;font-weight:900;font-size:17px}
 .brand strong{font-family:Poppins;font-size:15px}
 .brand small{display:block;color:#b7d8c7;font-size:10px;margin-top:3px;letter-spacing:1px}
 .nav-label{font-size:10px;color:#9bc5ad;font-weight:800;letter-spacing:1.5px;padding:13px 10px 8px}
-.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:0;border-radius:11px;background:transparent;color:#d8e9df;text-align:left;font-size:13px;font-weight:600;margin:3px 0}
-.nav button.active,.nav button:hover{background:#ffffff19;color:white}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:0;border-radius:11px;background:transparent;color:#d8e9df;text-align:left;font-size:13px;font-weight:600;margin:3px 0;transition:.2s}
+.nav button.active,.nav button:hover{background:#ffffff19;color:white;transform:translateX(3px)}
 .nav-icon{width:21px;text-align:center;font-size:17px}
 .sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff20;padding-top:16px}
 .admin-tag{font-size:11px;color:#c0ddca;margin:0 0 12px;padding-left:8px}
@@ -41,27 +40,28 @@ button{cursor:pointer}
 .top-right{display:flex;align-items:center;gap:12px}
 .role-pill{background:var(--light);color:var(--green);padding:8px 12px;border-radius:30px;font-size:11px;font-weight:800}
 .avatar{width:35px;height:35px;border-radius:50%;background:var(--dark);color:white;display:grid;place-items:center;font-weight:800}
-.content{padding:28px;max-width:1400px;margin:auto}
+.content{padding:28px;max-width:1500px;margin:auto}
 .welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
 h1{font-family:Poppins;font-size:24px;margin:0 0 5px}
 .sub{font-size:13px;color:var(--muted)}
 .date-label{font-size:12px;color:var(--muted);background:white;border:1px solid var(--line);padding:10px 13px;border-radius:10px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
-.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:18px}
+.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 5px 18px #124c3708}
 .stat-top{display:flex;justify-content:space-between;align-items:center}
 .stat-icon{width:37px;height:37px;border-radius:11px;background:var(--light);display:grid;place-items:center;font-size:18px}
 .stat-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:15px}
-.stat-value{font-size:23px;font-weight:800;margin-top:5px}
+.stat-value{font-size:23px;font-weight:800;margin-top:5px;overflow-wrap:anywhere}
 .panel{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:18px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
 .panel-head h3{font-family:Poppins;font-size:15px;margin:0}
 .panel-head p{font-size:11px;color:var(--muted);margin:4px 0 0}
-.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:white;font-weight:700;font-size:12px}
+.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:white;font-weight:700;font-size:12px;transition:.2s}
+.btn:hover{filter:brightness(.94);transform:translateY(-1px)}
 .btn.secondary{background:var(--light);color:var(--green)}
 .btn.danger{background:#fff0f0;color:var(--red)}
 .btn.dark{background:var(--dark)}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
 .toolbar input,.toolbar select,.field input,.field select{border:1px solid var(--line);background:#fbfdfb;border-radius:9px;padding:11px 12px;outline:none;color:var(--text);font-size:12px;min-width:0}
 .toolbar input{flex:1;min-width:140px}
 .table-wrap{overflow-x:auto}
@@ -111,21 +111,33 @@ td{font-weight:500}
 .staff-actions .btn{padding:8px 10px;font-size:10px}
 .staff-delete-warning{font-size:12px;line-height:1.7;color:#9d3333;background:#fff3f3;border:1px solid #ffe0e0;border-radius:10px;padding:12px;margin:12px 0}
 
-/* REPORT GRAPHS */
+/* SALES REPORTS */
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
 .chart-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
 .chart-panel h3{font-family:Poppins;font-size:14px;margin:0 0 5px}
-.chart-panel p{font-size:11px;color:var(--muted);margin:0 0 15px}
+.chart-panel p{font-size:11px;color:var(--muted);margin:0 0 15px;line-height:1.5}
 .chart-wrap{position:relative;height:270px;width:100%}
 .chart-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
-.chart-highlight{background:#f4faf6;border:1px solid #e3f0e7;border-radius:12px;padding:14px}
+.chart-highlight{background:#f4faf6;border:1px solid #e3f0e7;border-radius:12px;padding:14px;min-width:0}
 .chart-highlight small{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-bottom:7px}
 .chart-highlight strong{font-family:Poppins;font-size:16px;color:var(--green);display:block;overflow-wrap:anywhere}
 .chart-highlight span{font-size:11px;color:var(--muted);display:block;margin-top:5px}
 .chart-date{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .chart-date label{font-size:11px;font-weight:700;color:var(--muted)}
 .chart-date input{border:1px solid var(--line);background:#fbfdfb;border-radius:9px;padding:10px;font-size:12px;color:var(--text)}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.report-note{font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 14px}
+.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.comparison-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fbfdfb;min-width:0}
+.comparison-card h4{font-family:Poppins;font-size:13px;margin:0 0 12px}
+.comparison-value{font-size:20px;font-weight:800;color:var(--green);overflow-wrap:anywhere}
+.comparison-label{font-size:10px;color:var(--muted);margin-top:5px}
+.comparison-change{font-size:11px;font-weight:800;margin-top:9px}
+.comparison-change.up{color:#16844f}
+.comparison-change.down{color:#c33}
+.comparison-change.neutral{color:var(--muted)}
 .chart-loading{font-size:12px;color:var(--muted);padding:12px 0}
+.export-status{font-size:11px;color:var(--muted);align-self:center}
 
 /* STORE SCHEDULE */
 .schedule-mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -152,15 +164,28 @@ td{font-weight:500}
 .schedule-preview.open .schedule-preview-icon{color:var(--green)}
 .schedule-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 .schedule-help{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px}
-.section.active .stat,.section.active .panel,.section.active .chart-panel{animation:fadeUp .55s ease both}
-.section.active .stat:nth-child(2){animation-delay:.07s}
-.section.active .stat:nth-child(3){animation-delay:.14s}
-.section.active .stat:nth-child(4){animation-delay:.21s}
+.section.active .stat,.section.active .panel,.section.active .chart-panel{animation:fadeUp .45s ease both}
+.section.active .stat:nth-child(2){animation-delay:.06s}
+.section.active .stat:nth-child(3){animation-delay:.12s}
+.section.active .stat:nth-child(4){animation-delay:.18s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+
+@media print{
+body{background:white!important}
+.sidebar,.topbar,.mobile-menu,.notice,.report-actions,.toolbar button,.chart-date button{display:none!important}
+.main{margin:0!important}
+.content{padding:0!important;max-width:none!important}
+.section{display:none!important}
+#page-reports{display:block!important}
+#page-reports .panel{border:0!important;padding:0!important}
+#page-reports .chart-panel,#page-reports .stat,#page-reports .chart-highlight{break-inside:avoid}
+#page-reports .chart-grid{grid-template-columns:1fr 1fr}
+#page-reports .chart-wrap{height:220px}
+}
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:800px){.chart-grid{grid-template-columns:1fr}.schedule-mode-grid{grid-template-columns:1fr}}
 @media(max-width:700px){
-.sidebar{width:265px;transform:translateX(-100%);transition:.25s}
+.sidebar{width:265px;transform:translateX(-100%)}
 .sidebar.open{transform:translateX(0)}
 .main{margin-left:0}
 .topbar{height:62px;padding:0 15px}
@@ -180,6 +205,7 @@ h1{font-size:21px}
 .chart-summary{grid-template-columns:1fr 1fr}
 .chart-highlight strong{font-size:14px}
 .schedule-time-grid{grid-template-columns:1fr 1fr}
+.comparison-grid{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -197,7 +223,7 @@ h1{font-size:21px}
 <button data-page="reports"><span class="nav-icon">▥</span> Sales Reports</button>
 <button data-page="schedule"><span class="nav-icon">◷</span> Store Schedule</button>
 </nav>
-<div class="sidebar-bottom"><p class="admin-tag"> Administrator Access</p><button class="logout" id="logoutBtn">↪ Sign out</button></div>
+<div class="sidebar-bottom"><p class="admin-tag">Administrator Access</p><button class="logout" id="logoutBtn">↪ Sign out</button></div>
 </aside>
 
 <main class="main">
@@ -256,14 +282,9 @@ h1{font-size:21px}
 </section>
 
 <section class="section" id="page-staff">
-<div class="welcome">
-<div><h1>Staff Management</h1><div class="sub">Create, assign, update and permanently delete staff accounts.</div></div>
-</div>
-
+<div class="welcome"><div><h1>Staff Management</h1><div class="sub">Create, assign, update and permanently delete staff accounts.</div></div></div>
 <div class="panel">
-<div class="panel-head">
-<div><h3>＋ Create Staff Account</h3><p>Create a new login account using email and password.</p></div>
-</div>
+<div class="panel-head"><div><h3>＋ Create Staff Account</h3><p>Create a new login account using email and password.</p></div></div>
 <div class="notice" id="staffNotice" style="display:none"></div>
 <form id="createStaffForm">
 <div class="staff-form-grid">
@@ -275,7 +296,6 @@ h1{font-size:21px}
 <button class="btn" type="submit" id="createStaffBtn">＋ Create Account</button>
 </form>
 </div>
-
 <div class="panel">
 <div class="panel-head"><div><h3>Assign Existing Account</h3><p>Assign a role to an account that already exists in Supabase Auth.</p></div></div>
 <div class="toolbar">
@@ -284,26 +304,39 @@ h1{font-size:21px}
 <button class="btn" id="assignStaffBtn" type="button">Assign role</button>
 </div>
 </div>
-
 <div class="panel">
 <div class="panel-head"><div><h3>Registered Staff</h3><p>Manage existing Cashier and Manager accounts.</p></div><button class="btn secondary" id="refreshStaffBtn" type="button">↻ Refresh</button></div>
 <div class="table-wrap"><table><thead><tr><th>EMAIL</th><th>ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="staffTable"><tr><td colspan="4" class="empty">Loading staff...</td></tr></tbody></table></div>
 </div>
 </section>
 
+<!-- UPDATED SALES REPORTS -->
 <section class="section" id="page-reports">
-<div class="welcome"><div><h1>Sales Reports</h1><div class="sub">Sales summary from recorded completed orders.</div></div></div>
+<div class="welcome">
+<div><h1>Sales Reports</h1><div class="sub">Advanced sales analytics from recorded completed orders.</div></div>
+</div>
 
 <div class="panel">
+<div class="panel-head">
+<div><h3>Report Date Range</h3><p>Select the dates you want to include in your sales report.</p></div>
+</div>
 <div class="toolbar">
 <label style="font-size:11px;align-self:center">From <input type="date" id="reportStart"></label>
 <label style="font-size:11px;align-self:center">To <input type="date" id="reportEnd"></label>
 <button class="btn" id="runReport">Generate report</button>
 </div>
+<div class="report-actions">
+<button class="btn secondary" id="exportCSV">↓ Export CSV</button>
+<button class="btn dark" id="printReport">▣ Print / Save PDF</button>
+<span class="export-status" id="exportStatus"></span>
+</div>
+<div class="report-note">Reports include completed orders only. For monthly comparison, choose a date range that covers multiple months.</div>
 
 <div class="stats">
 <div class="stat"><div class="stat-label">COMPLETED SALES</div><div class="stat-value" id="reportSales">₱0.00</div></div>
 <div class="stat"><div class="stat-label">COMPLETED ORDERS</div><div class="stat-value" id="reportOrders">0</div></div>
+<div class="stat"><div class="stat-label">AVERAGE ORDER VALUE</div><div class="stat-value" id="reportAverage">₱0.00</div></div>
+<div class="stat"><div class="stat-label">TOTAL ITEMS SOLD</div><div class="stat-value" id="reportItemsSold">0</div></div>
 </div>
 
 <div class="chart-summary">
@@ -322,14 +355,50 @@ h1{font-size:21px}
 <div class="chart-grid">
 <div class="chart-panel">
 <h3>Daily Sales Trend</h3>
-<p>Line graph ng daily completed sales sa napiling date range.</p>
+<p>Daily completed sales within the selected date range.</p>
 <div class="chart-wrap"><canvas id="salesTrendChart"></canvas></div>
 </div>
 <div class="chart-panel">
-<h3>Best Sellers</h3>
-<p>Vertical bar graph ng dami ng pagkaing na-order sa date range.</p>
+<h3>Top 5 Best Sellers</h3>
+<p>Top five menu items ranked by quantity sold.</p>
 <div class="chart-wrap"><canvas id="bestSellerChart"></canvas></div>
 </div>
+</div>
+
+<div class="panel">
+<div class="panel-head"><div><h3>Canteen Sales Comparison</h3><p>Compare sales performance between Canteen 1 and Canteen 2.</p></div></div>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Canteen 1</h4>
+<div class="comparison-value" id="canteen1Sales">₱0.00</div>
+<div class="comparison-label" id="canteen1Orders">0 orders · 0 items</div>
+</div>
+<div class="comparison-card">
+<h4>Canteen 2</h4>
+<div class="comparison-value" id="canteen2Sales">₱0.00</div>
+<div class="comparison-label" id="canteen2Orders">0 orders · 0 items</div>
+</div>
+</div>
+<div class="chart-wrap"><canvas id="canteenChart"></canvas></div>
+<div class="report-note" id="canteenNote">Canteen sales are assigned using the canteen value of each matching menu item. Unmatched items are excluded from the canteen comparison.</div>
+</div>
+
+<div class="panel">
+<div class="panel-head"><div><h3>Monthly Sales Comparison</h3><p>Monthly sales totals for the selected date range.</p></div></div>
+<div class="comparison-grid">
+<div class="comparison-card">
+<h4>Latest Month in Range</h4>
+<div class="comparison-value" id="latestMonthSales">₱0.00</div>
+<div class="comparison-label" id="latestMonthLabel">—</div>
+</div>
+<div class="comparison-card">
+<h4>Previous Month in Range</h4>
+<div class="comparison-value" id="previousMonthSales">₱0.00</div>
+<div class="comparison-label" id="previousMonthLabel">—</div>
+<div class="comparison-change neutral" id="monthlyChange">Not enough data</div>
+</div>
+</div>
+<div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
 </div>
 
 <div class="chart-date">
@@ -338,74 +407,42 @@ h1{font-size:21px}
 <button class="btn secondary" id="refreshBestSeller">View daily best seller</button>
 </div>
 
+<div class="panel">
+<div class="panel-head"><div><h3>Top 5 Best Sellers Breakdown</h3><p>Quantity sold and estimated item revenue.</p></div></div>
+<div class="table-wrap">
+<table><thead><tr><th>RANK</th><th>MENU ITEM</th><th>QUANTITY SOLD</th><th>ITEM REVENUE</th></tr></thead>
+<tbody id="bestSellerTable"><tr><td colspan="4" class="empty">Generate a report to view best sellers.</td></tr></tbody></table>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-head"><div><h3>Daily Order Breakdown</h3><p>Completed transactions included in this report.</p></div></div>
 <div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDER ID</th><th>SOURCE</th><th>PAYMENT</th><th>AMOUNT</th></tr></thead><tbody id="reportTable"><tr><td colspan="5" class="empty">Choose a date range and generate report.</td></tr></tbody></table></div>
+</div>
 </div>
 </section>
 
 <!-- STORE SCHEDULE -->
 <section class="section" id="page-schedule">
-<div class="welcome">
-<div><h1>Store Schedule</h1><div class="sub">Control when customers can access Canteen Hub and place orders.</div></div>
-</div>
-
+<div class="welcome"><div><h1>Store Schedule</h1><div class="sub">Control when customers can access Canteen Hub and place orders.</div></div></div>
 <div class="panel">
-<div class="panel-head">
-<div><h3>Store Availability</h3><p>Choose how your canteen should appear on the customer website.</p></div>
-<button class="btn secondary" type="button" id="refreshScheduleBtn">↻ Refresh</button>
-</div>
-
+<div class="panel-head"><div><h3>Store Availability</h3><p>Choose how your canteen should appear on the customer website.</p></div><button class="btn secondary" type="button" id="refreshScheduleBtn">↻ Refresh</button></div>
 <div class="schedule-mode-grid">
-<label class="schedule-mode">
-<span class="mode-icon">•</span>
-<strong>Temporarily Close</strong>
-<small>Keep the store closed until you manually change the mode. No countdown and no automatic opening.</small>
-<input type="radio" name="storeMode" value="closed">
-</label>
-
-<label class="schedule-mode">
-<span class="mode-icon">•</span>
-<strong>Open on Schedule</strong>
-<small>Automatically open and close based on your selected opening and closing times.</small>
-<input type="radio" name="storeMode" value="schedule" checked>
-</label>
-
-<label class="schedule-mode">
-<span class="mode-icon">•</span>
-<strong>Open Now</strong>
-<small>Manually open the store immediately. It stays open until you change the mode.</small>
-<input type="radio" name="storeMode" value="now">
-</label>
+<label class="schedule-mode"><span class="mode-icon">•</span><strong>Temporarily Close</strong><small>Keep the store closed until you manually change the mode. No countdown and no automatic opening.</small><input type="radio" name="storeMode" value="closed"></label>
+<label class="schedule-mode"><span class="mode-icon">•</span><strong>Open on Schedule</strong><small>Automatically open and close based on your selected opening and closing times.</small><input type="radio" name="storeMode" value="schedule" checked></label>
+<label class="schedule-mode"><span class="mode-icon">•</span><strong>Open Now</strong><small>Manually open the store immediately. It stays open until you change the mode.</small><input type="radio" name="storeMode" value="now"></label>
 </div>
-
 <div class="schedule-time-grid" style="margin-top:22px">
-<div class="field">
-<label for="storeOpenTime">OPENING TIME</label>
-<input type="time" id="storeOpenTime" value="10:00">
+<div class="field"><label for="storeOpenTime">OPENING TIME</label><input type="time" id="storeOpenTime" value="10:00"></div>
+<div class="field"><label for="storeCloseTime">CLOSING TIME</label><input type="time" id="storeCloseTime" value="17:00"></div>
 </div>
-<div class="field">
-<label for="storeCloseTime">CLOSING TIME</label>
-<input type="time" id="storeCloseTime" value="17:00">
-</div>
-</div>
-
-<label class="schedule-toggle">
-<input type="checkbox" id="storeCountdown" checked>
-<span><strong>Enable opening countdown</strong><small>Show customers the countdown before the scheduled opening time.</small></span>
-</label>
-
+<label class="schedule-toggle"><input type="checkbox" id="storeCountdown" checked><span><strong>Enable opening countdown</strong><small>Show customers the countdown before the scheduled opening time.</small></span></label>
 <div class="schedule-preview" id="schedulePreview">
 <div class="schedule-preview-icon" id="schedulePreviewIcon">•</div>
 <div><strong id="schedulePreviewTitle">OPENING SOON</strong><small id="schedulePreviewText">Your store will follow the configured opening and closing times.</small></div>
 </div>
-
-<div class="schedule-help">
-All schedule times use Philippine Time (Asia/Manila, UTC+8). The customer website will read these saved settings from Supabase.
-</div>
-
-<div class="schedule-actions">
-<button class="btn" type="button" id="saveScheduleBtn">Save Settings</button>
-<button class="btn secondary" type="button" id="refreshScheduleBtnBottom">Reload Settings</button>
-</div>
+<div class="schedule-help">All schedule times use Philippine Time (Asia/Manila, UTC+8). The customer website will read these saved settings from Supabase.</div>
+<div class="schedule-actions"><button class="btn" type="button" id="saveScheduleBtn">Save Settings</button><button class="btn secondary" type="button" id="refreshScheduleBtnBottom">Reload Settings</button></div>
 </div>
 </section>
 
@@ -438,822 +475,1805 @@ All schedule times use Philippine Time (Asia/Manila, UTC+8). The customer websit
 </div>
 </div>
 
+<!-- PART 2: JAVASCRIPT -->
 <script>
-"use strict";
+/* =========================================
+   SUPABASE CONFIGURATION
+========================================= */
+const SUPABASE_URL = "https://gnshodnqpxuxupfvnkoc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
 
-const SUPABASE_URL="https://gnshodnqpxuxupfvnkoc.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-let allOrders=[];
-let allMenu=[];
-let allStaff=[];
-let allCategories=[];
-let selectedMenuImage=null;
-let salesTrendChart=null;
-let bestSellerChart=null;
-let reportCompletedOrders=[];
+/* =========================================
+   GLOBAL VARIABLES
+========================================= */
+let allOrders = [];
+let allMenu = [];
+let allStaff = [];
+let allCategories = [];
 
-const money=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
-const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dateText=d=>d?new Date(d).toLocaleString("en-PH",{dateStyle:"medium",timeStyle:"short"}):"—";
-const localDateKey=d=>{
-const x=new Date(d);
-return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
-};
-const todayKey=()=>localDateKey(new Date());
+let selectedMenuImage = null;
 
-function notice(text,error=false){
-const el=document.getElementById("notice");
-if(!el)return;
-el.textContent=text;
-el.className="notice"+(error?" error":"");
-el.style.display="block";
-if(error&&typeof window.CanteenDebug?.log==="function")window.CanteenDebug.log(text,"ERROR");
-window.scrollTo({top:0,behavior:"smooth"});
+let salesTrendChart = null;
+let bestSellerChart = null;
+let canteenChart = null;
+let monthlyChart = null;
+
+let reportCompletedOrders = [];
+let reportOrderItems = [];
+let reportBestSellers = [];
+let reportCanteenTotals = {};
+let reportMonthlyTotals = {};
+
+let reportStartDate = "";
+let reportEndDate = "";
+
+/* =========================================
+   HELPERS
+========================================= */
+const $ = id => document.getElementById(id);
+
+function money(value){
+  return "₱" + Number(value || 0).toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
 
-function staffNotice(text,error=false){
-const el=document.getElementById("staffNotice");
-if(!el)return;
-el.textContent=text;
-el.className="notice"+(error?" error":"");
-el.style.display="block";
-if(error&&typeof window.CanteenDebug?.log==="function")window.CanteenDebug.log(text,"ERROR");
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
 }
 
-function countUp(element,value,isMoney=false){
-if(!element)return;
-const target=Number(value)||0;
-const duration=750;
-const start=performance.now();
-function step(now){
-const progress=Math.min((now-start)/duration,1);
-const eased=1-Math.pow(1-progress,3);
-const current=target*eased;
-element.textContent=isMoney?money(current):Math.round(current).toLocaleString("en-PH");
-if(progress<1)requestAnimationFrame(step);
-}
-requestAnimationFrame(step);
+function dateText(value){
+  if(!value) return "—";
+
+  return new Date(value).toLocaleDateString("en-PH", {
+    year:"numeric",
+    month:"short",
+    day:"numeric"
+  });
 }
 
+function localDateKey(date = new Date()){
+  const year = date.getFullYear();
+  const month = String(date.getMonth()+1).padStart(2,"0");
+  const day = String(date.getDate()).padStart(2,"0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function todayKey(){
+  return localDateKey(new Date());
+}
+
+function notice(message, error = false){
+  const el = $("notice");
+  if(!el) return;
+
+  el.textContent = message;
+  el.className = error ? "notice error" : "notice";
+  el.style.display = "block";
+
+  setTimeout(() => {
+    el.style.display = "none";
+  }, 4500);
+}
+
+function staffNotice(message, error = false){
+  const el = $("staffNotice");
+  if(!el) return;
+
+  el.textContent = message;
+  el.className = error ? "notice error" : "notice";
+  el.style.display = "block";
+
+  setTimeout(() => {
+    el.style.display = "none";
+  }, 5000);
+}
+
+function countUp(element, target, prefix = "", decimals = 0){
+  if(!element) return;
+
+  const finalValue = Number(target || 0);
+  const duration = 850;
+  const startTime = performance.now();
+
+  function update(now){
+    const progress = Math.min((now-startTime)/duration,1);
+    const eased = 1-Math.pow(1-progress,3);
+    const value = finalValue*eased;
+
+    element.textContent = prefix + value.toLocaleString("en-PH", {
+      minimumFractionDigits:decimals,
+      maximumFractionDigits:decimals
+    });
+
+    if(progress < 1) requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
+}
+
+function orderTotal(order){
+  return Number(
+    order.total_amount ??
+    order.total ??
+    order.grand_total ??
+    0
+  );
+}
+
+function orderId(order){
+  return order.order_number || order.id || "—";
+}
+
+function orderCustomer(order){
+  return order.customer_name ||
+         order.full_name ||
+         order.name ||
+         "Guest";
+}
+
+function orderPhone(order){
+  return order.customer_phone ||
+         order.phone ||
+         "—";
+}
+
+function orderPayment(order){
+  return order.payment_method ||
+         order.payment ||
+         "—";
+}
+
+function orderSource(order){
+  return order.order_type ||
+         order.source ||
+         order.order_source ||
+         "Online";
+}
+
+function statusClass(status){
+  return String(status || "Pending").replace(/\s+/g,"");
+}
+
+function formatDateTime(value){
+  if(!value) return "—";
+
+  return new Date(value).toLocaleString("en-PH",{
+    month:"short",
+    day:"numeric",
+    year:"numeric",
+    hour:"numeric",
+    minute:"2-digit"
+  });
+}
+
+function destroyChart(chart){
+  if(chart){
+    chart.destroy();
+  }
+}
+
+/* =========================================
+   ADMIN AUTHENTICATION
+========================================= */
 async function requireAdmin(){
-const {data:{session},error}=await db.auth.getSession();
-if(error){notice("Authentication error: "+error.message,true);return false;}
-if(!session){location.replace("login.html");return false;}
+  const {data:{session},error} = await db.auth.getSession();
 
-const {data,error:roleError}=await db.rpc("pos_my_role");
-if(roleError){notice("Admin role verification error: "+roleError.message,true);return false;}
+  if(error || !session){
+    location.href = "login.html";
+    return false;
+  }
 
-let role="";
-if(typeof data==="string")role=data.toLowerCase().trim();
-else if(Array.isArray(data))role=String(data[0]?.role||data[0]?.pos_my_role||"").toLowerCase().trim();
-else if(data&&typeof data==="object")role=String(data.role||data.pos_my_role||"").toLowerCase().trim();
+  const {data:roleData,error:roleError} = await db.rpc("pos_my_role");
 
-if(role!=="admin"){
-document.body.innerHTML="<div style='padding:30px;font-family:Arial'><h2>Access denied</h2><p>This page is for Admin accounts only.</p><a href='login.html'>Go to login</a></div>";
-return false;
-}
-return true;
-}
+  if(roleError){
+    console.error("Role check error:",roleError);
+    alert("Unable to verify your administrator access.");
+    await db.auth.signOut();
+    location.href = "login.html";
+    return false;
+  }
 
-/* STORE SCHEDULE SETTINGS */
+  const role = typeof roleData === "string"
+    ? roleData.toLowerCase()
+    : String(roleData?.role || "").toLowerCase();
 
-function getSelectedStoreMode(){
-return document.querySelector('input[name="storeMode"]:checked')?.value||"schedule";
-}
+  if(role !== "admin"){
+    alert("Admin access only.");
+    location.href = "login.html";
+    return false;
+  }
 
-function getManilaTimeParts(){
-const parts=new Intl.DateTimeFormat("en-GB",{
-timeZone:"Asia/Manila",
-hour:"2-digit",
-minute:"2-digit",
-hourCycle:"h23"
-}).formatToParts(new Date());
-const hour=Number(parts.find(p=>p.type==="hour")?.value||0);
-const minute=Number(parts.find(p=>p.type==="minute")?.value||0);
-return {hour,minute,total:hour*60+minute};
+  return true;
 }
 
-function updateSchedulePreview(){
-const mode=getSelectedStoreMode();
-const open=document.getElementById("storeOpenTime").value||"10:00";
-const close=document.getElementById("storeCloseTime").value||"17:00";
-const countdown=document.getElementById("storeCountdown").checked;
-const preview=document.getElementById("schedulePreview");
-const icon=document.getElementById("schedulePreviewIcon");
-const title=document.getElementById("schedulePreviewTitle");
-const description=document.getElementById("schedulePreviewText");
-
-preview.className="schedule-preview";
-
-if(mode==="closed"){
-preview.classList.add("closed");
-icon.textContent="•";
-title.textContent="TEMPORARILY CLOSED";
-description.textContent="The store will remain closed until you manually change this setting. No countdown will be shown.";
-}else if(mode==="now"){
-preview.classList.add("open");
-icon.textContent="•";
-title.textContent="WE ARE OPEN!";
-description.textContent="The store is manually open now and will stay open until you change the mode.";
-}else{
-preview.classList.add("open");
-icon.textContent="•";
-title.textContent="OPEN ON SCHEDULE";
-description.textContent="Opening: "+open+" · Closing: "+close+". "+(countdown?"Customer opening countdown is enabled.":"Customer opening countdown is disabled.");
-}
-}
-
-async function loadStoreSettings(){
-const button=document.getElementById("refreshScheduleBtn");
-const bottomButton=document.getElementById("refreshScheduleBtnBottom");
-if(button){button.disabled=true;button.textContent="Loading...";}
-if(bottomButton)bottomButton.disabled=true;
-
-try{
-const {data,error}=await db.from("store_settings")
-.select("id,mode,open_time,close_time,countdown_enabled")
-.eq("id",1)
-.maybeSingle();
-
-if(error)throw error;
-if(!data)throw new Error("No store settings row found. Please check the store_settings table in Supabase.");
-
-const mode=["closed","schedule","now"].includes(data.mode)?data.mode:"schedule";
-document.querySelectorAll('input[name="storeMode"]').forEach(input=>{
-input.checked=input.value===mode;
-});
-
-document.getElementById("storeOpenTime").value=String(data.open_time||"10:00").slice(0,5);
-document.getElementById("storeCloseTime").value=String(data.close_time||"17:00").slice(0,5);
-document.getElementById("storeCountdown").checked=data.countdown_enabled!==false;
-
-updateSchedulePreview();
-}catch(error){
-notice("Could not load store settings: "+error.message,true);
-}finally{
-if(button){button.disabled=false;button.textContent="↻ Refresh";}
-if(bottomButton)bottomButton.disabled=false;
-}
-}
-
-async function saveStoreSettings(){
-const mode=getSelectedStoreMode();
-const openTime=document.getElementById("storeOpenTime").value;
-const closeTime=document.getElementById("storeCloseTime").value;
-const countdownEnabled=document.getElementById("storeCountdown").checked;
-const button=document.getElementById("saveScheduleBtn");
-
-if(!openTime||!closeTime){
-notice("Please select both opening and closing times.",true);
-return;
-}
-
-if(mode==="schedule"&&closeTime<=openTime){
-notice("Closing time must be later than opening time. Overnight schedules are not supported yet.",true);
-return;
-}
-
-button.disabled=true;
-button.textContent="Saving...";
-
-try{
-const payload={
-id:1,
-mode,
-open_time:openTime,
-close_time:closeTime,
-countdown_enabled:countdownEnabled,
-updated_at:new Date().toISOString()
+/* =========================================
+   NAVIGATION
+========================================= */
+const pageTitles = {
+  overview:"Overview",
+  orders:"Customer Orders",
+  menu:"Menu Management",
+  staff:"Staff Management",
+  reports:"Sales Reports",
+  schedule:"Store Schedule"
 };
 
-const {error}=await db.from("store_settings").upsert(payload,{onConflict:"id"});
-if(error)throw error;
+function showPage(page){
+  document.querySelectorAll(".section").forEach(section=>{
+    section.classList.remove("active");
+  });
 
-updateSchedulePreview();
-notice("Store schedule settings saved successfully!");
-}catch(error){
-notice("Could not save store settings: "+error.message,true);
-}finally{
-button.disabled=false;
-button.textContent="Save Settings";
-}
+  const target = $("page-"+page);
+
+  if(target){
+    target.classList.add("active");
+  }
+
+  document.querySelectorAll(".nav button").forEach(button=>{
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
+  });
+
+  $("pageTitle").textContent = pageTitles[page] || "Dashboard";
+
+  $("sidebar").classList.remove("open");
+
+  if(page === "orders") loadOrders();
+  if(page === "menu") loadMenu();
+  if(page === "staff") loadStaff();
+  if(page === "schedule") loadStoreSchedule();
 }
 
-document.querySelectorAll('input[name="storeMode"]').forEach(input=>{
-input.addEventListener("change",updateSchedulePreview);
+document.querySelectorAll(".nav button").forEach(button=>{
+  button.addEventListener("click",()=>{
+    showPage(button.dataset.page);
+  });
 });
-document.getElementById("storeOpenTime").addEventListener("change",updateSchedulePreview);
-document.getElementById("storeCloseTime").addEventListener("change",updateSchedulePreview);
-document.getElementById("storeCountdown").addEventListener("change",updateSchedulePreview);
-document.getElementById("saveScheduleBtn").addEventListener("click",saveStoreSettings);
-document.getElementById("refreshScheduleBtn").addEventListener("click",loadStoreSettings);
-document.getElementById("refreshScheduleBtnBottom").addEventListener("click",loadStoreSettings);
 
-function showPage(name){
-const page=document.getElementById("page-"+name);
-if(!page)return;
-document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-page.classList.add("active");
-document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
-const titles={overview:"Overview",orders:"Customer Orders",menu:"Menu Management",staff:"Staff Management",reports:"Sales Reports",schedule:"Store Schedule"};
-document.getElementById("pageTitle").textContent=titles[name]||"Dashboard";
-document.getElementById("sidebar").classList.remove("open");
-if(name==="orders")renderOrders();
-if(name==="menu"){loadCategories();renderMenu();}
-if(name==="staff")loadStaff();
-if(name==="schedule")loadStoreSettings();
-}
-window.showPage=showPage;
+$("menuToggle").addEventListener("click",()=>{
+  $("sidebar").classList.toggle("open");
+});
 
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-document.getElementById("menuToggle").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
-
+/* =========================================
+   DASHBOARD OVERVIEW
+========================================= */
 async function loadDashboard(){
-document.getElementById("todayDate").textContent=new Date().toLocaleDateString("en-PH",{dateStyle:"full"});
-await Promise.all([loadOrders(),loadMenu(),loadCategories(),loadStaff()]);
+  $("todayDate").textContent = new Date().toLocaleDateString(
+    "en-PH",
+    {
+      weekday:"long",
+      month:"long",
+      day:"numeric",
+      year:"numeric"
+    }
+  );
+
+  const results = await Promise.all([
+    db.from("orders")
+      .select("*")
+      .order("created_at",{ascending:false})
+      .limit(500),
+
+    db.from("menu_items")
+      .select("*")
+      .order("name"),
+
+    db.rpc("pos_staff_list")
+  ]);
+
+  const ordersResult = results[0];
+  const menuResult = results[1];
+  const staffResult = results[2];
+
+  if(ordersResult.error){
+    console.error(ordersResult.error);
+    notice("Unable to load orders.",true);
+  }else{
+    allOrders = ordersResult.data || [];
+  }
+
+  if(menuResult.error){
+    console.error(menuResult.error);
+    notice("Unable to load menu items.",true);
+  }else{
+    allMenu = menuResult.data || [];
+  }
+
+  if(staffResult.error){
+    console.error(staffResult.error);
+  }else{
+    allStaff = Array.isArray(staffResult.data)
+      ? staffResult.data
+      : [];
+  }
+
+  const today = todayKey();
+
+  const todayOrders = allOrders.filter(order =>
+    localDateKey(new Date(order.created_at)) === today
+  );
+
+  const completedToday = todayOrders.filter(order =>
+    String(order.status).toLowerCase() === "completed"
+  );
+
+  const sales = completedToday.reduce(
+    (sum,order)=>sum+orderTotal(order),
+    0
+  );
+
+  countUp($("todaySales"),sales,"₱",2);
+  countUp($("todayOrders"),todayOrders.length);
+  countUp($("menuCount"),allMenu.length);
+  countUp($("staffCount"),allStaff.length);
+
+  renderRecent();
 }
 
+/* =========================================
+   CUSTOMER ORDERS
+========================================= */
 async function loadOrders(){
-const {data,error}=await db.from("orders")
-.select("*")
-.order("created_at",{ascending:false})
-.limit(500);
+  const {data,error} = await db
+    .from("orders")
+    .select("*")
+    .order("created_at",{ascending:false})
+    .limit(500);
 
-if(error){
-notice("Orders could not be loaded: "+error.message,true);
-return;
-}
+  if(error){
+    console.error(error);
+    notice("Unable to load customer orders.",true);
+    return;
+  }
 
-allOrders=data||[];
-renderOrders();
-renderRecent();
-
-const today=new Date();
-today.setHours(0,0,0,0);
-
-const todays=allOrders.filter(o=>new Date(o.created_at)>=today);
-const completed=todays.filter(o=>o.status==="Completed");
-
-countUp(document.getElementById("todaySales"),completed.reduce((s,o)=>s+Number(o.total||0),0),true);
-countUp(document.getElementById("todayOrders"),todays.length);
+  allOrders = data || [];
+  renderOrders();
+  renderRecent();
 }
 
 function renderRecent(){
-const rows=allOrders.slice(0,6);
-document.getElementById("recentOrders").innerHTML=rows.length?rows.map(o=>`
-<tr><td>#${safe(String(o.id).slice(0,8))}</td><td>${safe(o.customer_name||"Walk-in")}</td>
-<td>${safe(o.source||"Online")}</td><td>${money(o.total)}</td>
-<td><span class="status ${safe(o.status)}">${safe(o.status)}</span></td></tr>`).join(""):`<tr><td colspan="5" class="empty">No orders found.</td></tr>`;
+  const tbody = $("recentOrders");
+  if(!tbody) return;
+
+  const recent = allOrders.slice(0,8);
+
+  if(!recent.length){
+    tbody.innerHTML = `<tr><td colspan="5" class="empty">No recent orders.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = recent.map(order=>`
+    <tr>
+      <td>#${safe(orderId(order))}</td>
+      <td>${safe(orderCustomer(order))}</td>
+      <td>${safe(orderSource(order))}</td>
+      <td>${money(orderTotal(order))}</td>
+      <td><span class="status ${statusClass(order.status)}">${safe(order.status)}</span></td>
+    </tr>
+  `).join("");
 }
 
 function renderOrders(){
-const q=(document.getElementById("orderSearch")?.value||"").toLowerCase();
-const status=document.getElementById("orderFilter")?.value||"";
-const rows=allOrders.filter(o=>(!status||o.status===status)&&(!q||String(o.id).toLowerCase().includes(q)||String(o.customer_name||"").toLowerCase().includes(q)||String(o.customer_phone||"").includes(q)));
-document.getElementById("ordersTable").innerHTML=rows.length?rows.map(o=>`
-<tr>
-<td>#${safe(String(o.id).slice(0,8))}<br><small>${dateText(o.created_at)}</small></td>
-<td>${safe(o.customer_name||"Walk-in")}</td><td>${safe(o.customer_phone||"—")}</td>
-<td>${safe(o.source||"Online")}</td><td>${safe(o.payment||"Cash")}</td><td>${money(o.total)}</td>
-<td><span class="status ${safe(o.status)}">${safe(o.status)}</span></td>
-<td><select onchange="updateOrder('${safe(o.id)}',this.value)" style="padding:7px;border:1px solid #e7eee9;border-radius:7px;font-size:11px">
-${["Pending","Confirmed","Preparing","Ready","Completed","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
-</select></td></tr>`).join(""):`<tr><td colspan="8" class="empty">No matching orders.</td></tr>`;
+  const tbody = $("ordersTable");
+  if(!tbody) return;
+
+  const search = ($("orderSearch").value || "").toLowerCase();
+  const filter = $("orderFilter").value;
+
+  const filtered = allOrders.filter(order=>{
+    const matchesSearch =
+      String(orderId(order)).toLowerCase().includes(search) ||
+      orderCustomer(order).toLowerCase().includes(search) ||
+      orderPhone(order).toLowerCase().includes(search);
+
+    const matchesStatus = !filter || order.status === filter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  if(!filtered.length){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">No matching orders found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(order=>`
+    <tr>
+      <td>#${safe(orderId(order))}</td>
+      <td>${safe(orderCustomer(order))}</td>
+      <td>${safe(orderPhone(order))}</td>
+      <td>${safe(orderSource(order))}</td>
+      <td>${safe(orderPayment(order))}</td>
+      <td>${money(orderTotal(order))}</td>
+      <td><span class="status ${statusClass(order.status)}">${safe(order.status)}</span></td>
+      <td>
+        <select class="staff-role-select"
+          onchange="updateOrder('${safe(order.id)}',this.value)">
+          ${["Pending","Confirmed","Preparing","Ready","Completed","Cancelled"].map(status=>`
+            <option value="${status}" ${order.status===status?"selected":""}>${status}</option>
+          `).join("")}
+        </select>
+      </td>
+    </tr>
+  `).join("");
 }
+
+$("orderSearch").addEventListener("input",renderOrders);
+$("orderFilter").addEventListener("change",renderOrders);
 
 async function updateOrder(id,status){
-const {error}=await db.from("orders").update({status,updated_at:new Date().toISOString()}).eq("id",id);
-if(error){notice("Could not update order: "+error.message,true);return;}
-notice("Order status updated.");
-await loadOrders();
+  const {error} = await db
+    .from("orders")
+    .update({status})
+    .eq("id",id);
+
+  if(error){
+    console.error(error);
+    notice("Unable to update order status: "+error.message,true);
+    await loadOrders();
+    return;
+  }
+
+  notice("Order status updated to "+status+".");
+  await loadOrders();
+  await loadDashboard();
 }
-window.updateOrder=updateOrder;
 
-document.getElementById("orderSearch").addEventListener("input",renderOrders);
-document.getElementById("orderFilter").addEventListener("change",renderOrders);
-
+/* =========================================
+   MENU MANAGEMENT
+========================================= */
 async function loadMenu(){
-const {data,error}=await db.from("menu_items").select("*").order("name",{ascending:true});
-if(error){notice("Menu could not be loaded: "+error.message,true);return;}
-allMenu=data||[];
-renderMenu();
-countUp(document.getElementById("menuCount"),allMenu.length);
+  const [menuResult,categoryResult] = await Promise.all([
+    db.from("menu_items").select("*").order("name"),
+    db.from("menu_categories").select("*").order("name")
+  ]);
+
+  if(menuResult.error){
+    console.error(menuResult.error);
+    notice("Unable to load menu items.",true);
+    return;
+  }
+
+  allMenu = menuResult.data || [];
+
+  if(categoryResult.error){
+    console.error(categoryResult.error);
+  }else{
+    allCategories = categoryResult.data || [];
+  }
+
+  renderMenu();
+  renderCategories();
+  populateCategorySelect();
 }
 
 function renderMenu(){
-const q=(document.getElementById("menuSearch")?.value||"").toLowerCase();
-const canteen=document.getElementById("canteenFilter")?.value||"";
-const rows=allMenu.filter(m=>(!q||String(m.name||"").toLowerCase().includes(q))&&(!canteen||m.canteen===canteen));
+  const tbody = $("menuTable");
+  if(!tbody) return;
 
-document.getElementById("menuTable").innerHTML=rows.length?rows.map(m=>{
-const image=m.image_url||m.image||"";
-const category=m.category||m.category_name||"—";
-const stock=m.stock_qty??0;
-return `<tr>
-<td>${image?`<img class="food-thumb" src="${safe(image)}" alt="">`:"🍱"}</td>
-<td><strong>${safe(m.name)}</strong></td>
-<td>${safe(m.canteen||"—")}</td>
-<td>${safe(category)}</td>
-<td>${money(m.price)}</td>
-<td>${m.track_stock?Number(stock):"—"}</td>
-<td><span class="status ${m.available?"Ready":"Cancelled"}">${m.available?"Available":"Unavailable"}</span></td>
-<td><div class="menu-actions">
-<button class="btn secondary" onclick="editMenu('${safe(m.id)}')">Edit</button>
-<button class="btn ${m.available?"danger":"secondary"}" onclick="toggleMenu('${safe(m.id)}',${!m.available})">${m.available?"Disable":"Enable"}</button>
-<button class="btn danger" onclick="deleteMenu('${safe(m.id)}')">Delete</button>
-</div></td></tr>`;
-}).join(""):`<tr><td colspan="8" class="empty">No menu items found.</td></tr>`;
+  const search = ($("menuSearch").value || "").toLowerCase();
+  const canteen = $("canteenFilter").value;
+
+  const filtered = allMenu.filter(item=>{
+    const matchesSearch = String(item.name || "").toLowerCase().includes(search);
+    const matchesCanteen = !canteen || item.canteen === canteen;
+    return matchesSearch && matchesCanteen;
+  });
+
+  if(!filtered.length){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty">No menu items found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(item=>`
+    <tr>
+      <td>
+        ${item.image
+          ? `<img class="food-thumb" src="${safe(item.image)}" alt="">`
+          : `<div class="food-thumb" style="display:grid;place-items:center">🍽️</div>`
+        }
+      </td>
+      <td><strong>${safe(item.name)}</strong></td>
+      <td>${safe(item.canteen || "—")}</td>
+      <td>${safe(item.category || "—")}</td>
+      <td>${money(item.price)}</td>
+      <td>${item.track_stock ? Number(item.stock_qty || 0) : "Not tracked"}</td>
+      <td>
+        <span class="status ${item.available ? "Completed" : "Cancelled"}">
+          ${item.available ? "Available" : "Unavailable"}
+        </span>
+      </td>
+      <td>
+        <div class="menu-actions">
+          <button class="btn secondary" onclick="editMenu('${safe(item.id)}')">Edit</button>
+          <button class="btn danger" onclick="deleteMenu('${safe(item.id)}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
 }
 
-document.getElementById("menuSearch").addEventListener("input",renderMenu);
-document.getElementById("canteenFilter").addEventListener("change",renderMenu);
+$("menuSearch").addEventListener("input",renderMenu);
+$("canteenFilter").addEventListener("change",renderMenu);
 
 async function loadCategories(){
-const {data,error}=await db.from("menu_categories").select("*").order("name",{ascending:true});
-if(error){notice("Categories could not be loaded: "+error.message,true);return;}
-allCategories=data||[];
-renderCategories();
-const select=document.getElementById("itemCategory");
-const current=select.value;
-select.innerHTML='<option value="">Select category</option>'+allCategories.map(c=>`<option value="${safe(c.name)}">${safe(c.name)}</option>`).join("");
-if(allCategories.some(c=>c.name===current))select.value=current;
+  const {data,error} = await db
+    .from("menu_categories")
+    .select("*")
+    .order("name");
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  allCategories = data || [];
+  renderCategories();
+  populateCategorySelect();
 }
 
 function renderCategories(){
-const el=document.getElementById("categoryList");
-if(!allCategories.length){el.innerHTML='<div class="empty">No categories yet. Add your first category above.</div>';return;}
-el.innerHTML=allCategories.map(c=>`
-<div class="category-chip"><span>${safe(c.name)}</span>
-<button class="edit-cat" onclick="editCategory('${safe(c.id)}')">Edit</button>
-<button class="delete-cat" onclick="deleteCategory('${safe(c.id)}')">Delete</button></div>`).join("");
+  const container = $("categoryList");
+  if(!container) return;
+
+  if(!allCategories.length){
+    container.innerHTML = `<div class="empty">No categories yet.</div>`;
+    return;
+  }
+
+  container.innerHTML = allCategories.map(category=>`
+    <div class="category-chip">
+      <span>${safe(category.name)}</span>
+      <button class="edit-cat" onclick="renameCategory('${safe(category.id)}')">Edit</button>
+      <button class="delete-cat" onclick="deleteCategory('${safe(category.id)}')">Delete</button>
+    </div>
+  `).join("");
 }
 
-document.getElementById("categoryForm").addEventListener("submit",async e=>{
-e.preventDefault();
-const name=document.getElementById("newCategoryName").value.trim();
-if(!name)return;
-if(allCategories.some(c=>c.name.toLowerCase()===name.toLowerCase())){notice("Category already exists.",true);return;}
-const {error}=await db.from("menu_categories").insert({name});
-if(error){notice("Could not add category: "+error.message,true);return;}
-document.getElementById("newCategoryName").value="";
-notice("Category added successfully.");
-await loadCategories();
+function populateCategorySelect(){
+  const select = $("itemCategory");
+  if(!select) return;
+
+  const current = select.value;
+
+  select.innerHTML =
+    `<option value="">Select category</option>` +
+    allCategories.map(category=>`
+      <option value="${safe(category.name)}">${safe(category.name)}</option>
+    `).join("");
+
+  if(current) select.value = current;
+}
+
+$("categoryForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const name = $("newCategoryName").value.trim();
+  if(!name) return;
+
+  const {error} = await db
+    .from("menu_categories")
+    .insert({name});
+
+  if(error){
+    notice("Unable to add category: "+error.message,true);
+    return;
+  }
+
+  $("newCategoryName").value = "";
+  notice("Category added.");
+  await loadCategories();
 });
 
-async function editCategory(id){
-const category=allCategories.find(c=>String(c.id)===String(id));
-if(!category)return;
-const name=prompt("Enter the new category name:",category.name);
-if(name===null)return;
-const clean=name.trim();
-if(!clean){notice("Category name cannot be empty.",true);return;}
-const {error}=await db.from("menu_categories").update({name:clean}).eq("id",id);
-if(error){notice("Could not update category: "+error.message,true);return;}
-notice("Category updated.");
-await loadCategories();await loadMenu();
+async function renameCategory(id){
+  const category = allCategories.find(item=>String(item.id)===String(id));
+  if(!category) return;
+
+  const name = prompt("Enter new category name:",category.name);
+  if(!name || !name.trim()) return;
+
+  const {error} = await db
+    .from("menu_categories")
+    .update({name:name.trim()})
+    .eq("id",id);
+
+  if(error){
+    notice("Unable to rename category: "+error.message,true);
+    return;
+  }
+
+  notice("Category renamed.");
+  await loadCategories();
+  await loadMenu();
 }
 
 async function deleteCategory(id){
-const category=allCategories.find(c=>String(c.id)===String(id));
-if(!category)return;
-if(!confirm("Delete category '"+category.name+"'? Make sure no menu items are using it."))return;
-const {error}=await db.from("menu_categories").delete().eq("id",id);
-if(error){notice("Could not delete category: "+error.message,true);return;}
-notice("Category deleted.");
-await loadCategories();await loadMenu();
+  const category = allCategories.find(item=>String(item.id)===String(id));
+  if(!category) return;
+
+  if(!confirm(`Delete category "${category.name}"?`)) return;
+
+  const {error} = await db
+    .from("menu_categories")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    notice("Unable to delete category: "+error.message,true);
+    return;
+  }
+
+  notice("Category deleted.");
+  await loadCategories();
+  await loadMenu();
 }
 
-function openMenuModal(item=null){
-selectedMenuImage=null;
-document.getElementById("menuForm").reset();
-document.getElementById("itemId").value="";
-document.getElementById("itemImage").value="";
-document.getElementById("itemImagePreview").style.display="none";
-document.getElementById("modalTitle").textContent=item?"Edit menu item":"Add menu item";
-document.getElementById("saveMenuButton").textContent=item?"Update item":"Save item";
-if(item){
-document.getElementById("itemId").value=item.id;
-document.getElementById("itemName").value=item.name||"";
-document.getElementById("itemCanteen").value=item.canteen||"Canteen 1";
-document.getElementById("itemCategory").value=item.category||item.category_name||"";
-document.getElementById("itemDescription").value=item.description||"";
-document.getElementById("itemPrice").value=item.price||0;
-document.getElementById("itemAvailable").checked=!!item.available;
-document.getElementById("itemTrackStock").checked=!!item.track_stock;
-document.getElementById("itemStock").value=item.stock_qty??0;
-document.getElementById("itemImage").value=item.image||item.image_url||"";
-const image=item.image||item.image_url||"";
-if(image){document.getElementById("itemImagePreview").src=image;document.getElementById("itemImagePreview").style.display="block";}
-}
-document.getElementById("menuModal").classList.add("show");
+/* =========================================
+   MENU MODAL AND IMAGE UPLOAD
+========================================= */
+function openMenuModal(){
+  $("menuForm").reset();
+  $("itemId").value = "";
+  $("modalTitle").textContent = "Add menu item";
+  $("itemAvailable").checked = true;
+  $("itemStock").value = 0;
+  $("itemImage").value = "";
+  $("itemImagePreview").style.display = "none";
+  selectedMenuImage = null;
+
+  populateCategorySelect();
+  $("menuModal").classList.add("show");
 }
 
-function closeMenuModal(){document.getElementById("menuModal").classList.remove("show");selectedMenuImage=null;}
-function editMenu(id){const item=allMenu.find(m=>String(m.id)===String(id));if(item)openMenuModal(item);}
+function closeMenuModal(){
+  $("menuModal").classList.remove("show");
+}
 
-document.getElementById("itemImageFile").addEventListener("change",e=>{
-const file=e.target.files?.[0];if(!file)return;
-if(file.size>5*1024*1024){notice("Image must be 5 MB or smaller.",true);e.target.value="";return;}
-selectedMenuImage=file;
-const preview=document.getElementById("itemImagePreview");
-preview.src=URL.createObjectURL(file);preview.style.display="block";
+async function editMenu(id){
+  const item = allMenu.find(row=>String(row.id)===String(id));
+  if(!item) return;
+
+  $("itemId").value = item.id;
+  $("itemName").value = item.name || "";
+  $("itemCanteen").value = item.canteen || "Canteen 1";
+  $("itemDescription").value = item.description || "";
+  $("itemPrice").value = item.price || 0;
+  $("itemAvailable").checked = item.available !== false;
+  $("itemTrackStock").checked = !!item.track_stock;
+  $("itemStock").value = item.stock_qty || 0;
+  $("itemImage").value = item.image || "";
+
+  populateCategorySelect();
+  $("itemCategory").value = item.category || "";
+
+  if(item.image){
+    $("itemImagePreview").src = item.image;
+    $("itemImagePreview").style.display = "block";
+  }else{
+    $("itemImagePreview").style.display = "none";
+  }
+
+  selectedMenuImage = null;
+  $("modalTitle").textContent = "Edit menu item";
+  $("menuModal").classList.add("show");
+}
+
+$("itemImageFile").addEventListener("change",event=>{
+  const file = event.target.files[0];
+  if(!file) return;
+
+  if(file.size > 5*1024*1024){
+    alert("Image must be 5 MB or smaller.");
+    event.target.value = "";
+    return;
+  }
+
+  selectedMenuImage = file;
+
+  const preview = $("itemImagePreview");
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
 });
 
 async function uploadMenuImage(file){
-const extension=(file.name.split(".").pop()||"jpg").toLowerCase();
-const path="menu-"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
-const {error}=await db.storage.from("menu-images").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-if(error)throw error;
-const {data}=db.storage.from("menu-images").getPublicUrl(path);
-return data.publicUrl;
+  const extension = file.name.split(".").pop().toLowerCase();
+  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+  const path = `menu/${fileName}`;
+
+  const {error} = await db.storage
+    .from("menu-images")
+    .upload(path,file,{
+      cacheControl:"3600",
+      upsert:false
+    });
+
+  if(error) throw error;
+
+  const {data} = db.storage
+    .from("menu-images")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
 }
 
-document.getElementById("menuForm").addEventListener("submit",async e=>{
-e.preventDefault();
-const button=document.getElementById("saveMenuButton");
-button.disabled=true;button.textContent="Saving...";
-try{
-let image=document.getElementById("itemImage").value.trim();
-if(selectedMenuImage)image=await uploadMenuImage(selectedMenuImage);
-const item={
-name:document.getElementById("itemName").value.trim(),
-canteen:document.getElementById("itemCanteen").value,
-category:document.getElementById("itemCategory").value,
-description:document.getElementById("itemDescription").value.trim(),
-price:Number(document.getElementById("itemPrice").value),
-image_url:image,
-available:document.getElementById("itemAvailable").checked,
-track_stock:document.getElementById("itemTrackStock").checked,
-stock_qty:Number(document.getElementById("itemStock").value||0)
-};
-if(!item.name||!item.category||!Number.isFinite(item.price)||item.price<0){notice("Please complete the required menu fields.",true);return;}
-const id=document.getElementById("itemId").value;
-const result=id?await db.from("menu_items").update(item).eq("id",id):await db.from("menu_items").insert(item);
-if(result.error)throw result.error;
-closeMenuModal();notice(id?"Menu item updated successfully.":"New menu item added successfully.");await loadMenu();
-}catch(error){notice("Could not save menu item: "+error.message,true);}
-finally{button.disabled=false;button.textContent=document.getElementById("itemId").value?"Update item":"Save item";}
+$("menuForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const button = $("saveMenuButton");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try{
+    let image = $("itemImage").value || null;
+
+    if(selectedMenuImage){
+      image = await uploadMenuImage(selectedMenuImage);
+    }
+
+    const payload = {
+      name:$("itemName").value.trim(),
+      canteen:$("itemCanteen").value,
+      category:$("itemCategory").value,
+      description:$("itemDescription").value.trim(),
+      price:Number($("itemPrice").value),
+      image,
+      available:$("itemAvailable").checked,
+      track_stock:$("itemTrackStock").checked,
+      stock_qty:Number($("itemStock").value || 0)
+    };
+
+    const id = $("itemId").value;
+
+    let result;
+
+    if(id){
+      result = await db
+        .from("menu_items")
+        .update(payload)
+        .eq("id",id);
+    }else{
+      result = await db
+        .from("menu_items")
+        .insert(payload);
+    }
+
+    if(result.error) throw result.error;
+
+    closeMenuModal();
+    notice(id ? "Menu item updated." : "Menu item added.");
+
+    await loadMenu();
+    await loadDashboard();
+
+  }catch(error){
+    console.error(error);
+    notice("Unable to save menu item: "+error.message,true);
+  }finally{
+    button.disabled = false;
+    button.textContent = "Save item";
+  }
 });
-
-async function toggleMenu(id,available){
-const {error}=await db.from("menu_items").update({available}).eq("id",id);
-if(error){notice("Could not update availability: "+error.message,true);return;}
-notice(available?"Menu item is now available.":"Menu item is now unavailable.");await loadMenu();
-}
 
 async function deleteMenu(id){
-if(!confirm("Are you sure you want to permanently delete this menu item?"))return;
-const {error}=await db.from("menu_items").delete().eq("id",id);
-if(error){notice("Could not delete menu item: "+error.message,true);return;}
-notice("Menu item deleted.");await loadMenu();
+  const item = allMenu.find(row=>String(row.id)===String(id));
+  if(!item) return;
+
+  if(!confirm(`Permanently delete "${item.name}"?`)) return;
+
+  const {error} = await db
+    .from("menu_items")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    notice("Unable to delete menu item: "+error.message,true);
+    return;
+  }
+
+  notice("Menu item deleted.");
+  await loadMenu();
+  await loadDashboard();
 }
 
-/* STAFF MANAGEMENT */
-
+/* =========================================
+   STAFF MANAGEMENT
+========================================= */
 async function loadStaff(){
-const table=document.getElementById("staffTable");
-table.innerHTML='<tr><td colspan="4" class="empty">Loading staff...</td></tr>';
-const {data,error}=await db.rpc("pos_staff_list");
-if(error){
-const message="Staff list unavailable: "+error.message;
-table.innerHTML=`<tr><td colspan="4" class="empty">${safe(message)}</td></tr>`;
-staffNotice(message,true);return;
-}
-allStaff=Array.isArray(data)?data:[];
-countUp(document.getElementById("staffCount"),allStaff.filter(s=>s.active!==false).length);
+  const {data,error} = await db.rpc("pos_staff_list");
 
-table.innerHTML=allStaff.length?allStaff.map(s=>{
-const userId=String(s.user_id||"");
-const email=String(s.email||s.user_email||"");
-const role=String(s.role||"cashier").toLowerCase();
-const active=s.active!==false;
-return `<tr>
-<td><strong>${safe(email||"—")}</strong></td>
-<td><span class="role-pill">${safe(role.toUpperCase())}</span></td>
-<td><span class="status ${active?"Ready":"Cancelled"}">${active?"Active":"Inactive"}</span></td>
-<td><div class="staff-actions">
-<select class="staff-role-select" aria-label="Change role for ${safe(email)}" onchange="changeStaffRole('${safe(userId)}',this.value)">
-<option value="cashier" ${role==="cashier"?"selected":""}>Cashier</option>
-<option value="manager" ${role==="manager"?"selected":""}>Manager</option>
-</select>
-<button class="btn danger" type="button" onclick="permanentlyDeleteStaff('${safe(userId)}','${safe(email)}')">Delete</button>
-</div></td>
-</tr>`;
-}).join(""):`<tr><td colspan="4" class="empty">No staff accounts found.</td></tr>`;
+  if(error){
+    console.error(error);
+    staffNotice("Unable to load staff: "+error.message,true);
+    return;
+  }
+
+  allStaff = Array.isArray(data) ? data : [];
+  renderStaff();
 }
 
-async function changeStaffRole(userId,newRole){
-if(!userId||!["cashier","manager"].includes(newRole)){staffNotice("Invalid staff account or role.",true);await loadStaff();return;}
-const staff=allStaff.find(s=>String(s.user_id)===String(userId));
-if(!staff)return;
-if(String(staff.role).toLowerCase()===newRole)return;
-const email=staff.email||"this staff member";
-if(!confirm("Change "+email+"'s role to "+newRole.toUpperCase()+"?")){await loadStaff();return;}
-staffNotice("Updating staff role...");
-const {error}=await db.rpc("pos_assign_staff",{p_email:staff.email,p_role:newRole});
-if(error){staffNotice("Could not update staff role: "+error.message,true);await loadStaff();return;}
-staffNotice("Role updated successfully for "+email+".");
-await loadStaff();
+function renderStaff(){
+  const tbody = $("staffTable");
+  if(!tbody) return;
+
+  if(!allStaff.length){
+    tbody.innerHTML = `<tr><td colspan="4" class="empty">No staff accounts found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = allStaff.map(staff=>{
+    const email = staff.email || "";
+    const role = String(staff.role || "cashier").toLowerCase();
+    const id = staff.id || staff.user_id;
+
+    return `
+      <tr>
+        <td>${safe(email)}</td>
+        <td>
+          <select class="staff-role-select"
+            onchange="changeStaffRole('${safe(id)}',this.value)">
+            <option value="cashier" ${role==="cashier"?"selected":""}>Cashier</option>
+            <option value="manager" ${role==="manager"?"selected":""}>Manager</option>
+            <option value="admin" ${role==="admin"?"selected":""}>Admin</option>
+          </select>
+        </td>
+        <td><span class="status Completed">Registered</span></td>
+        <td>
+          <div class="staff-actions">
+            <button class="btn danger" onclick="deleteStaff('${safe(id)}')">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
-async function permanentlyDeleteStaff(userId,email){
-if(!userId){staffNotice("Missing staff account ID. Refresh the staff list and try again.",true);return;}
-const target=String(email||"this staff account");
-const first=confirm("PERMANENT DELETE\n\nAccount: "+target+"\n\nThis will permanently delete the Supabase login account and remove its staff role.\n\nPrevious orders and cash-session history will be retained.\n\nContinue?");
-if(!first)return;
-const typed=prompt("FINAL CONFIRMATION\n\nTo permanently delete "+target+", type DELETE below.\n\nThis action cannot be undone.");
-if(typed===null)return;
-if(typed.trim()!=="DELETE"){staffNotice("Deletion cancelled. You must type DELETE exactly.",true);return;}
-const row=allStaff.find(s=>String(s.user_id)===String(userId));
-if(!row){staffNotice("Staff account was not found in the current list. Refresh and try again.",true);return;}
-const table=document.getElementById("staffTable");
-table.innerHTML='<tr><td colspan="4" class="empty">Permanently deleting '+safe(target)+'...</td></tr>';
-try{
-const {data,error}=await db.functions.invoke("admin-delete-staff",{body:{user_id:userId,confirmation:"delete"}});
-if(error){
-let message=error.message||"The delete request failed.";
-try{if(error.context&&typeof error.context.json==="function"){const detail=await error.context.json();message=detail.error||detail.message||message;}}catch(_){}
-throw new Error(message);
-}
-if(data?.error)throw new Error(data.error);
-if(!data?.success)throw new Error("The server did not confirm permanent deletion.");
-staffNotice("Permanent deletion successful. "+target+" has been removed. Previous order and cash-session history was preserved.");
-await loadStaff();
-await loadDashboardStaffCount();
-}catch(error){
-staffNotice("Could not permanently delete account: "+(error.message||"Unknown error"),true);
-await loadStaff();
-}
+async function changeStaffRole(userId,role){
+  if(!confirm("Change this staff account role to "+role+"?")){
+    await loadStaff();
+    return;
+  }
+
+  const {error} = await db.rpc("pos_assign_staff",{
+    p_user_id:userId,
+    p_role:role
+  });
+
+  if(error){
+    staffNotice("Unable to change role: "+error.message,true);
+    await loadStaff();
+    return;
+  }
+
+  staffNotice("Staff role updated.");
+  await loadStaff();
 }
 
-async function loadDashboardStaffCount(){
-const {data,error}=await db.rpc("pos_staff_list");
-if(!error){
-const rows=Array.isArray(data)?data:[];
-countUp(document.getElementById("staffCount"),rows.filter(s=>s.active!==false).length);
-}
-}
+$("assignStaffBtn").addEventListener("click",async()=>{
+  const email = $("staffEmail").value.trim();
+  const role = $("staffRole").value;
 
-document.getElementById("createStaffForm").addEventListener("submit",async e=>{
-e.preventDefault();
-const name=document.getElementById("newStaffName").value.trim();
-const email=document.getElementById("newStaffEmail").value.trim().toLowerCase();
-const password=document.getElementById("newStaffPassword").value;
-const role=document.getElementById("newStaffRole").value;
-if(!name||!email||password.length<8){staffNotice("Please complete all fields. Password must be at least 8 characters.",true);return;}
-const button=document.getElementById("createStaffBtn");
-button.disabled=true;button.textContent="Creating account...";
-try{
-const {data,error}=await db.functions.invoke("admin-create-staff",{body:{name,email,password,role}});
-if(error){
-let message=error.message||"Account creation failed.";
-try{if(error.context&&typeof error.context.json==="function"){const detail=await error.context.json();message=detail.error||detail.message||message;}}catch(_){}
-throw new Error(message);
-}
-if(data?.error)throw new Error(data.error);
-if(!data?.success)throw new Error("Account creation was not confirmed.");
-document.getElementById("createStaffForm").reset();
-staffNotice("Staff account created successfully: "+email);
-await loadStaff();
-await loadDashboardStaffCount();
-}catch(error){staffNotice("Could not create staff account: "+(error.message||"Unknown error"),true);}
-finally{button.disabled=false;button.textContent="＋ Create Account";}
+  if(!email){
+    staffNotice("Enter the staff email address.",true);
+    return;
+  }
+
+  const {data,error} = await db.rpc("pos_assign_staff",{
+    p_email:email,
+    p_role:role
+  });
+
+  if(error){
+    staffNotice("Unable to assign staff: "+error.message,true);
+    return;
+  }
+
+  staffNotice("Staff role assigned.");
+  $("staffEmail").value = "";
+  await loadStaff();
 });
 
-document.getElementById("assignStaffBtn").addEventListener("click",async()=>{
-const email=document.getElementById("staffEmail").value.trim();
-const role=document.getElementById("staffRole").value;
-if(!email){notice("Enter the staff email first.",true);return;}
-const button=document.getElementById("assignStaffBtn");
-button.disabled=true;button.textContent="Assigning...";
-const {error}=await db.rpc("pos_assign_staff",{p_email:email,p_role:role});
-button.disabled=false;button.textContent="Assign role";
-if(error){notice("Could not assign staff: "+error.message,true);return;}
-document.getElementById("staffEmail").value="";
-notice("Staff role assigned successfully.");
-await loadStaff();
-await loadDashboardStaffCount();
+$("createStaffForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const button = $("createStaffBtn");
+  button.disabled = true;
+  button.textContent = "Creating...";
+
+  try{
+    const {data:{session}} = await db.auth.getSession();
+
+    if(!session){
+      throw new Error("Your admin session has expired. Please sign in again.");
+    }
+
+    const payload = {
+      name:$("newStaffName").value.trim(),
+      email:$("newStaffEmail").value.trim(),
+      password:$("newStaffPassword").value,
+      role:$("newStaffRole").value
+    };
+
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/admin-create-staff`,
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":`Bearer ${session.access_token}`,
+          "apikey":SUPABASE_ANON_KEY
+        },
+        body:JSON.stringify(payload)
+      }
+    );
+
+    const result = await response.json();
+
+    if(!response.ok){
+      throw new Error(result.error || result.message || "Staff creation failed.");
+    }
+
+    $("createStaffForm").reset();
+    staffNotice("Staff account created successfully.");
+    await loadStaff();
+
+  }catch(error){
+    console.error(error);
+    staffNotice(error.message,true);
+  }finally{
+    button.disabled = false;
+    button.textContent = "＋ Create Account";
+  }
 });
 
-document.getElementById("refreshStaffBtn").addEventListener("click",async()=>{
-const button=document.getElementById("refreshStaffBtn");
-button.disabled=true;button.textContent="Refreshing...";
-await loadStaff();
-button.disabled=false;button.textContent="↻ Refresh";
-});
+async function deleteStaff(userId){
+  if(!confirm("Permanently delete this staff account?")) return;
 
-window.loadStaff=loadStaff;
-window.changeStaffRole=changeStaffRole;
-window.permanentlyDeleteStaff=permanentlyDeleteStaff;
+  try{
+    const {data:{session}} = await db.auth.getSession();
 
-/* SALES REPORTS AND CHARTS */
+    if(!session) throw new Error("Admin session expired.");
 
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/admin-delete-staff`,
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":`Bearer ${session.access_token}`,
+          "apikey":SUPABASE_ANON_KEY
+        },
+        body:JSON.stringify({user_id:userId})
+      }
+    );
+
+    const result = await response.json();
+
+    if(!response.ok){
+      throw new Error(result.error || result.message || "Unable to delete staff.");
+    }
+
+    staffNotice("Staff account deleted.");
+    await loadStaff();
+
+  }catch(error){
+    console.error(error);
+    staffNotice(error.message,true);
+  }
+}
+
+$("refreshStaffBtn").addEventListener("click",loadStaff);
+
+/* =========================================
+   SALES REPORTS - DATA
+========================================= */
 function getCompletedOrdersInRange(start,end){
-const from=new Date(start+"T00:00:00");
-const to=new Date(end+"T23:59:59.999");
-return allOrders.filter(o=>{
-const date=new Date(o.created_at);
-return o.status==="Completed"&&date>=from&&date<=to;
-});
+  const from = new Date(start+"T00:00:00");
+  const to = new Date(end+"T23:59:59.999");
+
+  return allOrders.filter(order=>{
+    const date = new Date(order.created_at);
+
+    return order.status === "Completed" &&
+           date >= from &&
+           date <= to;
+  });
 }
 
-function renderSalesTrend(rows){
-const daily={};
-rows.forEach(o=>{
-const key=localDateKey(o.created_at);
-daily[key]=(daily[key]||0)+Number(o.total||0);
-});
+async function loadReportOrdersForRange(start,end){
+  const from = new Date(start+"T00:00:00");
+  const to = new Date(end+"T23:59:59.999");
 
-const labels=Object.keys(daily).sort();
-const values=labels.map(k=>daily[k]);
+  const {data,error} = await db
+    .from("orders")
+    .select("*")
+    .eq("status","Completed")
+    .gte("created_at",from.toISOString())
+    .lte("created_at",to.toISOString())
+    .order("created_at",{ascending:true});
 
-if(salesTrendChart)salesTrendChart.destroy();
-const ctx=document.getElementById("salesTrendChart");
-salesTrendChart=new Chart(ctx,{
-type:"line",
-data:{
-labels:labels.map(k=>new Date(k+"T00:00:00").toLocaleDateString("en-PH",{month:"short",day:"numeric"})),
-datasets:[{
-label:"Sales",
-data:values,
-borderColor:"#17895c",
-backgroundColor:"rgba(23,137,92,.12)",
-borderWidth:3,
-fill:true,
-tension:.35,
-pointRadius:4,
-pointHoverRadius:7,
-pointBackgroundColor:"#17895c"
-}]
-},
-options:{
-responsive:true,
-maintainAspectRatio:false,
-plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>"Sales: "+money(ctx.raw)}}},
-scales:{
-y:{beginAtZero:true,ticks:{callback:value=>"₱"+Number(value).toLocaleString("en-PH")}},
-x:{grid:{display:false}}
-}
-}
-});
+  if(error) throw error;
 
-if(!labels.length){
-document.getElementById("highestSalesDay").textContent="No sales yet";
-document.getElementById("highestSalesAmount").textContent="No completed orders in this date range";
-return;
-}
-let bestIndex=0;
-values.forEach((v,i)=>{if(v>values[bestIndex])bestIndex=i;});
-document.getElementById("highestSalesDay").textContent=
-new Date(labels[bestIndex]+"T00:00:00").toLocaleDateString("en-PH",{dateStyle:"medium"});
-document.getElementById("highestSalesAmount").textContent=money(values[bestIndex])+" total sales";
+  return data || [];
 }
 
 async function getOrderItemsForOrders(orders){
-const ids=orders.map(o=>o.id).filter(Boolean);
-if(!ids.length)return [];
-const {data,error}=await db.from("order_items")
-.select("order_id,item_name,quantity,unit_price,subtotal")
-.in("order_id",ids);
-if(error)throw error;
-return data||[];
+  if(!orders.length) return [];
+
+  const ids = orders.map(order=>order.id).filter(Boolean);
+  if(!ids.length) return [];
+
+  const {data,error} = await db
+    .from("order_items")
+    .select("order_id,item_name,quantity,unit_price,subtotal")
+    .in("order_id",ids);
+
+  if(error) throw error;
+
+  return data || [];
+}
+
+function itemRevenue(item){
+  if(item.subtotal !== null && item.subtotal !== undefined){
+    return Number(item.subtotal || 0);
+  }
+
+  return Number(item.unit_price || 0) * Number(item.quantity || 0);
+}
+
+function getMenuCanteen(itemName){
+  const matches = allMenu.filter(item=>
+    String(item.name || "").trim().toLowerCase() ===
+    String(itemName || "").trim().toLowerCase()
+  );
+
+  if(matches.length === 1){
+    return matches[0].canteen || "Unassigned";
+  }
+
+  if(matches.length > 1){
+    const canteens = [...new Set(matches.map(item=>item.canteen))];
+
+    if(canteens.length === 1){
+      return canteens[0] || "Unassigned";
+    }
+  }
+
+  return "Unassigned";
 }
 
 function groupBestSellers(items){
-const totals={};
-items.forEach(item=>{
-const name=String(item.item_name||"Unnamed item");
-totals[name]=(totals[name]||0)+Number(item.quantity||0);
-});
-return Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+  const grouped = {};
+
+  items.forEach(item=>{
+    const name = item.item_name || "Unknown item";
+
+    if(!grouped[name]){
+      grouped[name] = {
+        name,
+        quantity:0,
+        revenue:0
+      };
+    }
+
+    grouped[name].quantity += Number(item.quantity || 0);
+    grouped[name].revenue += itemRevenue(item);
+  });
+
+  return Object.values(grouped).sort((a,b)=>
+    b.quantity-a.quantity
+  );
 }
 
+/* =========================================
+   DAILY SALES CHART
+========================================= */
+function renderSalesTrend(orders,start,end){
+  const daily = {};
+
+  const from = new Date(start+"T00:00:00");
+  const to = new Date(end+"T00:00:00");
+
+  for(let date = new Date(from); date <= to; date.setDate(date.getDate()+1)){
+    daily[localDateKey(date)] = 0;
+  }
+
+  orders.forEach(order=>{
+    const key = localDateKey(new Date(order.created_at));
+    daily[key] = (daily[key] || 0) + orderTotal(order);
+  });
+
+  const labels = Object.keys(daily);
+  const values = Object.values(daily);
+
+  const highestValue = Math.max(0,...values);
+  const highestIndex = values.indexOf(highestValue);
+
+  $("highestSalesDay").textContent =
+    highestValue > 0 ? dateText(labels[highestIndex]) : "No sales";
+
+  $("highestSalesAmount").textContent =
+    highestValue > 0 ? money(highestValue) : "No completed sales in this range";
+
+  destroyChart(salesTrendChart);
+
+  salesTrendChart = new Chart($("salesTrendChart"),{
+    type:"line",
+    data:{
+      labels:labels.map(date=>dateText(date)),
+      datasets:[{
+        label:"Daily Sales",
+        data:values,
+        borderColor:"#17895c",
+        backgroundColor:"rgba(23,137,92,.12)",
+        fill:true,
+        tension:.35,
+        borderWidth:3,
+        pointRadius:3
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label:context=>money(context.raw)
+          }
+        }
+      },
+      scales:{
+        y:{
+          beginAtZero:true,
+          ticks:{
+            callback:value=>"₱"+Number(value).toLocaleString("en-PH")
+          }
+        },
+        x:{
+          ticks:{maxTicksLimit:8}
+        }
+      }
+    }
+  });
+}
+
+/* =========================================
+   TOP 5 BEST SELLERS
+========================================= */
 function renderBestSellerChart(items){
-const grouped=groupBestSellers(items);
-const labels=grouped.slice(0,10).map(x=>x[0]);
-const values=grouped.slice(0,10).map(x=>x[1]);
+  reportBestSellers = groupBestSellers(items).slice(0,5);
 
-if(bestSellerChart)bestSellerChart.destroy();
-bestSellerChart=new Chart(document.getElementById("bestSellerChart"),{
-type:"bar",
-data:{
-labels,
-datasets:[{
-label:"Quantity ordered",
-data:values,
-backgroundColor:"#17895c",
-borderRadius:7,
-maxBarThickness:42
-}]
-},
-options:{
-indexAxis:"x",
-responsive:true,
-maintainAspectRatio:false,
-plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw+" orders/items"}}},
-scales:{
-y:{beginAtZero:true,ticks:{precision:0},title:{display:true,text:"Quantity ordered"}},
-x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:45,minRotation:0}}
-}
-}
-});
-}
+  destroyChart(bestSellerChart);
 
-async function renderDailyBestSeller(dateValue,orders){
-const targetDate=dateValue||todayKey();
-const dayOrders=orders.filter(o=>localDateKey(o.created_at)===targetDate);
-if(!dayOrders.length){
-document.getElementById("dailyBestSeller").textContent="No orders";
-document.getElementById("dailyBestSellerQty").textContent="No completed orders for this date";
-return [];
-}
-const items=await getOrderItemsForOrders(dayOrders);
-const grouped=groupBestSellers(items);
-if(!grouped.length){
-document.getElementById("dailyBestSeller").textContent="No item data";
-document.getElementById("dailyBestSellerQty").textContent="No order item records found for this date";
-return items;
-}
-document.getElementById("dailyBestSeller").textContent=grouped[0][0];
-document.getElementById("dailyBestSellerQty").textContent=grouped[0][1]+" items ordered";
-return items;
+  bestSellerChart = new Chart($("bestSellerChart"),{
+    type:"bar",
+    data:{
+      labels:reportBestSellers.map(item=>item.name),
+      datasets:[{
+        label:"Quantity Sold",
+        data:reportBestSellers.map(item=>item.quantity),
+        backgroundColor:"#17895c",
+        borderRadius:7
+      }]
+    },
+    options:{
+      indexAxis:"y",
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false}
+      },
+      scales:{
+        x:{beginAtZero:true}
+      }
+    }
+  });
+
+  const tbody = $("bestSellerTable");
+
+  if(!reportBestSellers.length){
+    tbody.innerHTML = `<tr><td colspan="4" class="empty">No item sales found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = reportBestSellers.map((item,index)=>`
+    <tr>
+      <td>#${index+1}</td>
+      <td><strong>${safe(item.name)}</strong></td>
+      <td>${item.quantity}</td>
+      <td>${money(item.revenue)}</td>
+    </tr>
+  `).join("");
 }
 
+/* =========================================
+   DAILY BEST SELLER
+========================================= */
+function renderDailyBestSeller(items,date){
+  const ordersForDate = reportCompletedOrders.filter(order=>
+    localDateKey(new Date(order.created_at)) === date
+  );
+
+  const ids = new Set(ordersForDate.map(order=>String(order.id)));
+
+  const dailyItems = items.filter(item=>
+    ids.has(String(item.order_id))
+  );
+
+  const best = groupBestSellers(dailyItems)[0];
+
+  if(!best){
+    $("dailyBestSeller").textContent = "No sales";
+    $("dailyBestSellerQty").textContent = dateText(date);
+    return;
+  }
+
+  $("dailyBestSeller").textContent = best.name;
+  $("dailyBestSellerQty").textContent =
+    `${best.quantity} sold · ${money(best.revenue)} · ${dateText(date)}`;
+}
+
+/* =========================================
+   CANTEEN SALES COMPARISON
+========================================= */
+function renderCanteenComparison(items){
+  const totals = {
+    "Canteen 1":{sales:0,quantity:0,orders:new Set()},
+    "Canteen 2":{sales:0,quantity:0,orders:new Set()},
+    "Unassigned":{sales:0,quantity:0,orders:new Set()}
+  };
+
+  items.forEach(item=>{
+    const canteen = getMenuCanteen(item.item_name);
+    const key = totals[canteen] ? canteen : "Unassigned";
+
+    totals[key].sales += itemRevenue(item);
+    totals[key].quantity += Number(item.quantity || 0);
+    totals[key].orders.add(String(item.order_id));
+  });
+
+  reportCanteenTotals = totals;
+
+  $("canteen1Sales").textContent = money(totals["Canteen 1"].sales);
+  $("canteen1Orders").textContent =
+    `${totals["Canteen 1"].orders.size} orders · ${totals["Canteen 1"].quantity} items`;
+
+  $("canteen2Sales").textContent = money(totals["Canteen 2"].sales);
+  $("canteen2Orders").textContent =
+    `${totals["Canteen 2"].orders.size} orders · ${totals["Canteen 2"].quantity} items`;
+
+  const unassigned = totals.Unassigned.sales;
+
+  $("canteenNote").textContent = unassigned > 0
+    ? `Unassigned item revenue: ${money(unassigned)}. These items could not be matched to one unique canteen in the menu.`
+    : "All reported item revenue was matched to a canteen.";
+
+  destroyChart(canteenChart);
+
+  canteenChart = new Chart($("canteenChart"),{
+    type:"bar",
+    data:{
+      labels:["Canteen 1","Canteen 2"],
+      datasets:[{
+        label:"Sales",
+        data:[
+          totals["Canteen 1"].sales,
+          totals["Canteen 2"].sales
+        ],
+        backgroundColor:["#17895c","#78b99a"],
+        borderRadius:8
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label:context=>money(context.raw)
+          }
+        }
+      },
+      scales:{
+        y:{
+          beginAtZero:true,
+          ticks:{
+            callback:value=>"₱"+Number(value).toLocaleString("en-PH")
+          }
+        }
+      }
+    }
+  });
+}
+
+/* =========================================
+   MONTHLY SALES COMPARISON
+========================================= */
+function renderMonthlyComparison(orders,start,end){
+  const totals = {};
+
+  orders.forEach(order=>{
+    const date = new Date(order.created_at);
+    const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+
+    totals[key] = (totals[key] || 0) + orderTotal(order);
+  });
+
+  const first = new Date(start+"T00:00:00");
+  const last = new Date(end+"T00:00:00");
+
+  for(let date = new Date(first.getFullYear(),first.getMonth(),1);
+      date <= last;
+      date.setMonth(date.getMonth()+1)){
+
+    const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+
+    if(totals[key] === undefined){
+      totals[key] = 0;
+    }
+  }
+
+  const keys = Object.keys(totals).sort();
+  const values = keys.map(key=>totals[key]);
+
+  reportMonthlyTotals = totals;
+
+  const latestKey = keys[keys.length-1];
+  const previousKey = keys[keys.length-2];
+
+  function monthLabel(key){
+    if(!key) return "—";
+
+    const [year,month] = key.split("-");
+    return new Date(Number(year),Number(month)-1,1).toLocaleDateString(
+      "en-PH",
+      {month:"long",year:"numeric"}
+    );
+  }
+
+  const latestValue = latestKey ? totals[latestKey] : 0;
+  const previousValue = previousKey ? totals[previousKey] : 0;
+
+  $("latestMonthSales").textContent = money(latestValue);
+  $("latestMonthLabel").textContent = monthLabel(latestKey);
+
+  $("previousMonthSales").textContent = money(previousValue);
+  $("previousMonthLabel").textContent = monthLabel(previousKey);
+
+  const changeEl = $("monthlyChange");
+
+  if(!previousKey){
+    changeEl.textContent = "Select a range covering at least two months.";
+    changeEl.className = "comparison-change neutral";
+  }else if(previousValue === 0){
+    changeEl.textContent = latestValue > 0
+      ? "Increase: previous month had no sales"
+      : "No sales in both months";
+
+    changeEl.className = "comparison-change neutral";
+  }else{
+    const percent = ((latestValue-previousValue)/previousValue)*100;
+    const direction = percent > 0 ? "Increase" : percent < 0 ? "Decrease" : "No change";
+
+    changeEl.textContent =
+      `${direction}: ${Math.abs(percent).toFixed(1)}% compared with previous month`;
+
+    changeEl.className = percent > 0
+      ? "comparison-change up"
+      : percent < 0
+        ? "comparison-change down"
+        : "comparison-change neutral";
+  }
+
+  destroyChart(monthlyChart);
+
+  monthlyChart = new Chart($("monthlyChart"),{
+    type:"bar",
+    data:{
+      labels:keys.map(monthLabel),
+      datasets:[{
+        label:"Monthly Sales",
+        data:values,
+        backgroundColor:"#17895c",
+        borderRadius:7
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label:context=>money(context.raw)
+          }
+        }
+      },
+      scales:{
+        y:{
+          beginAtZero:true,
+          ticks:{
+            callback:value=>"₱"+Number(value).toLocaleString("en-PH")
+          }
+        }
+      }
+    }
+  });
+}
+
+/* =========================================
+   DAILY REPORT TABLE
+========================================= */
+function renderReportTable(orders){
+  const tbody = $("reportTable");
+
+  if(!orders.length){
+    tbody.innerHTML = `<tr><td colspan="5" class="empty">No completed orders in this date range.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = orders.map(order=>`
+    <tr>
+      <td>${dateText(order.created_at)}</td>
+      <td>#${safe(orderId(order))}</td>
+      <td>${safe(orderSource(order))}</td>
+      <td>${safe(orderPayment(order))}</td>
+      <td>${money(orderTotal(order))}</td>
+    </tr>
+  `).join("");
+}
+
+/* =========================================
+   GENERATE COMPLETE REPORT
+========================================= */
 async function generateReport(){
-const start=document.getElementById("reportStart").value;
-const end=document.getElementById("reportEnd").value;
-if(!start||!end){notice("Please select both report dates.",true);return;}
-if(start>end){notice("Start date cannot be later than end date.",true);return;}
+  const start = $("reportStart").value;
+  const end = $("reportEnd").value;
+  const button = $("runReport");
 
-const rows=getCompletedOrdersInRange(start,end);
-reportCompletedOrders=rows;
+  if(!start || !end){
+    notice("Please select both report dates.",true);
+    return;
+  }
 
-/* Existing completed-sales calculation is preserved. */
-const total=rows.reduce((sum,o)=>sum+Number(o.total||0),0);
-document.getElementById("reportSales").textContent=money(total);
-countUp(document.getElementById("reportOrders"),rows.length);
+  if(start > end){
+    notice("The start date cannot be after the end date.",true);
+    return;
+  }
 
-document.getElementById("reportTable").innerHTML=rows.length?rows.map(o=>`
-<tr><td>${dateText(o.created_at)}</td><td>#${safe(String(o.id).slice(0,8))}</td>
-<td>${safe(o.source||"Online")}</td><td>${safe(o.payment||"Cash")}</td><td>${money(o.total)}</td></tr>
-`).join(""):`<tr><td colspan="5" class="empty">No completed orders found for this date range.</td></tr>`;
+  button.disabled = true;
+  button.textContent = "Generating...";
 
-renderSalesTrend(rows);
+  try{
+    reportStartDate = start;
+    reportEndDate = end;
 
-try{
-const items=await getOrderItemsForOrders(rows);
-renderBestSellerChart(items);
-const selectedDate=document.getElementById("bestSellerDate").value||todayKey();
-await renderDailyBestSeller(selectedDate,rows);
-}catch(error){
-document.getElementById("dailyBestSeller").textContent="Unable to load";
-document.getElementById("dailyBestSellerQty").textContent="Best Sellers data error: "+error.message;
-notice("Sales report loaded, but Best Sellers could not be loaded: "+error.message,true);
+    const orders = await loadReportOrdersForRange(start,end);
+    const items = await getOrderItemsForOrders(orders);
+
+    reportCompletedOrders = orders;
+    reportOrderItems = items;
+
+    const sales = orders.reduce(
+      (sum,order)=>sum+orderTotal(order),
+      0
+    );
+
+    const itemCount = items.reduce(
+      (sum,item)=>sum+Number(item.quantity || 0),
+      0
+    );
+
+    const average = orders.length ? sales/orders.length : 0;
+
+    $("reportSales").textContent = money(sales);
+    $("reportOrders").textContent = orders.length.toLocaleString("en-PH");
+    $("reportAverage").textContent = money(average);
+    $("reportItemsSold").textContent = itemCount.toLocaleString("en-PH");
+
+    renderSalesTrend(orders,start,end);
+    renderBestSellerChart(items);
+    renderCanteenComparison(items);
+    renderMonthlyComparison(orders,start,end);
+    renderReportTable(orders);
+
+    const dailyDate = $("bestSellerDate").value || end;
+    renderDailyBestSeller(items,dailyDate);
+
+    $("exportStatus").textContent =
+      `${orders.length} completed orders loaded.`;
+
+    notice("Sales report generated successfully.");
+
+  }catch(error){
+    console.error("Report error:",error);
+    notice("Unable to generate report: "+error.message,true);
+  }finally{
+    button.disabled = false;
+    button.textContent = "Generate report";
+  }
 }
-}
 
-document.getElementById("runReport").addEventListener("click",generateReport);
+$("runReport").addEventListener("click",generateReport);
 
-document.getElementById("refreshBestSeller").addEventListener("click",async()=>{
-const selectedDate=document.getElementById("bestSellerDate").value;
-if(!selectedDate){notice("Please select a date for the daily best seller.",true);return;}
-if(!reportCompletedOrders.length){
-notice("Generate the sales report first so the selected date range can be checked.",true);
-return;
-}
-try{
-const items=await renderDailyBestSeller(selectedDate,reportCompletedOrders);
-if(items.length)notice("Daily best seller updated.");
-}catch(error){notice("Could not load daily best seller: "+error.message,true);}
+$("refreshBestSeller").addEventListener("click",()=>{
+  const date = $("bestSellerDate").value;
+
+  if(!date){
+    notice("Select a date first.",true);
+    return;
+  }
+
+  renderDailyBestSeller(reportOrderItems,date);
 });
 
-/* INITIAL DATE VALUES */
-const initialToday=todayKey();
-document.getElementById("reportStart").value=initialToday;
-document.getElementById("reportEnd").value=initialToday;
-document.getElementById("bestSellerDate").value=initialToday;
-
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
-if(!confirm("Are you sure you want to sign out?"))return;
-const {error}=await db.auth.signOut();
-if(error){notice("Sign out failed: "+error.message,true);return;}
-location.replace("login.html");
-});
-
-Object.assign(window,{
-showPage,openMenuModal,closeMenuModal,editMenu,toggleMenu,deleteMenu,
-updateOrder,editCategory,deleteCategory
-});
-
-(async()=>{
-const ok=await requireAdmin();
-if(ok){
-if(window.CanteenDebug)await window.CanteenDebug.init(db);
-await loadDashboard();
+/* =========================================
+   EXPORT SALES REPORT TO CSV
+========================================= */
+function csvEscape(value){
+  const textValue = String(value ?? "");
+  return `"${textValue.replace(/"/g,'""')}"`;
 }
-})();
+
+function exportSalesCSV(){
+  if(!reportCompletedOrders.length){
+    notice("Generate a report with completed orders first.",true);
+    return;
+  }
+
+  const rows = [
+    ["Canteen Hub Mplace Sales Report"],
+    ["From",reportStartDate],
+    ["To",reportEndDate],
+    [],
+    ["ORDER DATE","ORDER ID","CUSTOMER","SOURCE","PAYMENT","ORDER TOTAL"]
+  ];
+
+  reportCompletedOrders.forEach(order=>{
+    rows.push([
+      formatDateTime(order.created_at),
+      orderId(order),
+      orderCustomer(order),
+      orderSource(order),
+      orderPayment(order),
+      orderTotal(order)
+    ]);
+  });
+
+  rows.push([]);
+  rows.push(["ITEM SALES"]);
+  rows.push(["ITEM NAME","CANTEEN","QUANTITY","ITEM REVENUE"]);
+
+  reportOrderItems.forEach(item=>{
+    rows.push([
+      item.item_name,
+      getMenuCanteen(item.item_name),
+      item.quantity,
+      itemRevenue(item)
+    ]);
+  });
+
+  const csv = "\uFEFF" + rows.map(row=>
+    row.map(csvEscape).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob([csv],{
+    type:"text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = `canteen-hub-sales-${reportStartDate}-to-${reportEndDate}.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+
+  $("exportStatus").textContent = "CSV exported successfully.";
+}
+
+$("exportCSV").addEventListener("click",exportSalesCSV);
+
+/* =========================================
+   PRINT / SAVE AS PDF
+========================================= */
+$("printReport").addEventListener("click",()=>{
+  if(!reportStartDate || !reportEndDate){
+    notice("Generate a report before printing.",true);
+    return;
+  }
+
+  window.print();
+});
+
+/* =========================================
+   STORE SCHEDULE
+========================================= */
+function selectedStoreMode(){
+  return document.querySelector('input[name="storeMode"]:checked')?.value || "schedule";
+}
+
+function updateSchedulePreview(){
+  const mode = selectedStoreMode();
+  const openTime = $("storeOpenTime").value || "10:00";
+  const closeTime = $("storeCloseTime").value || "17:00";
+
+  const preview = $("schedulePreview");
+  const icon = $("schedulePreviewIcon");
+  const title = $("schedulePreviewTitle");
+  const text = $("schedulePreviewText");
+
+  preview.classList.remove("open","closed");
+
+  if(mode === "closed"){
+    preview.classList.add("closed");
+    icon.textContent = "×";
+    title.textContent = "STORE TEMPORARILY CLOSED";
+    text.textContent = "The store will remain closed until you manually change the setting.";
+  }else if(mode === "now"){
+    preview.classList.add("open");
+    icon.textContent = "✓";
+    title.textContent = "STORE OPEN NOW";
+    text.textContent = "Customers can place orders until you change this setting.";
+  }else{
+    icon.textContent = "◷";
+    title.textContent = "SCHEDULED STORE HOURS";
+    text.textContent = `Opening: ${openTime} · Closing: ${closeTime}. The store follows this daily schedule.`;
+  }
+}
+
+document.querySelectorAll('input[name="storeMode"]').forEach(input=>{
+  input.addEventListener("change",updateSchedulePreview);
+});
+
+$("storeOpenTime").addEventListener("change",updateSchedulePreview);
+$("storeCloseTime").addEventListener("change",updateSchedulePreview);
+$("storeCountdown").addEventListener("change",updateSchedulePreview);
+
+async function loadStoreSchedule(){
+  const {data,error} = await db
+    .from("store_settings")
+    .select("*")
+    .limit(1)
+    .maybeSingle();
+
+  if(error){
+    console.error(error);
+    notice("Unable to load store settings: "+error.message,true);
+    return;
+  }
+
+  if(data){
+    const mode = data.store_mode || data.mode || "schedule";
+
+    const radio = document.querySelector(
+      `input[name="storeMode"][value="${mode}"]`
+    );
+
+    if(radio) radio.checked = true;
+
+    $("storeOpenTime").value =
+      data.open_time || "10:00";
+
+    $("storeCloseTime").value =
+      data.close_time || "17:00";
+
+    $("storeCountdown").checked =
+      data.countdown_enabled !== false;
+  }
+
+  updateSchedulePreview();
+}
+
+async function saveStoreSchedule(){
+  const button = $("saveScheduleBtn");
+
+  const mode = selectedStoreMode();
+  const openTime = $("storeOpenTime").value;
+  const closeTime = $("storeCloseTime").value;
+
+  if(mode === "schedule" && (!openTime || !closeTime)){
+    notice("Please set both opening and closing times.",true);
+    return;
+  }
+
+  const payload = {
+    store_mode:mode,
+    open_time:openTime,
+    close_time:closeTime,
+    countdown_enabled:$("storeCountdown").checked,
+    updated_at:new Date().toISOString()
+  };
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try{
+    const {data:existing,error:selectError} = await db
+      .from("store_settings")
+      .select("id")
+      .limit(1)
+      .maybeSingle();
+
+    if(selectError) throw selectError;
+
+    let result;
+
+    if(existing?.id){
+      result = await db
+        .from("store_settings")
+        .update(payload)
+        .eq("id",existing.id);
+    }else{
+      result = await db
+        .from("store_settings")
+        .insert(payload);
+    }
+
+    if(result.error) throw result.error;
+
+    notice("Store schedule saved successfully.");
+    updateSchedulePreview();
+
+  }catch(error){
+    console.error(error);
+    notice("Unable to save store settings: "+error.message,true);
+  }finally{
+    button.disabled = false;
+    button.textContent = "Save Settings";
+  }
+}
+
+$("saveScheduleBtn").addEventListener("click",saveStoreSchedule);
+$("refreshScheduleBtn").addEventListener("click",loadStoreSchedule);
+$("refreshScheduleBtnBottom").addEventListener("click",loadStoreSchedule);
+
+/* =========================================
+   LOGOUT
+========================================= */
+$("logoutBtn").addEventListener("click",async()=>{
+  if(!confirm("Are you sure you want to sign out?")) return;
+
+  await db.auth.signOut();
+  location.href = "login.html";
+});
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+async function initializeAdmin(){
+  const allowed = await requireAdmin();
+  if(!allowed) return;
+
+  await loadDashboard();
+
+  $("reportStart").value = todayKey();
+  $("reportEnd").value = todayKey();
+  $("bestSellerDate").value = todayKey();
+
+  updateSchedulePreview();
+
+  console.log("Canteen Hub Admin Dashboard initialized.");
+}
+
+initializeAdmin();
 </script>
 </body>
 </html>
