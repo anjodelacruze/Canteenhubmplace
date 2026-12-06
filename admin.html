@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -164,6 +165,32 @@ td{font-weight:500}
 .schedule-preview.open .schedule-preview-icon{color:var(--green)}
 .schedule-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
 .schedule-help{font-size:11px;color:var(--muted);line-height:1.7;margin-top:12px}
+
+/* SKELETON LOADING */
+.skeleton{
+position:relative;overflow:hidden;
+background:#e9efeb!important;
+border-radius:7px;
+color:transparent!important;
+border-color:transparent!important;
+}
+.skeleton::after{
+content:"";
+position:absolute;inset:0;
+transform:translateX(-100%);
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);
+animation:skeletonShimmer 1.35s infinite;
+}
+.skeleton-text{height:13px;width:75%;margin:5px 0}
+.skeleton-short{width:42%}
+.skeleton-long{width:92%}
+.skeleton-row td{padding-top:17px;padding-bottom:17px}
+.skeleton-block{height:18px;border-radius:6px}
+.skeleton-stat .stat-value{height:27px;width:75%;margin-top:8px}
+.skeleton-stat .stat-icon{opacity:.5}
+@keyframes skeletonShimmer{
+100%{transform:translateX(100%)}
+}
 .section.active .stat,.section.active .panel,.section.active .chart-panel{animation:fadeUp .45s ease both}
 .section.active .stat:nth-child(2){animation-delay:.06s}
 .section.active .stat:nth-child(3){animation-delay:.12s}
@@ -310,7 +337,7 @@ h1{font-size:21px}
 </div>
 </section>
 
-<!-- UPDATED SALES REPORTS -->
+<!-- SALES REPORTS -->
 <section class="section" id="page-reports">
 <div class="welcome">
 <div><h1>Sales Reports</h1><div class="sub">Advanced sales analytics from recorded completed orders.</div></div>
@@ -475,24 +502,18 @@ h1{font-size:21px}
 </div>
 </div>
 
-<!-- PART 2: JAVASCRIPT -->
 <script>
-/* =========================================
-   SUPABASE CONFIGURATION
-========================================= */
+/* SUPABASE CONFIGURATION */
 const SUPABASE_URL = "https://gnshodnqpxuxupfvnkoc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_HfARNQezI6Zus0a3-fzVxg_fuGov4VG";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* =========================================
-   GLOBAL VARIABLES
-========================================= */
+/* GLOBAL VARIABLES */
 let allOrders = [];
 let allMenu = [];
 let allStaff = [];
 let allCategories = [];
-
 let selectedMenuImage = null;
 
 let salesTrendChart = null;
@@ -509,15 +530,13 @@ let reportMonthlyTotals = {};
 let reportStartDate = "";
 let reportEndDate = "";
 
-/* =========================================
-   HELPERS
-========================================= */
+/* HELPERS */
 const $ = id => document.getElementById(id);
 
 function money(value){
   return "₱" + Number(value || 0).toLocaleString("en-PH", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
   });
 }
 
@@ -533,11 +552,8 @@ function safe(value){
 
 function dateText(value){
   if(!value) return "—";
-
   return new Date(value).toLocaleDateString("en-PH", {
-    year:"numeric",
-    month:"short",
-    day:"numeric"
+    year:"numeric",month:"short",day:"numeric"
   });
 }
 
@@ -545,7 +561,6 @@ function localDateKey(date = new Date()){
   const year = date.getFullYear();
   const month = String(date.getMonth()+1).padStart(2,"0");
   const day = String(date.getDate()).padStart(2,"0");
-
   return `${year}-${month}-${day}`;
 }
 
@@ -553,119 +568,154 @@ function todayKey(){
   return localDateKey(new Date());
 }
 
-function notice(message, error = false){
+function notice(message,error=false){
   const el = $("notice");
   if(!el) return;
-
   el.textContent = message;
   el.className = error ? "notice error" : "notice";
   el.style.display = "block";
-
-  setTimeout(() => {
-    el.style.display = "none";
-  }, 4500);
+  setTimeout(()=>{el.style.display="none";},4500);
 }
 
-function staffNotice(message, error = false){
+function staffNotice(message,error=false){
   const el = $("staffNotice");
   if(!el) return;
-
   el.textContent = message;
   el.className = error ? "notice error" : "notice";
   el.style.display = "block";
-
-  setTimeout(() => {
-    el.style.display = "none";
-  }, 5000);
+  setTimeout(()=>{el.style.display="none";},5000);
 }
 
-function countUp(element, target, prefix = "", decimals = 0){
+/* COUNTING ANIMATIONS */
+function countUp(element,target,prefix="",decimals=0){
   if(!element) return;
 
   const finalValue = Number(target || 0);
-  const duration = 850;
+  const duration = 1200;
   const startTime = performance.now();
 
   function update(now){
     const progress = Math.min((now-startTime)/duration,1);
-    const eased = 1-Math.pow(1-progress,3);
+    const eased = 1-Math.pow(1-progress,4);
     const value = finalValue*eased;
 
-    element.textContent = prefix + value.toLocaleString("en-PH", {
+    element.textContent = prefix + value.toLocaleString("en-PH",{
       minimumFractionDigits:decimals,
       maximumFractionDigits:decimals
     });
 
-    if(progress < 1) requestAnimationFrame(update);
+    if(progress<1) requestAnimationFrame(update);
+    else element.textContent = prefix + finalValue.toLocaleString("en-PH",{
+      minimumFractionDigits:decimals,
+      maximumFractionDigits:decimals
+    });
   }
+
+  element.textContent = prefix + (0).toLocaleString("en-PH",{
+    minimumFractionDigits:decimals,
+    maximumFractionDigits:decimals
+  });
 
   requestAnimationFrame(update);
 }
 
-function orderTotal(order){
-  return Number(
-    order.total_amount ??
-    order.total ??
-    order.grand_total ??
-    0
-  );
+function countMoney(id,value){
+  countUp($(id),value,"₱",2);
 }
 
-function orderId(order){
-  return order.order_number || order.id || "—";
+function countNumber(id,value){
+  countUp($(id),value,"",0);
 }
 
-function orderCustomer(order){
-  return order.customer_name ||
-         order.full_name ||
-         order.name ||
-         "Guest";
+/* SKELETON HELPERS */
+function skeletonRows(columns,rows=4){
+  return Array.from({length:rows},()=>`
+    <tr class="skeleton-row">
+      ${Array.from({length:columns},(_,index)=>`
+        <td><div class="skeleton skeleton-block ${index===0?"skeleton-short":""}"></div></td>
+      `).join("")}
+    </tr>
+  `).join("");
 }
 
-function orderPhone(order){
-  return order.customer_phone ||
-         order.phone ||
-         "—";
+function showTableSkeleton(id,columns,rows=4){
+  const element = $(id);
+  if(element) element.innerHTML = skeletonRows(columns,rows);
 }
 
-function orderPayment(order){
-  return order.payment_method ||
-         order.payment ||
-         "—";
+function showDashboardSkeleton(){
+  ["todaySales","todayOrders","menuCount","staffCount"].forEach(id=>{
+    const element = $(id);
+    if(element) element.classList.add("skeleton");
+  });
+
+  showTableSkeleton("recentOrders",5,5);
 }
 
-function orderSource(order){
-  return order.order_type ||
-         order.source ||
-         order.order_source ||
-         "Online";
-}
-
-function statusClass(status){
-  return String(status || "Pending").replace(/\s+/g,"");
-}
-
-function formatDateTime(value){
-  if(!value) return "—";
-
-  return new Date(value).toLocaleString("en-PH",{
-    month:"short",
-    day:"numeric",
-    year:"numeric",
-    hour:"numeric",
-    minute:"2-digit"
+function hideDashboardSkeleton(){
+  ["todaySales","todayOrders","menuCount","staffCount"].forEach(id=>{
+    const element = $(id);
+    if(element) element.classList.remove("skeleton");
   });
 }
 
+function orderTotal(order){
+  return Number(order.total_amount ?? order.total ?? order.grand_total ?? 0);
+}
+function orderId(order){
+  return order.order_number || order.id || "—";
+}
+function orderCustomer(order){
+  return order.customer_name || order.full_name || order.name || "Guest";
+}
+function orderPhone(order){
+  return order.customer_phone || order.phone || "—";
+}
+function orderPayment(order){
+  return order.payment_method || order.payment || "—";
+}
+function orderSource(order){
+  return order.order_type || order.source || order.order_source || "Online";
+}
+function statusClass(status){
+  return String(status || "Pending").replace(/\s+/g,"");
+}
+function formatDateTime(value){
+  if(!value) return "—";
+  return new Date(value).toLocaleString("en-PH",{
+    month:"short",day:"numeric",year:"numeric",
+    hour:"numeric",minute:"2-digit"
+  });
+}
 function destroyChart(chart){
-  if(chart){
-    chart.destroy();
-  }
+  if(chart) chart.destroy();
 }
 
-/* =========================================
-   ADMIN AUTHENTICATION
-========================================= */
+/* CHART ANIMATION CONFIGURATION */
+function chartAnimation(){
+  return {
+    duration:1500,
+    easing:"easeOutQuart",
+    delay:context=>{
+      if(context.type==="data" && context.mode==="default"){
+        return context.dataIndex*90;
+      }
+      return 0;
+    }
+  };
+}
+
+function chartRiseOptions(){
+  return {
+    animation:chartAnimation(),
+    transitions:{
+      active:{animation:{duration:350}},
+      resize:{animation:{duration:0}}
+    }
+  };
+}
+
+/* ADMIN AUTHENTICATION */
 async function requireAdmin(){
   const {data:{session},error} = await db.auth.getSession();
 
@@ -693,13 +743,10 @@ async function requireAdmin(){
     location.href = "login.html";
     return false;
   }
-
   return true;
 }
 
-/* =========================================
-   NAVIGATION
-========================================= */
+/* NAVIGATION */
 const pageTitles = {
   overview:"Overview",
   orders:"Customer Orders",
@@ -715,120 +762,100 @@ function showPage(page){
   });
 
   const target = $("page-"+page);
-
-  if(target){
-    target.classList.add("active");
-  }
+  if(target) target.classList.add("active");
 
   document.querySelectorAll(".nav button").forEach(button=>{
-    button.classList.toggle(
-      "active",
-      button.dataset.page === page
-    );
+    button.classList.toggle("active",button.dataset.page===page);
   });
 
   $("pageTitle").textContent = pageTitles[page] || "Dashboard";
-
   $("sidebar").classList.remove("open");
 
-  if(page === "orders") loadOrders();
-  if(page === "menu") loadMenu();
-  if(page === "staff") loadStaff();
-  if(page === "schedule") loadStoreSchedule();
+  if(page==="orders") loadOrders();
+  if(page==="menu") loadMenu();
+  if(page==="staff") loadStaff();
+  if(page==="schedule") loadStoreSchedule();
 }
 
 document.querySelectorAll(".nav button").forEach(button=>{
-  button.addEventListener("click",()=>{
-    showPage(button.dataset.page);
-  });
+  button.addEventListener("click",()=>showPage(button.dataset.page));
 });
 
 $("menuToggle").addEventListener("click",()=>{
   $("sidebar").classList.toggle("open");
 });
 
-/* =========================================
-   DASHBOARD OVERVIEW
-========================================= */
+/* DASHBOARD OVERVIEW */
 async function loadDashboard(){
-  $("todayDate").textContent = new Date().toLocaleDateString(
-    "en-PH",
-    {
-      weekday:"long",
-      month:"long",
-      day:"numeric",
-      year:"numeric"
+  showDashboardSkeleton();
+
+  $("todayDate").textContent = new Date().toLocaleDateString("en-PH",{
+    weekday:"long",month:"long",day:"numeric",year:"numeric"
+  });
+
+  try{
+    const results = await Promise.all([
+      db.from("orders").select("*").order("created_at",{ascending:false}).limit(500),
+      db.from("menu_items").select("*").order("name"),
+      db.rpc("pos_staff_list")
+    ]);
+
+    const ordersResult = results[0];
+    const menuResult = results[1];
+    const staffResult = results[2];
+
+    if(ordersResult.error){
+      console.error(ordersResult.error);
+      notice("Unable to load orders.",true);
+    }else{
+      allOrders = ordersResult.data || [];
     }
-  );
 
-  const results = await Promise.all([
-    db.from("orders")
-      .select("*")
-      .order("created_at",{ascending:false})
-      .limit(500),
+    if(menuResult.error){
+      console.error(menuResult.error);
+      notice("Unable to load menu items.",true);
+    }else{
+      allMenu = menuResult.data || [];
+    }
 
-    db.from("menu_items")
-      .select("*")
-      .order("name"),
+    if(staffResult.error){
+      console.error(staffResult.error);
+    }else{
+      allStaff = Array.isArray(staffResult.data) ? staffResult.data : [];
+    }
 
-    db.rpc("pos_staff_list")
-  ]);
+    const today = todayKey();
+    const todayOrdersList = allOrders.filter(order=>
+      localDateKey(new Date(order.created_at))===today
+    );
 
-  const ordersResult = results[0];
-  const menuResult = results[1];
-  const staffResult = results[2];
+    const completedToday = todayOrdersList.filter(order=>
+      String(order.status).toLowerCase()==="completed"
+    );
 
-  if(ordersResult.error){
-    console.error(ordersResult.error);
-    notice("Unable to load orders.",true);
-  }else{
-    allOrders = ordersResult.data || [];
+    const sales = completedToday.reduce((sum,order)=>sum+orderTotal(order),0);
+
+    hideDashboardSkeleton();
+
+    countMoney("todaySales",sales);
+    countNumber("todayOrders",todayOrdersList.length);
+    countNumber("menuCount",allMenu.length);
+    countNumber("staffCount",allStaff.length);
+
+    renderRecent();
+
+  }catch(error){
+    console.error("Dashboard loading error:",error);
+    hideDashboardSkeleton();
+    notice("Unable to load dashboard data: "+error.message,true);
   }
-
-  if(menuResult.error){
-    console.error(menuResult.error);
-    notice("Unable to load menu items.",true);
-  }else{
-    allMenu = menuResult.data || [];
-  }
-
-  if(staffResult.error){
-    console.error(staffResult.error);
-  }else{
-    allStaff = Array.isArray(staffResult.data)
-      ? staffResult.data
-      : [];
-  }
-
-  const today = todayKey();
-
-  const todayOrders = allOrders.filter(order =>
-    localDateKey(new Date(order.created_at)) === today
-  );
-
-  const completedToday = todayOrders.filter(order =>
-    String(order.status).toLowerCase() === "completed"
-  );
-
-  const sales = completedToday.reduce(
-    (sum,order)=>sum+orderTotal(order),
-    0
-  );
-
-  countUp($("todaySales"),sales,"₱",2);
-  countUp($("todayOrders"),todayOrders.length);
-  countUp($("menuCount"),allMenu.length);
-  countUp($("staffCount"),allStaff.length);
-
-  renderRecent();
 }
 
-/* =========================================
-   CUSTOMER ORDERS
-========================================= */
+/* CUSTOMER ORDERS */
 async function loadOrders(){
-  const {data,error} = await db
-    .from("orders")
+  showTableSkeleton("ordersTable",8,6);
+
+  const {data,error} = await db.from("orders")
     .select("*")
     .order("created_at",{ascending:false})
     .limit(500);
@@ -836,6 +863,7 @@ async function loadOrders(){
   if(error){
     console.error(error);
     notice("Unable to load customer orders.",true);
+    $("ordersTable").innerHTML = `<tr><td colspan="8" class="empty">Unable to load orders.</td></tr>`;
     return;
   }
 
@@ -849,7 +877,6 @@ function renderRecent(){
   if(!tbody) return;
 
   const recent = allOrders.slice(0,8);
-
   if(!recent.length){
     tbody.innerHTML = `<tr><td colspan="5" class="empty">No recent orders.</td></tr>`;
     return;
@@ -879,8 +906,7 @@ function renderOrders(){
       orderCustomer(order).toLowerCase().includes(search) ||
       orderPhone(order).toLowerCase().includes(search);
 
-    const matchesStatus = !filter || order.status === filter;
-
+    const matchesStatus = !filter || order.status===filter;
     return matchesSearch && matchesStatus;
   });
 
@@ -914,10 +940,7 @@ $("orderSearch").addEventListener("input",renderOrders);
 $("orderFilter").addEventListener("change",renderOrders);
 
 async function updateOrder(id,status){
-  const {error} = await db
-    .from("orders")
-    .update({status})
-    .eq("id",id);
+  const {error} = await db.from("orders").update({status}).eq("id",id);
 
   if(error){
     console.error(error);
@@ -931,10 +954,10 @@ async function updateOrder(id,status){
   await loadDashboard();
 }
 
-/* =========================================
-   MENU MANAGEMENT
-========================================= */
+/* MENU MANAGEMENT */
 async function loadMenu(){
+  showTableSkeleton("menuTable",8,5);
+
   const [menuResult,categoryResult] = await Promise.all([
     db.from("menu_items").select("*").order("name"),
     db.from("menu_categories").select("*").order("name")
@@ -943,6 +966,7 @@ async function loadMenu(){
   if(menuResult.error){
     console.error(menuResult.error);
     notice("Unable to load menu items.",true);
+    $("menuTable").innerHTML = `<tr><td colspan="8" class="empty">Unable to load menu items.</td></tr>`;
     return;
   }
 
@@ -968,7 +992,7 @@ function renderMenu(){
 
   const filtered = allMenu.filter(item=>{
     const matchesSearch = String(item.name || "").toLowerCase().includes(search);
-    const matchesCanteen = !canteen || item.canteen === canteen;
+    const matchesCanteen = !canteen || item.canteen===canteen;
     return matchesSearch && matchesCanteen;
   });
 
@@ -990,11 +1014,7 @@ function renderMenu(){
       <td>${safe(item.category || "—")}</td>
       <td>${money(item.price)}</td>
       <td>${item.track_stock ? Number(item.stock_qty || 0) : "Not tracked"}</td>
-      <td>
-        <span class="status ${item.available ? "Completed" : "Cancelled"}">
-          ${item.available ? "Available" : "Unavailable"}
-        </span>
-      </td>
+      <td><span class="status ${item.available ? "Completed" : "Cancelled"}">${item.available ? "Available" : "Unavailable"}</span></td>
       <td>
         <div class="menu-actions">
           <button class="btn secondary" onclick="editMenu('${safe(item.id)}')">Edit</button>
@@ -1009,10 +1029,7 @@ $("menuSearch").addEventListener("input",renderMenu);
 $("canteenFilter").addEventListener("change",renderMenu);
 
 async function loadCategories(){
-  const {data,error} = await db
-    .from("menu_categories")
-    .select("*")
-    .order("name");
+  const {data,error} = await db.from("menu_categories").select("*").order("name");
 
   if(error){
     console.error(error);
@@ -1047,9 +1064,8 @@ function populateCategorySelect(){
   if(!select) return;
 
   const current = select.value;
-
   select.innerHTML =
-    `<option value="">Select category</option>` +
+    `<option value="">Select category</option>`+
     allCategories.map(category=>`
       <option value="${safe(category.name)}">${safe(category.name)}</option>
     `).join("");
@@ -1059,13 +1075,10 @@ function populateCategorySelect(){
 
 $("categoryForm").addEventListener("submit",async event=>{
   event.preventDefault();
-
   const name = $("newCategoryName").value.trim();
   if(!name) return;
 
-  const {error} = await db
-    .from("menu_categories")
-    .insert({name});
+  const {error} = await db.from("menu_categories").insert({name});
 
   if(error){
     notice("Unable to add category: "+error.message,true);
@@ -1084,8 +1097,7 @@ async function renameCategory(id){
   const name = prompt("Enter new category name:",category.name);
   if(!name || !name.trim()) return;
 
-  const {error} = await db
-    .from("menu_categories")
+  const {error} = await db.from("menu_categories")
     .update({name:name.trim()})
     .eq("id",id);
 
@@ -1105,10 +1117,7 @@ async function deleteCategory(id){
 
   if(!confirm(`Delete category "${category.name}"?`)) return;
 
-  const {error} = await db
-    .from("menu_categories")
-    .delete()
-    .eq("id",id);
+  const {error} = await db.from("menu_categories").delete().eq("id",id);
 
   if(error){
     notice("Unable to delete category: "+error.message,true);
@@ -1120,9 +1129,7 @@ async function deleteCategory(id){
   await loadMenu();
 }
 
-/* =========================================
-   MENU MODAL AND IMAGE UPLOAD
-========================================= */
+/* MENU MODAL AND IMAGE UPLOAD */
 function openMenuModal(){
   $("menuForm").reset();
   $("itemId").value = "";
@@ -1132,7 +1139,6 @@ function openMenuModal(){
   $("itemImage").value = "";
   $("itemImagePreview").style.display = "none";
   selectedMenuImage = null;
-
   populateCategorySelect();
   $("menuModal").classList.add("show");
 }
@@ -1150,7 +1156,7 @@ async function editMenu(id){
   $("itemCanteen").value = item.canteen || "Canteen 1";
   $("itemDescription").value = item.description || "";
   $("itemPrice").value = item.price || 0;
-  $("itemAvailable").checked = item.available !== false;
+  $("itemAvailable").checked = item.available!==false;
   $("itemTrackStock").checked = !!item.track_stock;
   $("itemStock").value = item.stock_qty || 0;
   $("itemImage").value = item.image || "";
@@ -1174,14 +1180,13 @@ $("itemImageFile").addEventListener("change",event=>{
   const file = event.target.files[0];
   if(!file) return;
 
-  if(file.size > 5*1024*1024){
+  if(file.size>5*1024*1024){
     alert("Image must be 5 MB or smaller.");
     event.target.value = "";
     return;
   }
 
   selectedMenuImage = file;
-
   const preview = $("itemImagePreview");
   preview.src = URL.createObjectURL(file);
   preview.style.display = "block";
@@ -1192,19 +1197,13 @@ async function uploadMenuImage(file){
   const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
   const path = `menu/${fileName}`;
 
-  const {error} = await db.storage
-    .from("menu-images")
-    .upload(path,file,{
-      cacheControl:"3600",
-      upsert:false
-    });
+  const {error} = await db.storage.from("menu-images").upload(path,file,{
+    cacheControl:"3600",upsert:false
+  });
 
   if(error) throw error;
 
-  const {data} = db.storage
-    .from("menu-images")
-    .getPublicUrl(path);
-
+  const {data} = db.storage.from("menu-images").getPublicUrl(path);
   return data.publicUrl;
 }
 
@@ -1217,10 +1216,7 @@ $("menuForm").addEventListener("submit",async event=>{
 
   try{
     let image = $("itemImage").value || null;
-
-    if(selectedMenuImage){
-      image = await uploadMenuImage(selectedMenuImage);
-    }
+    if(selectedMenuImage) image = await uploadMenuImage(selectedMenuImage);
 
     const payload = {
       name:$("itemName").value.trim(),
@@ -1235,25 +1231,18 @@ $("menuForm").addEventListener("submit",async event=>{
     };
 
     const id = $("itemId").value;
-
     let result;
 
     if(id){
-      result = await db
-        .from("menu_items")
-        .update(payload)
-        .eq("id",id);
+      result = await db.from("menu_items").update(payload).eq("id",id);
     }else{
-      result = await db
-        .from("menu_items")
-        .insert(payload);
+      result = await db.from("menu_items").insert(payload);
     }
 
     if(result.error) throw result.error;
 
     closeMenuModal();
     notice(id ? "Menu item updated." : "Menu item added.");
-
     await loadMenu();
     await loadDashboard();
 
@@ -1272,10 +1261,7 @@ async function deleteMenu(id){
 
   if(!confirm(`Permanently delete "${item.name}"?`)) return;
 
-  const {error} = await db
-    .from("menu_items")
-    .delete()
-    .eq("id",id);
+  const {error} = await db.from("menu_items").delete().eq("id",id);
 
   if(error){
     notice("Unable to delete menu item: "+error.message,true);
@@ -1287,15 +1273,16 @@ async function deleteMenu(id){
   await loadDashboard();
 }
 
-/* =========================================
-   STAFF MANAGEMENT
-========================================= */
+/* STAFF MANAGEMENT */
 async function loadStaff(){
+  showTableSkeleton("staffTable",4,4);
+
   const {data,error} = await db.rpc("pos_staff_list");
 
   if(error){
     console.error(error);
     staffNotice("Unable to load staff: "+error.message,true);
+    $("staffTable").innerHTML = `<tr><td colspan="4" class="empty">Unable to load staff.</td></tr>`;
     return;
   }
 
@@ -1321,19 +1308,14 @@ function renderStaff(){
       <tr>
         <td>${safe(email)}</td>
         <td>
-          <select class="staff-role-select"
-            onchange="changeStaffRole('${safe(id)}',this.value)">
+          <select class="staff-role-select" onchange="changeStaffRole('${safe(id)}',this.value)">
             <option value="cashier" ${role==="cashier"?"selected":""}>Cashier</option>
             <option value="manager" ${role==="manager"?"selected":""}>Manager</option>
             <option value="admin" ${role==="admin"?"selected":""}>Admin</option>
           </select>
         </td>
         <td><span class="status Completed">Registered</span></td>
-        <td>
-          <div class="staff-actions">
-            <button class="btn danger" onclick="deleteStaff('${safe(id)}')">Delete</button>
-          </div>
-        </td>
+        <td><div class="staff-actions"><button class="btn danger" onclick="deleteStaff('${safe(id)}')">Delete</button></div></td>
       </tr>
     `;
   }).join("");
@@ -1393,10 +1375,7 @@ $("createStaffForm").addEventListener("submit",async event=>{
 
   try{
     const {data:{session}} = await db.auth.getSession();
-
-    if(!session){
-      throw new Error("Your admin session has expired. Please sign in again.");
-    }
+    if(!session) throw new Error("Your admin session has expired. Please sign in again.");
 
     const payload = {
       name:$("newStaffName").value.trim(),
@@ -1405,24 +1384,18 @@ $("createStaffForm").addEventListener("submit",async event=>{
       role:$("newStaffRole").value
     };
 
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/admin-create-staff`,
-      {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          "Authorization":`Bearer ${session.access_token}`,
-          "apikey":SUPABASE_ANON_KEY
-        },
-        body:JSON.stringify(payload)
-      }
-    );
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/admin-create-staff`,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":`Bearer ${session.access_token}`,
+        "apikey":SUPABASE_ANON_KEY
+      },
+      body:JSON.stringify(payload)
+    });
 
     const result = await response.json();
-
-    if(!response.ok){
-      throw new Error(result.error || result.message || "Staff creation failed.");
-    }
+    if(!response.ok) throw new Error(result.error || result.message || "Staff creation failed.");
 
     $("createStaffForm").reset();
     staffNotice("Staff account created successfully.");
@@ -1442,27 +1415,20 @@ async function deleteStaff(userId){
 
   try{
     const {data:{session}} = await db.auth.getSession();
-
     if(!session) throw new Error("Admin session expired.");
 
-    const response = await fetch(
-      `${SUPABASE_URL}/functions/v1/admin-delete-staff`,
-      {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          "Authorization":`Bearer ${session.access_token}`,
-          "apikey":SUPABASE_ANON_KEY
-        },
-        body:JSON.stringify({user_id:userId})
-      }
-    );
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/admin-delete-staff`,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":`Bearer ${session.access_token}`,
+        "apikey":SUPABASE_ANON_KEY
+      },
+      body:JSON.stringify({user_id:userId})
+    });
 
     const result = await response.json();
-
-    if(!response.ok){
-      throw new Error(result.error || result.message || "Unable to delete staff.");
-    }
+    if(!response.ok) throw new Error(result.error || result.message || "Unable to delete staff.");
 
     staffNotice("Staff account deleted.");
     await loadStaff();
@@ -1475,28 +1441,12 @@ async function deleteStaff(userId){
 
 $("refreshStaffBtn").addEventListener("click",loadStaff);
 
-/* =========================================
-   SALES REPORTS - DATA
-========================================= */
-function getCompletedOrdersInRange(start,end){
-  const from = new Date(start+"T00:00:00");
-  const to = new Date(end+"T23:59:59.999");
-
-  return allOrders.filter(order=>{
-    const date = new Date(order.created_at);
-
-    return order.status === "Completed" &&
-           date >= from &&
-           date <= to;
-  });
-}
-
+/* SALES REPORTS - DATA */
 async function loadReportOrdersForRange(start,end){
   const from = new Date(start+"T00:00:00");
   const to = new Date(end+"T23:59:59.999");
 
-  const {data,error} = await db
-    .from("orders")
+  const {data,error} = await db.from("orders")
     .select("*")
     .eq("status","Completed")
     .gte("created_at",from.toISOString())
@@ -1504,7 +1454,6 @@ async function loadReportOrdersForRange(start,end){
     .order("created_at",{ascending:true});
 
   if(error) throw error;
-
   return data || [];
 }
 
@@ -1514,40 +1463,32 @@ async function getOrderItemsForOrders(orders){
   const ids = orders.map(order=>order.id).filter(Boolean);
   if(!ids.length) return [];
 
-  const {data,error} = await db
-    .from("order_items")
+  const {data,error} = await db.from("order_items")
     .select("order_id,item_name,quantity,unit_price,subtotal")
     .in("order_id",ids);
 
   if(error) throw error;
-
   return data || [];
 }
 
 function itemRevenue(item){
-  if(item.subtotal !== null && item.subtotal !== undefined){
+  if(item.subtotal!==null && item.subtotal!==undefined){
     return Number(item.subtotal || 0);
   }
-
-  return Number(item.unit_price || 0) * Number(item.quantity || 0);
+  return Number(item.unit_price || 0)*Number(item.quantity || 0);
 }
 
 function getMenuCanteen(itemName){
   const matches = allMenu.filter(item=>
-    String(item.name || "").trim().toLowerCase() ===
+    String(item.name || "").trim().toLowerCase()===
     String(itemName || "").trim().toLowerCase()
   );
 
-  if(matches.length === 1){
-    return matches[0].canteen || "Unassigned";
-  }
+  if(matches.length===1) return matches[0].canteen || "Unassigned";
 
-  if(matches.length > 1){
+  if(matches.length>1){
     const canteens = [...new Set(matches.map(item=>item.canteen))];
-
-    if(canteens.length === 1){
-      return canteens[0] || "Unassigned";
-    }
+    if(canteens.length===1) return canteens[0] || "Unassigned";
   }
 
   return "Unassigned";
@@ -1560,51 +1501,38 @@ function groupBestSellers(items){
     const name = item.item_name || "Unknown item";
 
     if(!grouped[name]){
-      grouped[name] = {
-        name,
-        quantity:0,
-        revenue:0
-      };
+      grouped[name] = {name,quantity:0,revenue:0};
     }
 
     grouped[name].quantity += Number(item.quantity || 0);
     grouped[name].revenue += itemRevenue(item);
   });
 
-  return Object.values(grouped).sort((a,b)=>
-    b.quantity-a.quantity
-  );
+  return Object.values(grouped).sort((a,b)=>b.quantity-a.quantity);
 }
 
-/* =========================================
-   DAILY SALES CHART
-========================================= */
+/* DAILY SALES CHART */
 function renderSalesTrend(orders,start,end){
   const daily = {};
-
   const from = new Date(start+"T00:00:00");
   const to = new Date(end+"T00:00:00");
 
-  for(let date = new Date(from); date <= to; date.setDate(date.getDate()+1)){
+  for(let date=new Date(from);date<=to;date.setDate(date.getDate()+1)){
     daily[localDateKey(date)] = 0;
   }
 
   orders.forEach(order=>{
     const key = localDateKey(new Date(order.created_at));
-    daily[key] = (daily[key] || 0) + orderTotal(order);
+    daily[key] = (daily[key] || 0)+orderTotal(order);
   });
 
   const labels = Object.keys(daily);
   const values = Object.values(daily);
-
   const highestValue = Math.max(0,...values);
   const highestIndex = values.indexOf(highestValue);
 
-  $("highestSalesDay").textContent =
-    highestValue > 0 ? dateText(labels[highestIndex]) : "No sales";
-
-  $("highestSalesAmount").textContent =
-    highestValue > 0 ? money(highestValue) : "No completed sales in this range";
+  $("highestSalesDay").textContent = highestValue>0 ? dateText(labels[highestIndex]) : "No sales";
+  $("highestSalesAmount").textContent = highestValue>0 ? money(highestValue) : "No completed sales in this range";
 
   destroyChart(salesTrendChart);
 
@@ -1620,41 +1548,29 @@ function renderSalesTrend(orders,start,end){
         fill:true,
         tension:.35,
         borderWidth:3,
-        pointRadius:3
+        pointRadius:3,
+        pointHoverRadius:6
       }]
     },
     options:{
+      ...chartRiseOptions(),
       responsive:true,
       maintainAspectRatio:false,
       plugins:{
         legend:{display:false},
-        tooltip:{
-          callbacks:{
-            label:context=>money(context.raw)
-          }
-        }
+        tooltip:{callbacks:{label:context=>money(context.raw)}}
       },
       scales:{
-        y:{
-          beginAtZero:true,
-          ticks:{
-            callback:value=>"₱"+Number(value).toLocaleString("en-PH")
-          }
-        },
-        x:{
-          ticks:{maxTicksLimit:8}
-        }
+        y:{beginAtZero:true,ticks:{callback:value=>"₱"+Number(value).toLocaleString("en-PH")}},
+        x:{ticks:{maxTicksLimit:8}}
       }
     }
   });
 }
 
-/* =========================================
-   TOP 5 BEST SELLERS
-========================================= */
+/* TOP 5 BEST SELLERS */
 function renderBestSellerChart(items){
   reportBestSellers = groupBestSellers(items).slice(0,5);
-
   destroyChart(bestSellerChart);
 
   bestSellerChart = new Chart($("bestSellerChart"),{
@@ -1665,19 +1581,17 @@ function renderBestSellerChart(items){
         label:"Quantity Sold",
         data:reportBestSellers.map(item=>item.quantity),
         backgroundColor:"#17895c",
-        borderRadius:7
+        borderRadius:7,
+        borderSkipped:false
       }]
     },
     options:{
+      ...chartRiseOptions(),
       indexAxis:"y",
       responsive:true,
       maintainAspectRatio:false,
-      plugins:{
-        legend:{display:false}
-      },
-      scales:{
-        x:{beginAtZero:true}
-      }
+      plugins:{legend:{display:false}},
+      scales:{x:{beginAtZero:true}}
     }
   });
 
@@ -1698,20 +1612,14 @@ function renderBestSellerChart(items){
   `).join("");
 }
 
-/* =========================================
-   DAILY BEST SELLER
-========================================= */
+/* DAILY BEST SELLER */
 function renderDailyBestSeller(items,date){
   const ordersForDate = reportCompletedOrders.filter(order=>
-    localDateKey(new Date(order.created_at)) === date
+    localDateKey(new Date(order.created_at))===date
   );
 
   const ids = new Set(ordersForDate.map(order=>String(order.id)));
-
-  const dailyItems = items.filter(item=>
-    ids.has(String(item.order_id))
-  );
-
+  const dailyItems = items.filter(item=>ids.has(String(item.order_id)));
   const best = groupBestSellers(dailyItems)[0];
 
   if(!best){
@@ -1725,9 +1633,7 @@ function renderDailyBestSeller(items,date){
     `${best.quantity} sold · ${money(best.revenue)} · ${dateText(date)}`;
 }
 
-/* =========================================
-   CANTEEN SALES COMPARISON
-========================================= */
+/* CANTEEN SALES COMPARISON */
 function renderCanteenComparison(items){
   const totals = {
     "Canteen 1":{sales:0,quantity:0,orders:new Set()},
@@ -1746,17 +1652,16 @@ function renderCanteenComparison(items){
 
   reportCanteenTotals = totals;
 
-  $("canteen1Sales").textContent = money(totals["Canteen 1"].sales);
+  countMoney("canteen1Sales",totals["Canteen 1"].sales);
   $("canteen1Orders").textContent =
     `${totals["Canteen 1"].orders.size} orders · ${totals["Canteen 1"].quantity} items`;
 
-  $("canteen2Sales").textContent = money(totals["Canteen 2"].sales);
+  countMoney("canteen2Sales",totals["Canteen 2"].sales);
   $("canteen2Orders").textContent =
     `${totals["Canteen 2"].orders.size} orders · ${totals["Canteen 2"].quantity} items`;
 
   const unassigned = totals.Unassigned.sales;
-
-  $("canteenNote").textContent = unassigned > 0
+  $("canteenNote").textContent = unassigned>0
     ? `Unassigned item revenue: ${money(unassigned)}. These items could not be matched to one unique canteen in the menu.`
     : "All reported item revenue was matched to a canteen.";
 
@@ -1768,67 +1673,47 @@ function renderCanteenComparison(items){
       labels:["Canteen 1","Canteen 2"],
       datasets:[{
         label:"Sales",
-        data:[
-          totals["Canteen 1"].sales,
-          totals["Canteen 2"].sales
-        ],
+        data:[totals["Canteen 1"].sales,totals["Canteen 2"].sales],
         backgroundColor:["#17895c","#78b99a"],
-        borderRadius:8
+        borderRadius:8,
+        borderSkipped:false
       }]
     },
     options:{
+      ...chartRiseOptions(),
       responsive:true,
       maintainAspectRatio:false,
       plugins:{
         legend:{display:false},
-        tooltip:{
-          callbacks:{
-            label:context=>money(context.raw)
-          }
-        }
+        tooltip:{callbacks:{label:context=>money(context.raw)}}
       },
       scales:{
-        y:{
-          beginAtZero:true,
-          ticks:{
-            callback:value=>"₱"+Number(value).toLocaleString("en-PH")
-          }
-        }
+        y:{beginAtZero:true,ticks:{callback:value=>"₱"+Number(value).toLocaleString("en-PH")}}
       }
     }
   });
 }
 
-/* =========================================
-   MONTHLY SALES COMPARISON
-========================================= */
+/* MONTHLY SALES COMPARISON */
 function renderMonthlyComparison(orders,start,end){
   const totals = {};
 
   orders.forEach(order=>{
     const date = new Date(order.created_at);
     const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
-
-    totals[key] = (totals[key] || 0) + orderTotal(order);
+    totals[key] = (totals[key] || 0)+orderTotal(order);
   });
 
   const first = new Date(start+"T00:00:00");
   const last = new Date(end+"T00:00:00");
 
-  for(let date = new Date(first.getFullYear(),first.getMonth(),1);
-      date <= last;
-      date.setMonth(date.getMonth()+1)){
-
+  for(let date=new Date(first.getFullYear(),first.getMonth(),1);date<=last;date.setMonth(date.getMonth()+1)){
     const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
-
-    if(totals[key] === undefined){
-      totals[key] = 0;
-    }
+    if(totals[key]===undefined) totals[key]=0;
   }
 
   const keys = Object.keys(totals).sort();
   const values = keys.map(key=>totals[key]);
-
   reportMonthlyTotals = totals;
 
   const latestKey = keys[keys.length-1];
@@ -1836,21 +1721,18 @@ function renderMonthlyComparison(orders,start,end){
 
   function monthLabel(key){
     if(!key) return "—";
-
     const [year,month] = key.split("-");
-    return new Date(Number(year),Number(month)-1,1).toLocaleDateString(
-      "en-PH",
-      {month:"long",year:"numeric"}
-    );
+    return new Date(Number(year),Number(month)-1,1).toLocaleDateString("en-PH",{
+      month:"long",year:"numeric"
+    });
   }
 
   const latestValue = latestKey ? totals[latestKey] : 0;
   const previousValue = previousKey ? totals[previousKey] : 0;
 
-  $("latestMonthSales").textContent = money(latestValue);
+  countMoney("latestMonthSales",latestValue);
   $("latestMonthLabel").textContent = monthLabel(latestKey);
-
-  $("previousMonthSales").textContent = money(previousValue);
+  countMoney("previousMonthSales",previousValue);
   $("previousMonthLabel").textContent = monthLabel(previousKey);
 
   const changeEl = $("monthlyChange");
@@ -1858,22 +1740,18 @@ function renderMonthlyComparison(orders,start,end){
   if(!previousKey){
     changeEl.textContent = "Select a range covering at least two months.";
     changeEl.className = "comparison-change neutral";
-  }else if(previousValue === 0){
-    changeEl.textContent = latestValue > 0
+  }else if(previousValue===0){
+    changeEl.textContent = latestValue>0
       ? "Increase: previous month had no sales"
       : "No sales in both months";
-
     changeEl.className = "comparison-change neutral";
   }else{
     const percent = ((latestValue-previousValue)/previousValue)*100;
-    const direction = percent > 0 ? "Increase" : percent < 0 ? "Decrease" : "No change";
-
-    changeEl.textContent =
-      `${direction}: ${Math.abs(percent).toFixed(1)}% compared with previous month`;
-
-    changeEl.className = percent > 0
+    const direction = percent>0 ? "Increase" : percent<0 ? "Decrease" : "No change";
+    changeEl.textContent = `${direction}: ${Math.abs(percent).toFixed(1)}% compared with previous month`;
+    changeEl.className = percent>0
       ? "comparison-change up"
-      : percent < 0
+      : percent<0
         ? "comparison-change down"
         : "comparison-change neutral";
   }
@@ -1888,35 +1766,26 @@ function renderMonthlyComparison(orders,start,end){
         label:"Monthly Sales",
         data:values,
         backgroundColor:"#17895c",
-        borderRadius:7
+        borderRadius:7,
+        borderSkipped:false
       }]
     },
     options:{
+      ...chartRiseOptions(),
       responsive:true,
       maintainAspectRatio:false,
       plugins:{
         legend:{display:false},
-        tooltip:{
-          callbacks:{
-            label:context=>money(context.raw)
-          }
-        }
+        tooltip:{callbacks:{label:context=>money(context.raw)}}
       },
       scales:{
-        y:{
-          beginAtZero:true,
-          ticks:{
-            callback:value=>"₱"+Number(value).toLocaleString("en-PH")
-          }
-        }
+        y:{beginAtZero:true,ticks:{callback:value=>"₱"+Number(value).toLocaleString("en-PH")}}
       }
     }
   });
 }
 
-/* =========================================
-   DAILY REPORT TABLE
-========================================= */
+/* DAILY REPORT TABLE */
 function renderReportTable(orders){
   const tbody = $("reportTable");
 
@@ -1936,9 +1805,7 @@ function renderReportTable(orders){
   `).join("");
 }
 
-/* =========================================
-   GENERATE COMPLETE REPORT
-========================================= */
+/* GENERATE COMPLETE REPORT */
 async function generateReport(){
   const start = $("reportStart").value;
   const end = $("reportEnd").value;
@@ -1949,7 +1816,7 @@ async function generateReport(){
     return;
   }
 
-  if(start > end){
+  if(start>end){
     notice("The start date cannot be after the end date.",true);
     return;
   }
@@ -1961,28 +1828,24 @@ async function generateReport(){
     reportStartDate = start;
     reportEndDate = end;
 
+    /* Skeleton placeholders habang kumukuha ng report */
+    showTableSkeleton("bestSellerTable",4,5);
+    showTableSkeleton("reportTable",5,6);
+
     const orders = await loadReportOrdersForRange(start,end);
     const items = await getOrderItemsForOrders(orders);
 
     reportCompletedOrders = orders;
     reportOrderItems = items;
 
-    const sales = orders.reduce(
-      (sum,order)=>sum+orderTotal(order),
-      0
-    );
-
-    const itemCount = items.reduce(
-      (sum,item)=>sum+Number(item.quantity || 0),
-      0
-    );
-
+    const sales = orders.reduce((sum,order)=>sum+orderTotal(order),0);
+    const itemCount = items.reduce((sum,item)=>sum+Number(item.quantity || 0),0);
     const average = orders.length ? sales/orders.length : 0;
 
-    $("reportSales").textContent = money(sales);
-    $("reportOrders").textContent = orders.length.toLocaleString("en-PH");
-    $("reportAverage").textContent = money(average);
-    $("reportItemsSold").textContent = itemCount.toLocaleString("en-PH");
+    countMoney("reportSales",sales);
+    countNumber("reportOrders",orders.length);
+    countMoney("reportAverage",average);
+    countNumber("reportItemsSold",itemCount);
 
     renderSalesTrend(orders,start,end);
     renderBestSellerChart(items);
@@ -1993,9 +1856,7 @@ async function generateReport(){
     const dailyDate = $("bestSellerDate").value || end;
     renderDailyBestSeller(items,dailyDate);
 
-    $("exportStatus").textContent =
-      `${orders.length} completed orders loaded.`;
-
+    $("exportStatus").textContent = `${orders.length} completed orders loaded.`;
     notice("Sales report generated successfully.");
 
   }catch(error){
@@ -2011,18 +1872,14 @@ $("runReport").addEventListener("click",generateReport);
 
 $("refreshBestSeller").addEventListener("click",()=>{
   const date = $("bestSellerDate").value;
-
   if(!date){
     notice("Select a date first.",true);
     return;
   }
-
   renderDailyBestSeller(reportOrderItems,date);
 });
 
-/* =========================================
-   EXPORT SALES REPORT TO CSV
-========================================= */
+/* EXPORT SALES REPORT TO CSV */
 function csvEscape(value){
   const textValue = String(value ?? "");
   return `"${textValue.replace(/"/g,'""')}"`;
@@ -2066,14 +1923,8 @@ function exportSalesCSV(){
     ]);
   });
 
-  const csv = "\uFEFF" + rows.map(row=>
-    row.map(csvEscape).join(",")
-  ).join("\r\n");
-
-  const blob = new Blob([csv],{
-    type:"text/csv;charset=utf-8;"
-  });
-
+  const csv = "\uFEFF"+rows.map(row=>row.map(csvEscape).join(",")).join("\r\n");
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
 
@@ -2083,7 +1934,6 @@ function exportSalesCSV(){
   document.body.appendChild(link);
   link.click();
   link.remove();
-
   URL.revokeObjectURL(url);
 
   $("exportStatus").textContent = "CSV exported successfully.";
@@ -2091,21 +1941,16 @@ function exportSalesCSV(){
 
 $("exportCSV").addEventListener("click",exportSalesCSV);
 
-/* =========================================
-   PRINT / SAVE AS PDF
-========================================= */
+/* PRINT / SAVE AS PDF */
 $("printReport").addEventListener("click",()=>{
   if(!reportStartDate || !reportEndDate){
     notice("Generate a report before printing.",true);
     return;
   }
-
   window.print();
 });
 
-/* =========================================
-   STORE SCHEDULE
-========================================= */
+/* STORE SCHEDULE */
 function selectedStoreMode(){
   return document.querySelector('input[name="storeMode"]:checked')?.value || "schedule";
 }
@@ -2122,12 +1967,12 @@ function updateSchedulePreview(){
 
   preview.classList.remove("open","closed");
 
-  if(mode === "closed"){
+  if(mode==="closed"){
     preview.classList.add("closed");
     icon.textContent = "×";
     title.textContent = "STORE TEMPORARILY CLOSED";
     text.textContent = "The store will remain closed until you manually change the setting.";
-  }else if(mode === "now"){
+  }else if(mode==="now"){
     preview.classList.add("open");
     icon.textContent = "✓";
     title.textContent = "STORE OPEN NOW";
@@ -2148,20 +1993,34 @@ $("storeCloseTime").addEventListener("change",updateSchedulePreview);
 $("storeCountdown").addEventListener("change",updateSchedulePreview);
 
 async function loadStoreSchedule(){
-  const {data,error} = await db
-    .from("store_settings")
-    .select("*")
-    .limit(1)
-    .maybeSingle();
+  const refreshButton = $("refreshScheduleBtn");
+  const bottomButton = $("refreshScheduleBtnBottom");
 
-  if(error){
-    console.error(error);
-    notice("Unable to load store settings: "+error.message,true);
-    return;
+  if(refreshButton){
+    refreshButton.disabled = true;
+    refreshButton.textContent = "Loading...";
+  }
+  if(bottomButton){
+    bottomButton.disabled = true;
+    bottomButton.textContent = "Loading...";
   }
 
-  if(data){
-    const mode = data.store_mode || data.mode || "schedule";
+  try{
+    const {data,error} = await db
+      .from("store_settings")
+      .select("id,mode,open_time,close_time,countdown_enabled,updated_at")
+      .eq("id",1)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!data){
+      throw new Error("No store settings row found. Expected store_settings id = 1.");
+    }
+
+    const mode = ["closed","schedule","now"].includes(data.mode)
+      ? data.mode
+      : "schedule";
 
     const radio = document.querySelector(
       `input[name="storeMode"][value="${mode}"]`
@@ -2169,17 +2028,27 @@ async function loadStoreSchedule(){
 
     if(radio) radio.checked = true;
 
-    $("storeOpenTime").value =
-      data.open_time || "10:00";
+    $("storeOpenTime").value = String(data.open_time || "10:00").slice(0,5);
+    $("storeCloseTime").value = String(data.close_time || "17:00").slice(0,5);
+    $("storeCountdown").checked = data.countdown_enabled !== false;
 
-    $("storeCloseTime").value =
-      data.close_time || "17:00";
+    updateSchedulePreview();
 
-    $("storeCountdown").checked =
-      data.countdown_enabled !== false;
+    console.log("Store settings loaded from Supabase:",data);
+
+  }catch(error){
+    console.error("Load store settings error:",error);
+    notice("Unable to load store settings: "+error.message,true);
+  }finally{
+    if(refreshButton){
+      refreshButton.disabled = false;
+      refreshButton.textContent = "↻ Refresh";
+    }
+    if(bottomButton){
+      bottomButton.disabled = false;
+      bottomButton.textContent = "Reload Settings";
+    }
   }
-
-  updateSchedulePreview();
 }
 
 async function saveStoreSchedule(){
@@ -2189,15 +2058,20 @@ async function saveStoreSchedule(){
   const openTime = $("storeOpenTime").value;
   const closeTime = $("storeCloseTime").value;
 
-  if(mode === "schedule" && (!openTime || !closeTime)){
+  if(!["closed","schedule","now"].includes(mode)){
+    notice("Invalid store mode selected.",true);
+    return;
+  }
+
+  if(mode==="schedule" && (!openTime || !closeTime)){
     notice("Please set both opening and closing times.",true);
     return;
   }
 
   const payload = {
-    store_mode:mode,
-    open_time:openTime,
-    close_time:closeTime,
+    mode:mode,
+    open_time:openTime || "10:00",
+    close_time:closeTime || "17:00",
     countdown_enabled:$("storeCountdown").checked,
     updated_at:new Date().toISOString()
   };
@@ -2206,34 +2080,49 @@ async function saveStoreSchedule(){
   button.textContent = "Saving...";
 
   try{
-    const {data:existing,error:selectError} = await db
+    const {data,error} = await db
       .from("store_settings")
-      .select("id")
-      .limit(1)
+      .update(payload)
+      .eq("id",1)
+      .select("id,mode,open_time,close_time,countdown_enabled,updated_at")
       .maybeSingle();
 
-    if(selectError) throw selectError;
+    if(error) throw error;
 
-    let result;
-
-    if(existing?.id){
-      result = await db
-        .from("store_settings")
-        .update(payload)
-        .eq("id",existing.id);
-    }else{
-      result = await db
-        .from("store_settings")
-        .insert(payload);
+    if(!data){
+      throw new Error("No settings row was updated. Check that store_settings contains a row with id = 1 and that your account has UPDATE permission.");
     }
 
-    if(result.error) throw result.error;
+    if(data.mode !== mode){
+      throw new Error(
+        `Save verification failed. Selected mode: ${mode}; database mode: ${data.mode}.`
+      );
+    }
 
-    notice("Store schedule saved successfully.");
+    const savedRadio = document.querySelector(
+      `input[name="storeMode"][value="${data.mode}"]`
+    );
+
+    if(savedRadio) savedRadio.checked = true;
+
+    $("storeOpenTime").value = String(data.open_time || "10:00").slice(0,5);
+    $("storeCloseTime").value = String(data.close_time || "17:00").slice(0,5);
+    $("storeCountdown").checked = data.countdown_enabled !== false;
+
     updateSchedulePreview();
 
+    console.log("Store settings successfully saved and verified:",data);
+
+    notice(
+      data.mode==="closed"
+        ? "Store successfully set to TEMPORARILY CLOSED."
+        : data.mode==="now"
+          ? "Store successfully set to OPEN NOW."
+          : "Store schedule successfully saved."
+    );
+
   }catch(error){
-    console.error(error);
+    console.error("Save store settings error:",error);
     notice("Unable to save store settings: "+error.message,true);
   }finally{
     button.disabled = false;
@@ -2245,30 +2134,27 @@ $("saveScheduleBtn").addEventListener("click",saveStoreSchedule);
 $("refreshScheduleBtn").addEventListener("click",loadStoreSchedule);
 $("refreshScheduleBtnBottom").addEventListener("click",loadStoreSchedule);
 
-/* =========================================
-   LOGOUT
-========================================= */
+/* LOGOUT */
 $("logoutBtn").addEventListener("click",async()=>{
   if(!confirm("Are you sure you want to sign out?")) return;
-
   await db.auth.signOut();
   location.href = "login.html";
 });
 
-/* =========================================
-   INITIALIZATION
-========================================= */
+/* INITIALIZATION */
 async function initializeAdmin(){
   const allowed = await requireAdmin();
   if(!allowed) return;
 
-  await loadDashboard();
+  showDashboardSkeleton();
 
   $("reportStart").value = todayKey();
   $("reportEnd").value = todayKey();
   $("bestSellerDate").value = todayKey();
 
   updateSchedulePreview();
+
+  await loadDashboard();
 
   console.log("Canteen Hub Admin Dashboard initialized.");
 }
