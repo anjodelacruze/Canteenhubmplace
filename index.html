@@ -798,6 +798,7 @@ async function submitAuth(){
   localStorage.setItem(USER_KEY,JSON.stringify(customer));
   closeModal("authModal");
   updateHeader();
+  setupCustomerOrderRealtime();
   renderAccount();
   loadOrders();
  }catch(e){
@@ -818,6 +819,9 @@ async function restoreCustomer(){
 
  if(!customerToken){
   customer=null;
+  if(customerToken){
+ setupCustomerOrderRealtime();
+}
   updateHeader();
   return;
  }
@@ -846,6 +850,10 @@ async function logoutCustomer(){
  }catch(e){
   console.error(e);
  }
+  if(customerOrderChannel){
+   db.removeChannel(customerOrderChannel);
+  customerOrderChannel=null;
+}
 
  customer=null;
  customerToken="";
@@ -853,6 +861,7 @@ async function logoutCustomer(){
  localStorage.removeItem(SESSION_KEY);
  localStorage.removeItem(USER_KEY);
  updateHeader();
+ setupCustomerOrderRealtime();
  renderAccount();
  setPanel("homePanel");
 }
@@ -1288,6 +1297,32 @@ function setupGuestOrderRealtime(){
 
   guestOrderChannels[orderId]=channel;
  });
+}
+/* CUSTOMER ACCOUNT REALTIME TRACKING */
+function setupCustomerOrderRealtime(){
+ if(customerOrderChannel){
+  db.removeChannel(customerOrderChannel);
+  customerOrderChannel=null;
+ }
+
+ if(!customerToken)return;
+
+ const topic="customer-order:"+customerToken;
+
+ customerOrderChannel=db
+  .channel(topic)
+  .on("broadcast",{event:"customer_order_status_changed"},payload=>{
+   const msg=payload?.payload||payload;
+
+   if(!msg?.order_id)return;
+
+   console.log("Customer order status changed:",msg.status);
+
+   refreshOrdersAfterRealtime();
+  })
+  .subscribe(status=>{
+   console.log("Customer Order Realtime:",status);
+  });
 }
 function refreshOrdersAfterRealtime(){
  if(ordersLoading){
