@@ -828,12 +828,17 @@ async function restoreCustomer(){
    p_token:customerToken
   });
   if(error)throw error;
- }catch(e){
+  }catch(e){
   customer=null;
   customerToken="";
   localStorage.removeItem(SESSION_KEY);
   localStorage.removeItem(USER_KEY);
  }
+
+ if(customerToken){
+  setupCustomerOrderRealtime();
+ }
+
  updateHeader();
 }
 function updateHeader(){
