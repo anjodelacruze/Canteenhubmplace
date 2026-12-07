@@ -863,7 +863,6 @@ async function logoutCustomer(){
  localStorage.removeItem(SESSION_KEY);
  localStorage.removeItem(USER_KEY);
  updateHeader();
- setupCustomerOrderRealtime();
  renderAccount();
  setPanel("homePanel");
 }
