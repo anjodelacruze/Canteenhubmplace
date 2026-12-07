@@ -776,9 +776,8 @@ async function submitAuth(){
     p_password:password
    });
   }else{
-   result=await db.rpc("login_customer",{
-    p_phone:phone,
-    p_password:password
+   result=await db.functions.invoke("customer-login",{
+    body:{phone,password}
    });
   }
 
