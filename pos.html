@@ -103,10 +103,61 @@ input,select{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .modal p{font-size:12px;color:var(--muted);line-height:1.5}
 .modal-actions{display:flex;gap:8px;margin-top:16px}
 .modal-actions button{flex:1}
-.receipt{font-family:monospace;font-size:12px;line-height:1.65;border:1px dashed #bbb;padding:15px;margin-top:12px}
-.receipt h3{text-align:center;margin:0}
+
+/* LONG THERMAL RECEIPT */
+.receipt{
+ font-family:"Courier New",monospace;
+ font-size:12px;
+ line-height:1.55;
+ background:#fff;
+ color:#111;
+ border:1px dashed #bbb;
+ padding:16px 13px;
+ margin:12px auto 0;
+ width:100%;
+ max-width:360px;
+ overflow-wrap:anywhere;
+}
+.receipt h3{
+ text-align:center;
+ font-size:19px;
+ font-weight:900;
+ letter-spacing:1px;
+ margin:0 0 5px;
+}
 .receipt .center{text-align:center}
-.receipt-row{display:flex;justify-content:space-between;gap:8px}
+.receipt-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:10px;
+}
+.receipt-divider{
+ border:0;
+ border-top:1px dashed #777;
+ margin:12px 0;
+}
+.receipt-section-title{
+ text-align:center;
+ font-weight:900;
+ margin:9px 0;
+}
+.receipt-item{margin:10px 0}
+.receipt-item-name{
+ font-weight:900;
+ overflow-wrap:anywhere;
+}
+.receipt-item-details{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ font-size:11px;
+}
+.receipt-total{font-size:17px;font-weight:900}
+.receipt-small{font-size:10px;line-height:1.6}
+.receipt-bold{font-weight:900}
+.receipt-footer{text-align:center;margin-top:16px;line-height:1.7}
+
 footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 
 /* COLLAPSIBLE ONLINE ORDERS BOX */
@@ -284,16 +335,58 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
  .online-status-btn{font-size:7px}
  .online-icon{width:38px;height:38px}
 }
+
+/* THERMAL RECEIPT PRINT */
+@media print{
+ @page{
+  size:80mm auto;
+  margin:3mm;
+ }
+ html,body{
+  width:80mm!important;
+  margin:0!important;
+  padding:0!important;
+  background:white!important;
+ }
+ body *{visibility:hidden!important}
+ #receiptModal,#receiptModal *{visibility:visible!important}
+ #receiptModal{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  background:white!important;
+  padding:0!important;
+  margin:0!important;
+  backdrop-filter:none!important;
+ }
+ #receiptModal .modal{
+  width:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+ }
+ #receiptModal .modal>h2,
+ #receiptModal .modal>p,
+ #receiptModal .modal-actions{
+  display:none!important;
+ }
+ #receiptContent{
+  width:100%!important;
+  max-width:none!important;
+  border:0!important;
+  padding:0!important;
+  margin:0!important;
+  font-size:11px!important;
+  line-height:1.5!important;
+  color:#000!important;
+ }
+}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
-@media print{
- body *{visibility:hidden!important}
- #receiptContent,#receiptContent *{visibility:visible!important}
- #receiptContent{position:absolute;left:0;top:0;width:100%;border:0}
- .overlay{position:static;background:white;display:block;padding:0}
- .modal{max-width:none;padding:0}
- .modal-actions{display:none}
 }
 </style>
 </head>
@@ -325,7 +418,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 
  <div id="notice" class="notice"></div>
 
- <!-- COMPACT ONLINE ORDERS BOX -->
+ <!-- ONLINE ORDERS -->
  <section class="online-section" id="onlineSection">
   <div class="online-head">
    <button type="button" class="online-toggle" id="onlineToggle"
@@ -722,7 +815,6 @@ function renderOnlineOrders(){
    .reduce((sum,item)=>sum+Number(item.quantity||0),0);
 
   const isBusy=onlineBusyIds.has(order.id);
-  const action=nextOrderAction(order.status);
   const isNew=order._isNew===true;
 
   const buttons=statuses.map(status=>`
@@ -756,9 +848,7 @@ function renderOnlineOrders(){
      <strong class="online-row-total">${peso(order.total)}</strong>
     </div>
 
-    <div class="online-status-actions">
-     ${buttons}
-    </div>
+    <div class="online-status-actions">${buttons}</div>
 
     <div class="online-extra-actions">
      <button type="button" class="btn secondary"
@@ -875,8 +965,9 @@ async function loadOnlineOrders(options={}){
 
   const newOrders=orders.filter(o=>!seenOnlineOrderIds.has(o.id));
   const pendingNew=newOrders.filter(o=>o.status==="Pending");
+  const firstLoad=onlineFirstLoad;
 
-  if(!onlineFirstLoad&&showNewNotice&&pendingNew.length){
+  if(!firstLoad&&showNewNotice&&pendingNew.length){
    notice("🔔 "+pendingNew.length+" new online order(s) received!","success");
    document.title="🔔 "+pendingNew.length+" NEW ORDER - Canteen Hub POS";
   }
@@ -887,7 +978,7 @@ async function loadOnlineOrders(options={}){
   onlineOrders=orders.map(o=>({
    ...o,
    items:itemsByOrder[o.id]||[],
-   _isNew:!onlineFirstLoad&&pendingNew.some(n=>n.id===o.id)
+   _isNew:!firstLoad&&pendingNew.some(n=>n.id===o.id)
   }));
 
   renderOnlineOrders();
@@ -1143,6 +1234,7 @@ $("sessionConfirm").addEventListener("click",async()=>{
  await refreshSession();
 });
 
+/* CHECKOUT */
 async function checkout(){
  const rows=Object.entries(cart);
  if(!rows.length){notice("Your cart is empty.","error");return}
@@ -1169,6 +1261,7 @@ async function checkout(){
 
  btn.disabled=false;btn.textContent="Complete Transaction";
  btn.disabled=!cashSession;
+
  if(error){
   notice("Checkout failed: "+error.message,"error");
   await loadMenu();return;
@@ -1179,52 +1272,252 @@ async function checkout(){
  }
 
  showReceipt(data,rows);
- cart={};$("cashReceived").value="";renderCart();
+ cart={};
+ $("cashReceived").value="";
+ renderCart();
  await loadMenu();
  await refreshSession();
 }
 
+/* LONG FORM RECEIPT */
 function showReceipt(data,rows){
  const date=new Date(data.created_at||Date.now());
+
+ const customer=$("customerName").value.trim()||"Walk-in Customer";
+
+ const cashier=
+  user?.user_metadata?.full_name||
+  user?.user_metadata?.name||
+  user?.email||
+  "Staff";
+
+ const receiptNo=String(data.order_id||"").toUpperCase();
+
+ const subtotal=rows.reduce((sum,[,x])=>{
+  return sum+(Number(x.item.price||0)*Number(x.qty||0));
+ },0);
+
+ const totalQty=rows.reduce((sum,[,x])=>{
+  return sum+Number(x.qty||0);
+ },0);
+
+ const discount=0;
+ const total=Number(data.total??subtotal);
+ const paymentMethod=data.payment||payment;
+
+ const received=Number(
+  data.cash_received??$("cashReceived").value??0
+ );
+
+ const change=Number(
+  data.change_due??Math.max(0,received-total)
+ );
+
+ const canteens=[...new Set(
+  rows.map(([,x])=>x.item.canteen).filter(Boolean)
+ )];
+
+ const canteenText=canteens.length
+  ?canteens.join(" / ")
+  :"Canteen Hub Mplace";
+
+ const itemsHTML=rows.map(([,x],index)=>{
+  const name=esc(x.item.name);
+  const qty=Number(x.qty);
+  const price=Number(x.item.price);
+  const amount=qty*price;
+
+  return `
+   <div class="receipt-item">
+    <div class="receipt-item-name">
+     ${index+1}. ${name}
+    </div>
+    <div class="receipt-item-details">
+     <span>${qty} x ${peso(price)}</span>
+     <strong>${peso(amount)}</strong>
+    </div>
+   </div>
+  `;
+ }).join("");
+
  $("receiptContent").innerHTML=`
-  <h3>CANTEEN HUB MPLACE</h3>
-  <div class="center">OFFICIAL POS RECEIPT</div>
-  <hr>
-  <div>Order: ${esc(data.order_id)}</div>
-  <div>Date: ${esc(date.toLocaleString())}</div>
-  <div>Cashier: ${esc(user?.email||"Staff")}</div>
-  <div>Customer: ${esc($("customerName").value||"Walk-in Customer")}</div>
-  <hr>
-  ${rows.map(([,x])=>`<div class="receipt-row"><span>${esc(x.item.name)} x${x.qty}</span><span>${peso(x.item.price*x.qty)}</span></div>`).join("")}
-  <hr>
-  <div class="receipt-row"><strong>TOTAL</strong><strong>${peso(data.total)}</strong></div>
-  <div>Payment: ${esc(data.payment)}</div>
-  ${data.payment==="Cash"?`<div>Cash received: ${peso(data.cash_received)}</div><div>Change: ${peso(data.change_due)}</div>`:""}
-  <hr>
-  <div class="center">Thank you! Please come again.</div>`;
+  <h3>CANTEEN HUB</h3>
+  <div class="center receipt-bold">MPLACE</div>
+  <div class="center">POINT OF SALE RECEIPT</div>
+  <div class="center receipt-small">
+   Food and Beverage Services
+  </div>
+
+  <hr class="receipt-divider">
+
+  <div class="center receipt-bold">
+   TRANSACTION RECEIPT
+  </div>
+
+  <div class="receipt-row">
+   <span>Receipt No.</span>
+   <strong>${esc(receiptNo)}</strong>
+  </div>
+
+  <div class="receipt-row">
+   <span>Date</span>
+   <span>${esc(date.toLocaleDateString("en-PH"))}</span>
+  </div>
+
+  <div class="receipt-row">
+   <span>Time</span>
+   <span>${esc(date.toLocaleTimeString("en-PH"))}</span>
+  </div>
+
+  <div class="receipt-row">
+   <span>Cashier</span>
+   <span>${esc(cashier)}</span>
+  </div>
+
+  <div class="receipt-row">
+   <span>Customer</span>
+   <strong>${esc(customer)}</strong>
+  </div>
+
+  <div class="receipt-row">
+   <span>Order Type</span>
+   <span>WALK-IN POS</span>
+  </div>
+
+  <div class="receipt-row">
+   <span>Canteen</span>
+   <span>${esc(canteenText)}</span>
+  </div>
+
+  <hr class="receipt-divider">
+
+  <div class="receipt-section-title">
+   PURCHASE DETAILS
+  </div>
+
+  <div class="receipt-row receipt-bold">
+   <span>ITEM DESCRIPTION</span>
+   <span>AMOUNT</span>
+  </div>
+
+  ${itemsHTML}
+
+  <hr class="receipt-divider">
+
+  <div class="receipt-row">
+   <span>Total Items</span>
+   <strong>${totalQty}</strong>
+  </div>
+
+  <div class="receipt-row">
+   <span>Subtotal</span>
+   <strong>${peso(subtotal)}</strong>
+  </div>
+
+  <div class="receipt-row">
+   <span>Discount</span>
+   <strong>${peso(discount)}</strong>
+  </div>
+
+  <hr class="receipt-divider">
+
+  <div class="receipt-row receipt-total">
+   <span>GRAND TOTAL</span>
+   <strong>${peso(total)}</strong>
+  </div>
+
+  <hr class="receipt-divider">
+
+  <div class="receipt-section-title">
+   PAYMENT INFORMATION
+  </div>
+
+  <div class="receipt-row">
+   <span>Payment Method</span>
+   <strong>${esc(paymentMethod)}</strong>
+  </div>
+
+  ${paymentMethod==="Cash"?`
+   <div class="receipt-row">
+    <span>Cash Received</span>
+    <strong>${peso(received)}</strong>
+   </div>
+
+   <div class="receipt-row">
+    <span>Change</span>
+    <strong>${peso(change)}</strong>
+   </div>
+  `:`
+   <div class="receipt-row">
+    <span>Payment Status</span>
+    <strong>PAID</strong>
+   </div>
+  `}
+
+  <hr class="receipt-divider">
+
+  <div class="center receipt-bold">
+   *** TRANSACTION COMPLETED ***
+  </div>
+
+  <div class="receipt-footer">
+   <strong>THANK YOU FOR YOUR PURCHASE!</strong><br>
+   We appreciate your business.<br><br>
+
+   Please keep this receipt<br>
+   for your transaction reference.<br><br>
+
+   CANTEEN HUB MPLACE<br>
+   QUALITY FOOD · GREAT SERVICE<br><br>
+
+   <strong>PLEASE COME AGAIN!</strong>
+   <br><br>
+   <span class="receipt-small">
+    This receipt is computer generated.
+   </span>
+  </div>
+ `;
+
  $("receiptModal").classList.add("show");
 }
 
+/* BUTTON EVENTS */
 $("checkoutBtn").addEventListener("click",checkout);
-$("clearCart").addEventListener("click",()=>{cart={};renderCart();hideNotice()});
+
+$("clearCart").addEventListener("click",()=>{
+ cart={};
+ renderCart();
+ hideNotice();
+});
+
 $("cashReceived").addEventListener("input",updateChange);
 $("search").addEventListener("input",renderMenu);
 $("canteen").addEventListener("change",renderMenu);
-$("receiptClose").addEventListener("click",()=>$("receiptModal").classList.remove("show"));
-$("printReceipt").addEventListener("click",()=>window.print());
+
+$("receiptClose").addEventListener("click",()=>{
+ $("receiptModal").classList.remove("show");
+});
+
+$("printReceipt").addEventListener("click",()=>{
+ window.print();
+});
 
 $("logoutBtn").addEventListener("click",async()=>{
  if(cashSession){
-  alert("Close your cash register before logging out.");return;
+  alert("Close your cash register before logging out.");
+  return;
  }
+
  if(onlineChannel)db.removeChannel(onlineChannel);
  if(categoryChannel)db.removeChannel(categoryChannel);
  if(menuChannel)db.removeChannel(menuChannel);
  if(onlineRefreshTimer)clearInterval(onlineRefreshTimer);
+
  await db.auth.signOut();
  location.replace("login.html");
 });
 
+/* INITIALIZATION */
 async function init(){
  const allowed=await checkAccess();
  if(!allowed)return;
