@@ -1673,7 +1673,19 @@ pushButton.addEventListener("click", async function () {
 
     let subscription =
       await pushRegistration.pushManager.getSubscription();
+    if (subscription) {
+  const oldEndpoint = subscription.endpoint;
 
+  const { error: deleteError } = await db
+    .from("pos_push_subscriptions")
+    .delete()
+    .eq("endpoint", oldEndpoint);
+
+  if (deleteError) throw deleteError;
+
+  await subscription.unsubscribe();
+  subscription = null;
+}
     if (!subscription) {
       subscription =
         await pushRegistration.pushManager.subscribe({
