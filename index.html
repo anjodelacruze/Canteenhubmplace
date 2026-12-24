@@ -933,11 +933,14 @@ async function submitAuth(){
     showNotice("authNotice","Passwords do not match.","error");
     return;
    }
-   result=await db.rpc("register_customer",{
-    p_name:name,
-    p_phone:phone,
-    p_password:password
-   });
+   result=await db.functions.invoke("customer-public-actions",{
+    body:{
+      action:"register",
+      name,
+      phone,
+      password,
+    }
+  });
   }else{
    result=await db.functions.invoke("customer-login",{
     body:{phone,password}
@@ -1294,18 +1297,19 @@ async function checkout(){
    data=result.data;
    error=result.error;
   }else{
-   const result=await db.rpc("guest_create_order",{
-    p_customer_name:guestName,
-    p_customer_phone:guestPhone,
-    p_items:items,
-    p_payment:payment,
-    p_notes:$("orderNotes").value.trim()
-   });
-   data=result.data;
-   error=result.error;
-  }
-
-  if(error){
+    const result=await db.functions.invoke("customer-public-actions",{
+ body:{
+  action:"guest-order",
+  customerName:guestName,
+  customerPhone:guestPhone,
+  items,
+  payment,
+  notes:$("orderNotes").value.trim()
+ }
+});
+data=result.data;
+error=result.error;
+    if(error){
    showNotice("cartNotice",error.message||"Unable to place order.","error");
    return;
   }
