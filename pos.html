@@ -1604,6 +1604,8 @@ const pushStatus = document.getElementById("pushStatus");
 const POS_VAPID_PUBLIC_KEY =
   "BKZHCPMIob8UlR6PQNumedVuHpZ_LgIydq5wVhchY9_Rqsrgu3gWWmL37AzGr8eLUwmtgiPDQjOT_PlbpnlyGiQ";
 
+let pushRegistration = null;
+
 function vapidBytes(value) {
   const padding = "=".repeat((4 - value.length % 4) % 4);
 
@@ -1617,46 +1619,47 @@ function vapidBytes(value) {
   );
 }
 
-function updatePushStatus() {
-  if (
-    !("Notification" in window) ||
-    !("serviceWorker" in navigator) ||
-    !("PushManager" in window)
-  ) {
-    pushButton.disabled = true;
+async function preparePush() {
+  try {
+    if (
+      !("Notification" in window) ||
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window)
+    ) {
+      pushStatus.textContent =
+        "Buksan ang POS mula sa iPhone Home Screen.";
+      return;
+    }
+
+    pushRegistration =
+      await navigator.serviceWorker.ready;
+
+    pushButton.disabled = false;
+
+    if (Notification.permission === "granted") {
+      pushButton.textContent =
+        "🔔 Finish Notification Setup";
+    }
 
     pushStatus.textContent =
-      "Buksan ang POS mula sa iPhone Home Screen.";
+      "Handa nang i-enable ang notifications.";
 
-    return;
-  }
-
-  if (Notification.permission === "denied") {
-    pushButton.disabled = true;
-
+  } catch (error) {
     pushStatus.textContent =
-      "Naka-block ang notifications sa iPhone settings.";
-
-    return;
-  }
-
-  if (Notification.permission === "granted") {
-    pushButton.textContent =
-      "🔔 Finish Notification Setup";
-
-    pushStatus.textContent =
-      "Tap para i-save ang notification subscription.";
+      "Setup error: " + error.message;
   }
 }
 
-pushButton.addEventListener("click", async () => {
-  pushButton.disabled = true;
-
+pushButton.addEventListener("click", async function () {
   try {
+    if (!pushRegistration) {
+      pushStatus.textContent =
+        "Hindi pa handa ang service worker.";
+      return;
+    }
+
     const permission =
-      Notification.permission === "granted"
-        ? "granted"
-        : await Notification.requestPermission();
+      await Notification.requestPermission();
 
     if (permission !== "granted") {
       pushStatus.textContent =
@@ -1664,18 +1667,16 @@ pushButton.addEventListener("click", async () => {
       return;
     }
 
+    pushButton.disabled = true;
     pushStatus.textContent =
-      "Saving notification subscription...";
-
-    const registration =
-      await navigator.serviceWorker.ready;
+      "Kumokonekta sa notification server...";
 
     let subscription =
-      await registration.pushManager.getSubscription();
+      await pushRegistration.pushManager.getSubscription();
 
     if (!subscription) {
       subscription =
-        await registration.pushManager.subscribe({
+        await pushRegistration.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey:
             vapidBytes(POS_VAPID_PUBLIC_KEY)
@@ -1684,19 +1685,17 @@ pushButton.addEventListener("click", async () => {
 
     const payload = subscription.toJSON();
 
-    const {
-      data: { user },
-      error: authError
-    } = await db.auth.getUser();
+    const { data, error: authError } =
+      await db.auth.getUser();
 
-    if (authError || !user) {
+    if (authError || !data.user) {
       throw new Error("Mag-login muna sa POS.");
     }
 
     const { error } = await db
       .from("pos_push_subscriptions")
       .upsert({
-        user_id: user.id,
+        user_id: data.user.id,
         endpoint: payload.endpoint,
         p256dh: payload.keys.p256dh,
         auth: payload.keys.auth,
@@ -1711,19 +1710,18 @@ pushButton.addEventListener("click", async () => {
       "✓ Notifications Enabled";
 
     pushStatus.textContent =
-      "Notification subscription saved.";
+      "Matagumpay na na-enable ang notifications.";
 
   } catch (error) {
     pushStatus.textContent =
-      "Setup error: " + error.message;
+      "Setup error: " + error.name + " - " + error.message;
 
   } finally {
-    pushButton.disabled =
-      Notification.permission === "denied";
+    pushButton.disabled = false;
   }
 });
 
-updatePushStatus();
+preparePush();
 </script>
 </body>
 </html>
