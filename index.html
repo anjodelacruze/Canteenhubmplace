@@ -1309,7 +1309,8 @@ async function checkout(){
 });
 data=result.data;
 error=result.error;
-    if(error){
+  }
+  if(error){
    showNotice("cartNotice",error.message||"Unable to place order.","error");
    return;
   }
