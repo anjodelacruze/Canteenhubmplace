@@ -14,7 +14,7 @@ self.addEventListener("push", event => {
   } catch {
     data = {
       title: "Canteen Hub POS",
-      body: "New order!"
+      body: "New online order!"
     };
   }
 
