@@ -1,0 +1,18 @@
+{
+  "id": "./pos.html",
+  "name": "Canteen Hub POS",
+  "short_name": "Canteen POS",
+  "description": "Canteen Hub Point of Sale",
+  "start_url": "./pos.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#10583c",
+  "icons": [
+    {
+      "src": "./B2DF7598-33A9-4DDE-8DFD-16694511CB43.jpeg",
+      "sizes": "any",
+      "type": "image/jpeg"
+    }
+  ]
+}
