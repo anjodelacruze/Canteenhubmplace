@@ -948,6 +948,59 @@ function openOnlineOrder(orderId){
 
  $("onlineDetailModal").classList.add("show");
 }
+let posAudioCtx = null;
+
+function unlockPosAudio() {
+ try {
+  if (!posAudioCtx) {
+   posAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  if (posAudioCtx.state === "suspended") {
+   posAudioCtx.resume();
+  }
+ } catch (e) {
+  console.log("Audio not supported");
+ }
+}
+
+document.addEventListener("pointerdown", unlockPosAudio);
+document.addEventListener("keydown", unlockPosAudio);
+
+function playNewOrderSound() {
+ try {
+  if (!posAudioCtx || posAudioCtx.state !== "running") return;
+
+  const now = posAudioCtx.currentTime;
+
+  function beep(freq, start, duration) {
+   const oscillator = posAudioCtx.createOscillator();
+   const gain = posAudioCtx.createGain();
+
+   oscillator.type = "sine";
+   oscillator.frequency.value = freq;
+
+   gain.gain.setValueAtTime(0, start);
+   gain.gain.linearRampToValueAtTime(0.5, start + 0.03);
+   gain.gain.setValueAtTime(0.5, start + duration - 0.05);
+   gain.gain.linearRampToValueAtTime(0, start + duration);
+
+   oscillator.connect(gain);
+   gain.connect(posAudioCtx.destination);
+
+   oscillator.start(start);
+   oscillator.stop(start + duration);
+  }
+
+  beep(880, now, 0.20);
+  beep(1100, now + 0.25, 0.25);
+  beep(880, now + 0.65, 0.20);
+  beep(1100, now + 0.90, 0.30);
+
+ } catch (e) {
+  console.log("Sound alert error", e);
+ }
+}
 
 async function loadOnlineOrders(options={}){
  if(onlineLoading)return;
@@ -994,7 +1047,7 @@ async function loadOnlineOrders(options={}){
   const pendingNew=newOrders.filter(o=>o.status==="Pending");
   const firstLoad=onlineFirstLoad;
 
-  if(!firstLoad&&showNewNotice&&pendingNew.length){
+  if(!firstLoad&&pendingNew.length){  playNewOrderSound();
    notice("🔔 "+pendingNew.length+" new online order(s) received!","success");
    document.title="🔔 "+pendingNew.length+" NEW ORDER - Canteen Hub POS";
   }
