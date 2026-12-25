@@ -1007,10 +1007,28 @@ async function loadOnlineOrders(options={}){
    items:itemsByOrder[o.id]||[],
    _isNew:!firstLoad&&pendingNew.some(n=>n.id===o.id)
   }));
+  try {
+    const pendingCount = orders.filter(
+      o => o.status === "Pending"
+    ).length;
+
+    if (pendingCount === 0) {
+      if ("clearAppBadge" in navigator) {
+        await navigator.clearAppBadge();
+      }
+    } else {
+      if ("setAppBadge" in navigator) {
+        await navigator.setAppBadge(pendingCount);
+      }
+    }
+  } catch (error) {
+    console.log("Badge update error:", error);
+  }
 
   renderOnlineOrders();
 
   if(selectedOnlineOrderId){
+    
    const stillExists=onlineOrders.some(o=>String(o.id)===String(selectedOnlineOrderId));
    if(stillExists&&$("onlineDetailModal").classList.contains("show")){
     openOnlineOrder(selectedOnlineOrderId);
