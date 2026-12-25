@@ -949,8 +949,14 @@ function openOnlineOrder(orderId){
  $("onlineDetailModal").classList.add("show");
 }
 let posAudioCtx = null;
-let orderSoundEnabled =
- localStorage.getItem("pos_order_sound") !== "off";
+let orderSoundEnabled = true;
+
+try {
+ orderSoundEnabled =
+  localStorage.getItem("pos_order_sound") !== "off";
+} catch (e) {
+ console.log("Sound settings unavailable");
+}
 
 function updateSoundButton() {
  const btn = document.getElementById("soundToggle");
