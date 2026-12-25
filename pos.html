@@ -949,6 +949,43 @@ function openOnlineOrder(orderId){
  $("onlineDetailModal").classList.add("show");
 }
 let posAudioCtx = null;
+let orderSoundEnabled =
+ localStorage.getItem("pos_order_sound") !== "off";
+
+function updateSoundButton() {
+ const btn = document.getElementById("soundToggle");
+ if (!btn) return;
+
+ btn.textContent = orderSoundEnabled
+  ? "🔔 Sound On"
+  : "🔕 Sound Off";
+
+ btn.style.background = orderSoundEnabled
+  ? "#e8f7ef"
+  : "#f1f1f1";
+
+ btn.style.color = orderSoundEnabled
+  ? "#168456"
+  : "#777";
+}
+
+function toggleOrderSound() {
+ orderSoundEnabled = !orderSoundEnabled;
+
+ localStorage.setItem(
+  "pos_order_sound",
+  orderSoundEnabled ? "on" : "off"
+ );
+
+ if (orderSoundEnabled) {
+  unlockPosAudio();
+  playNewOrderSound();
+ }
+
+ updateSoundButton();
+}
+
+updateSoundButton();
 
 function unlockPosAudio() {
  try {
@@ -968,6 +1005,8 @@ document.addEventListener("pointerdown", unlockPosAudio);
 document.addEventListener("keydown", unlockPosAudio);
 
 function playNewOrderSound() {
+ if (!orderSoundEnabled) return;
+
  try {
   if (!posAudioCtx || posAudioCtx.state !== "running") return;
 
@@ -1658,6 +1697,10 @@ init();
     font-weight:700;
   ">
     🔔 Enable Notifications
+    <button id="soundToggle" onclick="toggleOrderSound()"
+ style="padding:10px 14px;border:1px solid #ddd;border-radius:12px;background:white;cursor:pointer;font-weight:600;">
+ 🔔 Sound On
+</button>
   </button>
 
   <p id="pushStatus" style="
