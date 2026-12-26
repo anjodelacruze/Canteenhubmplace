@@ -456,7 +456,14 @@ html.ordering-closed{overflow:hidden!important}
  <div class="info-grid"><div class="info-card"><strong>Easy Ordering</strong><p>Browse the menu and order your favorites in just a few taps.</p></div><div class="info-card"><strong>Track Your Order</strong><p>Check your order progress from Pending to Completed.</p></div><div class="info-card"><strong>Convenient Payment</strong><p>Choose Cash or GCash at checkout.</p></div></div>
 </section>
 <section class="panel" id="ordersPanel"><div class="section-head"><div><h2>My Orders</h2><p>Track your order status and history</p></div></div><div id="ordersList"></div></section>
-<section class="panel" id="accountPanel"><div class="section-head"><div><h2>My Account</h2><p>Your customer profile</p></div></div><div class="account-card" id="accountContent"><p>You can order as a guest or log in to your account.</p><button class="btn primary" onclick="openAuth('login')">Login / Register</button></div></section>
+<section class="panel" id="accountPanel"><div class="section-head"><div><h2>My Account</h2><p>Your customer profile</p></div></div><div class="account-card" id="accountContent"><p>You can order as a guest or log in to your account.</p><button class="btn primary" onclick="openAuth('login')">Login / Register</button>
+<div class="account-card" style="margin-top:12px">
+  <h3>Legal & Privacy</h3>
+  <button class="btn secondary" type="button" onclick="openPrivacyPolicy()">
+    Privacy Policy
+  </button>
+</div>
+</div></section>
 </main>
 <button class="cart-fab" id="cartFab">View Cart <span class="count" id="cartCount">0</span></button>
 <nav class="bottom-nav"><button class="nav-btn active" data-panel="homePanel">Home</button><button class="nav-btn" data-panel="ordersPanel">Orders</button><button class="nav-btn" data-panel="accountPanel">Account</button></nav>
@@ -1881,6 +1888,51 @@ setupStoreScheduleRealtime();
 
 /* START CUSTOMER WEBSITE */
 init();
+
+function openPrivacyPolicy(){
+  $("genericModalTitle").textContent = "Privacy Policy";
+  $("genericModalBody").innerHTML = `
+    <h3>Canteen Hub Mplace Privacy Policy</h3>
+    <p><small>Last updated: December 27, 2026</small></p>
+
+    <p>Canteen Hub Mplace respects your privacy and is committed to protecting your personal information.</p>
+
+    <h4>1. Information We Collect</h4>
+    <p>We may collect your name, phone number, account details, order information, and information needed to process your orders.</p>
+
+    <h4>2. How We Use Your Information</h4>
+    <p>We use your information to manage customer accounts, process orders, provide order updates, and improve our services.</p>
+
+    <h4>3. Data Storage</h4>
+    <p>Your information may be stored and processed using our service providers, including Supabase.</p>
+
+    <h4>4. Cookies and Local Storage</h4>
+    <p>Our website may use browser storage to remember your session and improve your ordering experience.</p>
+
+    <h4>5. Data Sharing</h4>
+    <p>We do not sell your personal information. Information may be processed by service providers when necessary to operate the service.</p>
+
+    <h4>6. Your Rights</h4>
+    <p>You may request access to, correction of, or deletion of your personal information, subject to applicable laws.</p>
+
+    <h4>7. Contact Us</h4>
+    <p>For privacy questions or requests, contact us at:</p>
+    <p><strong>canteenhubmplace@gmail.com</strong></p>
+  `;
+  openModal("genericModal");
+}
+
 </script>
+
+<div class="overlay" id="genericModal">
+  <div class="modal">
+    <div class="section-head">
+      <h2 id="genericModalTitle">Privacy Policy</h2>
+      <button class="btn secondary" onclick="closeModal('genericModal')">✕</button>
+    </div>
+    <div id="genericModalBody"></div>
+  </div>
+</div>
+
 </body>
 </html>
