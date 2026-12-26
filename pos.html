@@ -1420,14 +1420,24 @@ async function loadOnlineOrders(options={}){
   previous.status==="Pending"&&o.status==="Cancelled";
 });
 
+
 if(justCancelled.length){
  playNewOrderSound();
- notice(
-  "⚠️ "+justCancelled.length+
-  " customer order(s) cancelled!",
-  "error"
- );
+
+ justCancelled.forEach(order=>{
+  const number = orderNumber(order.id);
+  const customer = order.customer_name || "Guest";
+  const reason = order.cancellation_reason || "No reason provided";
+
+  notice(
+   "⚠️ ORDER #" + number + " CANCELLED\n" +
+   "Customer: " + customer + "\n" +
+   "Reason: " + reason,
+   "error"
+  );
+ });
 }
+
 
   if(!firstLoad&&pendingNew.length){  playNewOrderSound();
    notice("🔔 "+pendingNew.length+" new online order(s) received!","success");
