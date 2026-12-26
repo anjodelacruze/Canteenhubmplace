@@ -1291,7 +1291,7 @@ async function checkout(){
   let data,error;
 
   if(customer&&customerToken){
-   const {data,error}=await db.functions.invoke("registered-customer-order",{
+   const result=await db.functions.invoke("registered-customer-order",{
  body:{
   token:customerToken,
   items:items,
@@ -1299,8 +1299,8 @@ async function checkout(){
   notes:$("orderNotes").value.trim()
  }
 });
-   data=result.data;
-   error=result.error;
+data=result.data;
+error=result.error;
   }else{
     const result=await db.functions.invoke("customer-public-actions",{
  body:{
