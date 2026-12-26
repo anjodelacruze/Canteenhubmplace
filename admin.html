@@ -1456,7 +1456,10 @@ async function deleteStaff(userId){
         "Authorization":`Bearer ${session.access_token}`,
         "apikey":SUPABASE_ANON_KEY
       },
-      body:JSON.stringify({user_id:userId})
+      body:JSON.stringify({
+  user_id:userId,
+  confirmation:"delete"
+})
     });
 
     const result = await response.json();
