@@ -860,8 +860,15 @@ function renderOnlineOrders(){
     <div class="online-order-top">
      <div class="online-order-info">
       <strong>ORDER #${esc(orderNumber(order.id))}</strong>
-      <small>${esc(order.customer_name||"Online Customer")}</small>
-      <small>${esc(formatOrderDate(order.created_at))}</small>
+     <small>${esc(order.customer_name||"Online Customer")}</small>
+<small>${esc(formatOrderDate(order.created_at))}</small>
+
+${order.status==="Cancelled"&&order.cancellation_reason?`
+ <small style="display:block;color:#b42318;margin-top:7px">
+  <strong>Cancellation reason:</strong>
+  ${esc(order.cancellation_reason)}
+ </small>
+`:""}
      </div>
      <span class="status-pill ${statusClass(order.status)}">
       ${esc(order.status)}
@@ -933,6 +940,12 @@ function openOnlineOrder(orderId){
   <div class="online-items">${itemHTML}</div>
 
   ${order.notes?`<div class="online-note">📝 Customer note: ${esc(order.notes)}</div>`:""}
+  ${order.status==="Cancelled"&&order.cancellation_reason?`
+ <div class="online-note" style="color:#b42318;border:1px solid #f3c5c5;background:#fff5f5">
+  <strong>Customer Cancellation Reason</strong>
+  <div style="margin-top:5px">${esc(order.cancellation_reason)}</div>
+ </div>
+`:""}
 
   <div class="online-total">
    <span>ORDER TOTAL</span>
@@ -1052,7 +1065,7 @@ async function loadOnlineOrders(options={}){
 
  try{
   const {data,error}=await db.from("orders")
-   .select("id,source,status,customer_name,customer_phone,canteen,total,payment,notes,created_at,updated_at")
+   .select("id,source,status,customer_name,customer_phone,canteen,total,payment,notes,cancellation_reason,cancelled_at,created_at,updated_at")
    .eq("source","Online")
    .order("created_at",{ascending:false})
    .limit(100);
@@ -1088,6 +1101,20 @@ async function loadOnlineOrders(options={}){
   const newOrders=orders.filter(o=>!seenOnlineOrderIds.has(o.id));
   const pendingNew=newOrders.filter(o=>o.status==="Pending");
   const firstLoad=onlineFirstLoad;
+  const justCancelled=orders.filter(o=>{
+ const previous=onlineOrders.find(x=>x.id===o.id);
+ return !firstLoad&&previous&&
+  previous.status==="Pending"&&o.status==="Cancelled";
+});
+
+if(justCancelled.length){
+ playNewOrderSound();
+ notice(
+  "⚠️ "+justCancelled.length+
+  " customer order(s) cancelled!",
+  "error"
+ );
+}
 
   if(!firstLoad&&pendingNew.length){  playNewOrderSound();
    notice("🔔 "+pendingNew.length+" new online order(s) received!","success");
