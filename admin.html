@@ -1314,8 +1314,16 @@ function renderStaff(){
             <option value="admin" ${role==="admin"?"selected":""}>Admin</option>
           </select>
         </td>
-        <td><span class="status Completed">Registered</span></td>
-        <td><div class="staff-actions"><button class="btn danger" onclick="deleteStaff('${safe(id)}')">Delete</button></div></td>
+        <td><span class="status ${staff.active ? "Completed" : "Cancelled"}">${staff.active ? "Active" : "Inactive"}</span></td>
+<td>
+  <div class="staff-actions">
+    <button class="btn ${staff.active ? "secondary" : "primary"}"
+      onclick="toggleStaffActive('${safe(id)}',${!staff.active})">
+      ${staff.active ? "Deactivate" : "Activate"}
+    </button>
+    <button class="btn danger" onclick="deleteStaff('${safe(id)}')">Delete</button>
+  </div>
+</td>
       </tr>
     `;
   }).join("");
@@ -1409,6 +1417,29 @@ $("createStaffForm").addEventListener("submit",async event=>{
     button.textContent = "＋ Create Account";
   }
 });
+async function toggleStaffActive(userId,active){
+  const staff = allStaff.find(s=>(s.id || s.user_id)===userId);
+  if(!staff) return;
+
+  if(!confirm(`${active ? "Activate" : "Deactivate"} this staff account?`)) return;
+
+  const {error} = await db.rpc("pos_set_staff_active",{
+    p_user_id:userId,
+    p_active:active
+  });
+
+  if(error){
+    staffNotice("Unable to update staff status: "+error.message,true);
+    await loadStaff();
+    return;
+  }
+
+  staffNotice(active
+    ? "Staff account activated."
+    : "Staff account deactivated.");
+
+  await loadStaff();
+}
 
 async function deleteStaff(userId){
   if(!confirm("Permanently delete this staff account?")) return;
