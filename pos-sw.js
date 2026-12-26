@@ -33,11 +33,11 @@ self.addEventListener("push", event => {
       data.title || "Canteen Hub POS",
       {
         body: data.body || "May bagong online order!",
-        tag: "canteen-online-order",
-        renotify: true,
-        data: {
-          url: "./pos.html"
-        }
+        tag: data.tag || "canteen-online-order",
+renotify: true,
+data: {
+  url: data.url || "./pos.html"
+}
       }
     );
   })());
