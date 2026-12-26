@@ -457,13 +457,16 @@ html.ordering-closed{overflow:hidden!important}
 </section>
 <section class="panel" id="ordersPanel"><div class="section-head"><div><h2>My Orders</h2><p>Track your order status and history</p></div></div><div id="ordersList"></div></section>
 <section class="panel" id="accountPanel"><div class="section-head"><div><h2>My Account</h2><p>Your customer profile</p></div></div><div class="account-card" id="accountContent"><p>You can order as a guest or log in to your account.</p><button class="btn primary" onclick="openAuth('login')">Login / Register</button>
+</div>
+
 <div class="account-card" style="margin-top:12px">
   <h3>Legal & Privacy</h3>
   <button class="btn secondary" type="button" onclick="openPrivacyPolicy()">
     Privacy Policy
   </button>
 </div>
-</div></section>
+
+</section>
 </main>
 <button class="cart-fab" id="cartFab">View Cart <span class="count" id="cartCount">0</span></button>
 <nav class="bottom-nav"><button class="nav-btn active" data-panel="homePanel">Home</button><button class="nav-btn" data-panel="ordersPanel">Orders</button><button class="nav-btn" data-panel="accountPanel">Account</button></nav>
