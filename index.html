@@ -1426,6 +1426,87 @@ function renderProgress(status){
   </div>
  `;
 }
+
+async function cancelCustomerOrder(orderId,isGuest){
+ const labels=[
+  "Ordered by mistake",
+  "Wrong items ordered",
+  "Wrong quantity",
+  "Changed my mind",
+  "Duplicate order",
+  "Other"
+ ];
+
+ const answer=prompt(
+  "Cancellation reason:\n\n"+
+  "1. Ordered by mistake\n"+
+  "2. Wrong items ordered\n"+
+  "3. Wrong quantity\n"+
+  "4. Changed my mind\n"+
+  "5. Duplicate order\n"+
+  "6. Other\n\nEnter 1-6"
+ );
+
+ if(answer===null)return;
+
+ const n=Number(answer);
+ if(!Number.isInteger(n)||n<1||n>6){
+  alert("Choose a number from 1 to 6.");
+  return;
+ }
+
+ let reason=labels[n-1];
+
+ if(n===6){
+  reason=(prompt("Please enter your reason:")||"").trim();
+ }
+
+ if(!reason||reason.length>500){
+  alert("Please enter a valid reason (maximum 500 characters).");
+  return;
+ }
+
+ if(!confirm("Cancel this order?\nReason: "+reason))return;
+
+ const guest=isGuest
+  ?readGuestOrders().find(x=>String(x.orderId)===String(orderId))
+  :null;
+
+ if(isGuest&&(!guest||!guest.trackingToken)){
+  alert("Guest tracking details are missing.");
+  return;
+ }
+
+ try{
+  const result=await db.functions.invoke(
+   "customer-cancel-order",
+   {
+    body:{
+     order_id:orderId,
+     reason:reason,
+     customer_token:isGuest?null:customerToken,
+     tracking_token:isGuest?guest.trackingToken:null
+    }
+   }
+  );
+
+  if(result.error){
+   throw new Error(result.data?.error||result.error.message);
+  }
+
+  if(result.data?.error){
+   throw new Error(result.data.error);
+  }
+
+  alert("Your order has been cancelled.");
+  await loadOrders();
+
+ }catch(e){
+  console.error(e);
+  alert(e.message||"Unable to cancel order.");
+ }
+}
+
 function orderCard(o,isGuest=false){
  const status=normalizeOrderStatus(o.status);
  const completed=status==="Completed";
@@ -1438,18 +1519,39 @@ function orderCard(o,isGuest=false){
     <span class="order-id">ORDER #${esc(id.slice(0,8).toUpperCase())}</span>
     <span class="status ${cancelled?"cancelled":""}">${esc(status)}</span>
    </div>
+
    <div class="order-meta">
     ${esc(o.date||o.created_at||"")} · ${esc(o.payment||"")}
     ${isGuest?" · Guest order":""}
    </div>
+
    <div class="order-items">
     ${(o.items||[]).map(i=>
      `${esc(i.name)} × ${esc(i.qty)} — ${peso(Number(i.price)*Number(i.qty))}`
     ).join("<br>")}
    </div>
+
    ${o.note?`<div class="order-meta">Note: ${esc(o.note)}</div>`:""}
+
+   ${cancelled&&o.cancellation_reason?`
+    <div class="order-meta" style="color:#b42318;margin-top:8px">
+     <strong>Cancellation reason:</strong>
+     ${esc(o.cancellation_reason)}
+    </div>
+   `:""}
+
    <div class="order-total">Total: ${peso(o.total)}</div>
+
    ${renderProgress(status)}
+
+   ${status==="Pending"?`
+    <button class="btn secondary full"
+     style="margin-top:12px;color:#b42318;border-color:#b42318"
+     onclick="cancelCustomerOrder('${esc(id)}',${isGuest})">
+     Cancel Order
+    </button>
+   `:""}
+
    ${completed?`
     <button class="btn primary full" style="margin-top:12px"
      onclick="openReceipt('${esc(id)}','${isGuest?"guest":"account"}')">
