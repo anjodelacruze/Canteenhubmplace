@@ -461,8 +461,13 @@ html.ordering-closed{overflow:hidden!important}
 
 <div class="account-card" style="margin-top:12px">
   <h3>Legal & Privacy</h3>
+
   <button class="btn secondary" type="button" onclick="openPrivacyPolicy()">
     Privacy Policy
+  </button>
+
+  <button class="btn secondary" type="button" onclick="openTermsConditions()" style="margin-top:8px">
+    Terms & Conditions
   </button>
 </div>
 
@@ -1921,6 +1926,54 @@ function openPrivacyPolicy(){
     <h4>7. Contact Us</h4>
     <p>For privacy questions or requests, contact us at:</p>
     <p><strong>canteenhubmplace@gmail.com</strong></p>
+  `;
+  openModal("genericModal");
+  
+function openTermsConditions(){
+  $("genericModalTitle").textContent = "Terms & Conditions";
+  $("genericModalBody").innerHTML = `
+    <h3>Canteen Hub Mplace</h3>
+    <p><small>Last updated: December 27, 2026</small></p>
+
+    <p>By using Canteen Hub Mplace and placing an order, you agree to these Terms & Conditions.</p>
+
+    <h4>1. Placing Orders</h4>
+    <p>Please provide accurate contact and order information. Orders are subject to item availability and confirmation.</p>
+
+    <h4>2. Food Availability</h4>
+    <p>Menu items may become unavailable. Food images are for illustration and may differ from actual servings.</p>
+
+    <h4>3. Payments</h4>
+    <p>Customers must follow the payment method and instructions displayed during checkout.</p>
+
+    <h4>4. Order Cancellation</h4>
+    <p>Please contact us as soon as possible if you need to cancel an order. Cancellation depends on the order's preparation status and applicable laws.</p>
+
+    <h4>5. Refunds and Order Problems</h4>
+    <p>For incorrect, incomplete, or defective orders, contact us promptly. Available remedies will follow applicable consumer laws.</p>
+
+    <h4>6. Customer Responsibilities</h4>
+    <p>Customers must provide accurate information and use the website responsibly. Fraudulent orders and misuse are not allowed.</p>
+
+    <h4>7. Account Security</h4>
+    <p>Keep your account credentials confidential and notify us if you suspect unauthorized access.</p>
+
+    <h4>8. Website Availability</h4>
+    <p>Temporary interruptions may occur due to maintenance or technical problems.</p>
+
+    <h4>9. Privacy</h4>
+    <p>Customer information is handled according to our Privacy Policy.</p>
+
+    <h4>10. Changes to These Terms</h4>
+    <p>We may update these Terms when necessary. Updated terms will be published on this website.</p>
+
+    <h4>11. Ownership & Development</h4>
+    <p><strong>Web Developer & Owner:</strong> ANJO D. ESPARAS</p>
+
+    <h4>12. Contact Us</h4>
+    <p>Email: <strong>canteenhubmplace@gmail.com</strong></p>
+
+    <p>These Terms are subject to applicable laws of the Republic of the Philippines. Nothing here removes consumer rights provided by law.</p>
   `;
   openModal("genericModal");
 }
