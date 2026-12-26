@@ -415,6 +415,319 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* =====================================
+   CANTEEN HUB POS — ONLINE ORDERS REDESIGN
+===================================== */
+
+.online-section{
+ background:#fff;
+ border:1px solid #dce9e1;
+ border-radius:18px;
+ margin-bottom:20px;
+ overflow:hidden;
+ box-shadow:0 8px 25px rgba(16,88,60,.07);
+}
+
+.online-head{
+ padding:17px 18px;
+ background:linear-gradient(135deg,#fff,#f1faf5);
+}
+
+.online-toggle{
+ gap:13px;
+}
+
+.online-icon{
+ width:48px;
+ height:48px;
+ border-radius:15px;
+ background:#dff3e7;
+ font-size:23px;
+}
+
+.online-title h2{
+ font-size:17px;
+ font-weight:900;
+ letter-spacing:-.3px;
+}
+
+.online-title p{
+ font-size:11px;
+ margin-top:5px;
+}
+
+.online-count{
+ padding:9px 13px;
+ font-size:10px;
+ letter-spacing:.4px;
+}
+
+.online-chevron{
+ width:34px;
+ height:34px;
+ border-radius:11px;
+ background:#e8f5ed;
+}
+
+.online-tools{
+ padding:13px 16px;
+ background:#f8fbf9;
+ border-top:1px solid #e7eee9;
+}
+
+.online-actions{
+ gap:10px;
+}
+
+.online-filter{
+ min-height:42px;
+ border-radius:11px;
+ padding:10px 12px;
+ font-size:12px;
+ font-weight:700;
+}
+
+.online-refresh{
+ min-height:42px;
+ border-radius:11px;
+ padding:10px 16px;
+ font-size:11px;
+ font-weight:850;
+}
+
+.online-list{
+ padding:14px;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ background:#f7faf8;
+}
+
+.online-empty{
+ grid-column:1/-1;
+ background:white;
+ border:1px dashed #d7e5dc;
+ border-radius:14px;
+ padding:35px 15px;
+}
+
+.online-order-card{
+ border:1px solid #e3ece6;
+ border-radius:15px;
+ padding:15px;
+ background:#fff;
+ box-shadow:0 3px 12px rgba(16,88,60,.045);
+ overflow:hidden;
+}
+
+.online-order-card.new-order{
+ background:#fffdf5;
+ border:1px solid #e9c77d;
+ border-left:5px solid #e7a33b;
+}
+
+.online-order-top{
+ align-items:flex-start;
+}
+
+.online-order-info strong{
+ display:block;
+ font-size:13px;
+ font-weight:950;
+ color:#10583c;
+ letter-spacing:.3px;
+}
+
+.online-order-info small{
+ font-size:10px;
+ line-height:1.5;
+}
+
+.online-order-info small:nth-child(2){
+ font-size:12px;
+ font-weight:800;
+ color:#18352a;
+}
+
+.online-order-summary{
+ margin-top:14px;
+ padding:11px 12px;
+ background:#f5faf7;
+ border-radius:11px;
+}
+
+.online-row-items{
+ font-size:11px;
+ font-weight:700;
+ color:#61736a;
+}
+
+.online-row-total{
+ font-size:16px;
+ font-weight:950;
+}
+
+.status-pill{
+ padding:7px 10px;
+ font-size:9px;
+ letter-spacing:.3px;
+}
+
+.online-status-actions{
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:5px;
+ margin-top:13px;
+}
+
+.online-status-btn{
+ min-height:39px;
+ border-radius:9px;
+ padding:8px 2px;
+ font-size:9px;
+ font-weight:850;
+}
+
+.online-extra-actions{
+ gap:8px;
+ margin-top:11px;
+}
+
+.online-extra-actions button{
+ min-height:40px;
+ border-radius:10px;
+ font-size:11px;
+ font-weight:800;
+}
+
+.online-detail{
+ max-width:500px;
+ border-radius:20px;
+}
+
+.online-detail-number{
+ font-size:14px;
+ font-weight:950;
+ color:#10583c;
+}
+
+.online-customer{
+ font-size:18px;
+}
+
+.online-contact{
+ font-size:12px;
+}
+
+.online-meta span{
+ border-radius:9px;
+ font-weight:700;
+}
+
+.online-items{
+ margin-top:17px;
+ padding:12px 0;
+}
+
+.online-item{
+ font-size:12px;
+}
+
+.online-total{
+ padding:13px;
+ background:#f2faf5;
+ border-radius:12px;
+}
+
+.online-total strong{
+ font-size:24px;
+}
+
+.online-card-buttons button{
+ min-height:44px;
+ border-radius:11px;
+ font-weight:850;
+}
+
+/* TABLET AND MOBILE */
+@media(max-width:850px){
+ .online-list{
+  grid-template-columns:1fr;
+  padding:11px;
+ }
+}
+
+@media(max-width:560px){
+ .online-head{
+  padding:13px;
+ }
+
+ .online-icon{
+  width:42px;
+  height:42px;
+  border-radius:13px;
+ }
+
+ .online-title h2{
+  font-size:14px;
+ }
+
+ .online-title p{
+  font-size:9px;
+ }
+
+ .online-tools{
+  padding:10px;
+ }
+
+ .online-filter{
+  font-size:11px;
+ }
+
+ .online-refresh{
+  padding:9px 12px;
+ }
+
+ .online-list{
+  padding:9px;
+  gap:10px;
+ }
+
+ .online-order-card{
+  padding:13px;
+  border-radius:13px;
+ }
+
+ .online-order-info strong{
+  font-size:12px;
+ }
+
+ .online-status-actions{
+  gap:4px;
+ }
+
+ .online-status-btn{
+  min-height:42px;
+  font-size:8px;
+  padding:7px 1px;
+ }
+
+ .online-row-total{
+  font-size:14px;
+ }
+}
+
+@media(max-width:360px){
+ .online-status-btn{
+  font-size:7px;
+ }
+
+ .online-count{
+  padding:7px 8px;
+  font-size:8px;
+ }
+}
+
 </style>
 </head>
 
