@@ -1291,12 +1291,14 @@ async function checkout(){
   let data,error;
 
   if(customer&&customerToken){
-   const result=await db.rpc("customer_create_order",{
-    p_token:customerToken,
-    p_items:items,
-    p_payment:payment,
-    p_notes:$("orderNotes").value.trim()
-   });
+   const {data,error}=await db.functions.invoke("registered-customer-order",{
+ body:{
+  token:customerToken,
+  items:items,
+  payment:payment,
+  notes:$("orderNotes").value.trim()
+ }
+});
    data=result.data;
    error=result.error;
   }else{
