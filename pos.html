@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2213,5 +2212,529 @@ pushButton.addEventListener("click", async function () {
 
 preparePush();
 </script>
+
+<style>
+/* POS DASHBOARD SHELL */
+.pos-sidebar{
+ position:fixed;
+ top:0;
+ left:0;
+ bottom:0;
+ width:245px;
+ background:#fff;
+ border-right:1px solid #e4ece7;
+ padding:22px 15px;
+ z-index:100;
+ transition:transform .25s ease;
+ overflow-y:auto;
+}
+
+.pos-sidebar-brand{
+ padding:12px 10px 25px;
+ color:#10583c;
+}
+
+.pos-sidebar-brand strong{
+ display:block;
+ font-size:20px;
+ font-weight:900;
+}
+
+.pos-sidebar-brand small{
+ color:#78877f;
+ font-size:11px;
+}
+
+.pos-nav{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+}
+
+.pos-nav button{
+ width:100%;
+ min-height:48px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ border:0;
+ border-radius:12px;
+ padding:12px;
+ background:transparent;
+ color:#465b50;
+ font-size:13px;
+ font-weight:750;
+ text-align:left;
+ cursor:pointer;
+}
+
+.pos-nav button:hover{
+ background:#f0f8f3;
+}
+
+.pos-nav button.active{
+ background:#168456;
+ color:#fff;
+}
+
+.pos-nav button span:first-child{
+ font-size:19px;
+ width:25px;
+}
+
+.pos-nav-badge{
+ margin-left:auto;
+ background:#e34b4b;
+ color:white;
+ padding:4px 8px;
+ border-radius:20px;
+ font-size:10px;
+}
+
+body{
+ padding-left:245px;
+}
+
+.pos-menu-btn{
+ display:none;
+}
+
+.pos-backdrop{
+ display:none;
+}
+
+.pos-home{
+ margin-bottom:20px;
+}
+
+.pos-home-hero{
+ padding:25px;
+ border-radius:20px;
+ background:linear-gradient(135deg,#10583c,#168456);
+ color:white;
+ margin-bottom:18px;
+}
+
+.pos-home-hero h1{
+ font-size:25px;
+ margin:0 0 8px;
+}
+
+.pos-home-hero p{
+ font-size:13px;
+ opacity:.85;
+ margin:0;
+}
+
+.pos-home-stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ margin-bottom:20px;
+}
+
+.pos-home-stat{
+ background:#fff;
+ border:1px solid #e2ebe5;
+ border-radius:16px;
+ padding:17px;
+ box-shadow:0 5px 16px rgba(16,88,60,.05);
+}
+
+.pos-home-stat small{
+ display:block;
+ color:#78877f;
+ font-size:11px;
+ font-weight:750;
+ margin-bottom:8px;
+}
+
+.pos-home-stat strong{
+ color:#10583c;
+ font-size:23px;
+ font-weight:900;
+}
+
+.pos-quick-title{
+ font-size:17px;
+ color:#18352a;
+ margin:20px 0 12px;
+}
+
+.pos-quick-actions{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+
+.pos-quick-actions button{
+ min-height:95px;
+ padding:15px;
+ border:1px solid #e2ebe5;
+ border-radius:15px;
+ background:white;
+ text-align:left;
+ color:#10583c;
+ font-weight:850;
+ cursor:pointer;
+}
+
+.pos-quick-actions button span{
+ display:block;
+ font-size:24px;
+ margin-bottom:8px;
+}
+
+body[data-pos-page="home"] .topline,
+body[data-pos-page="home"] .layout,
+body[data-pos-page="home"] .online-section{
+ display:none!important;
+}
+
+body[data-pos-page="cashier"] .pos-home,
+body[data-pos-page="cashier"] .online-section{
+ display:none!important;
+}
+
+body[data-pos-page="online"] .pos-home,
+body[data-pos-page="online"] .layout,
+body[data-pos-page="online"] .topline,
+body[data-pos-page="history"] .pos-home,
+body[data-pos-page="history"] .layout,
+body[data-pos-page="history"] .topline{
+ display:none!important;
+}
+
+body[data-pos-page="online"] .online-section,
+body[data-pos-page="history"] .online-section{
+ display:block!important;
+}
+
+body[data-pos-page="online"] .online-head,
+body[data-pos-page="history"] .online-head{
+ display:none;
+}
+
+body[data-pos-page="online"] .online-collapse,
+body[data-pos-page="history"] .online-collapse{
+ grid-template-rows:1fr;
+ opacity:1;
+}
+
+body[data-pos-page="online"] .online-list,
+body[data-pos-page="history"] .online-list{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+@media(max-width:900px){
+ body{
+  padding-left:0;
+ }
+
+ .pos-sidebar{
+  transform:translateX(-100%);
+ }
+
+ body.pos-menu-open .pos-sidebar{
+  transform:translateX(0);
+ }
+
+ .pos-menu-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:42px;
+  height:42px;
+  border:0;
+  border-radius:11px;
+  background:#eaf7f0;
+  color:#10583c;
+  font-size:23px;
+  cursor:pointer;
+ }
+
+ body.pos-menu-open .pos-backdrop{
+  display:block;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  z-index:99;
+ }
+}
+
+@media(max-width:650px){
+ .pos-home-stats{
+  grid-template-columns:1fr;
+ }
+
+ .pos-home-stat{
+  padding:15px;
+ }
+
+ .pos-quick-actions{
+  grid-template-columns:1fr 1fr;
+ }
+
+ .pos-quick-actions button{
+  min-height:90px;
+  font-size:11px;
+ }
+
+ body[data-pos-page="online"] .online-list,
+ body[data-pos-page="history"] .online-list{
+  grid-template-columns:1fr;
+ }
+}
+
+@media print{
+ .pos-sidebar,
+ .pos-menu-btn{
+  display:none!important;
+ }
+
+ body{
+  padding-left:0!important;
+ }
+}
+</style>
+
+<aside class="pos-sidebar">
+ <div class="pos-sidebar-brand">
+  <strong>Canteen Hub</strong>
+  <small>CASHIER DASHBOARD</small>
+ </div>
+
+ <nav class="pos-nav">
+  <button data-pos-nav="home" class="active">
+   <span>🏠</span> Home
+  </button>
+
+  <button data-pos-nav="cashier">
+   <span>🛒</span> Cashier POS
+  </button>
+
+  <button data-pos-nav="online">
+   <span>📦</span> Online Orders
+   <span class="pos-nav-badge" id="posNavCount">0</span>
+  </button>
+
+  <button data-pos-nav="history">
+   <span>📋</span> Order History
+  </button>
+
+  <button id="posRegisterNav">
+   <span>💰</span> Cash Register
+  </button>
+
+  <button id="posLogoutNav">
+   <span>🚪</span> Logout
+  </button>
+ </nav>
+</aside>
+
+<div class="pos-backdrop" id="posBackdrop"></div>
+
+<script>
+(function(){
+ const header=document.querySelector("header");
+
+ const menuButton=document.createElement("button");
+ menuButton.type="button";
+ menuButton.className="pos-menu-btn";
+ menuButton.textContent="☰";
+ menuButton.setAttribute("aria-label","Open menu");
+ header.prepend(menuButton);
+
+ const home=document.createElement("section");
+ home.className="pos-home";
+
+ home.innerHTML=`
+  <div class="pos-home-hero">
+   <h1>Cashier Dashboard</h1>
+   <p>Welcome back! Manage orders and transactions in one place.</p>
+  </div>
+
+  <div class="pos-home-stats">
+   <div class="pos-home-stat">
+    <small>PENDING ONLINE ORDERS</small>
+    <strong id="posHomePending">0</strong>
+   </div>
+
+   <div class="pos-home-stat">
+    <small>ACTIVE ONLINE ORDERS</small>
+    <strong id="posHomeActive">0</strong>
+   </div>
+
+   <div class="pos-home-stat">
+    <small>CASH REGISTER</small>
+    <strong id="posHomeRegister">Checking...</strong>
+   </div>
+  </div>
+
+  <h2 class="pos-quick-title">Quick Actions</h2>
+
+  <div class="pos-quick-actions">
+   <button data-quick-page="cashier">
+    <span>🛒</span>
+    Start Walk-in Order
+   </button>
+
+   <button data-quick-page="online">
+    <span>📦</span>
+    Manage Online Orders
+   </button>
+
+   <button data-quick-page="history">
+    <span>📋</span>
+    View Order History
+   </button>
+
+   <button id="posQuickRegister">
+    <span>💰</span>
+    Manage Cash Register
+   </button>
+  </div>
+ `;
+
+ const main=document.querySelector("main");
+ main.insertBefore(home,$("onlineSection"));
+
+ const title=document.querySelector(".topline h1");
+ const subtitle=document.querySelector(".topline p");
+
+ const navButtons=document.querySelectorAll("[data-pos-nav]");
+
+ function closeSidebar(){
+  document.body.classList.remove("pos-menu-open");
+ }
+
+ function openOnline(){
+  if(!onlineExpanded){
+   $("onlineToggle").click();
+  }
+ }
+
+ function showPage(page){
+  document.body.dataset.posPage=page;
+
+  navButtons.forEach(button=>{
+   button.classList.toggle(
+    "active",
+    button.dataset.posNav===page
+   );
+  });
+
+  if(page==="cashier"){
+   title.textContent="Cashier POS";
+   subtitle.textContent=
+    "Fast checkout · Accurate transactions";
+  }
+
+  if(page==="online"){
+   openOnline();
+   $("onlineFilter").value="Active";
+   renderOnlineOrders();
+  }
+
+  if(page==="history"){
+   openOnline();
+   $("onlineFilter").value="All";
+   renderOnlineOrders();
+  }
+
+  closeSidebar();
+  window.scrollTo(0,0);
+ }
+
+ navButtons.forEach(button=>{
+  button.addEventListener("click",()=>{
+   showPage(button.dataset.posNav);
+  });
+ });
+
+ home.querySelectorAll("[data-quick-page]")
+  .forEach(button=>{
+   button.addEventListener("click",()=>{
+    showPage(button.dataset.quickPage);
+   });
+  });
+
+ function openRegister(){
+  showPage("cashier");
+  $("sessionAction").click();
+ }
+
+ $("posRegisterNav").addEventListener(
+  "click",
+  openRegister
+ );
+
+ $("posQuickRegister").addEventListener(
+  "click",
+  openRegister
+ );
+
+ $("posLogoutNav").addEventListener("click",()=>{
+  $("logoutBtn").click();
+ });
+
+ menuButton.addEventListener("click",()=>{
+  document.body.classList.toggle("pos-menu-open");
+ });
+
+ $("posBackdrop").addEventListener(
+  "click",
+  closeSidebar
+ );
+
+ function updateDashboard(){
+  const pending=onlineOrders.filter(
+   order=>order.status==="Pending"
+  ).length;
+
+  const active=onlineOrders.filter(
+   order=>["Pending","Confirmed","Preparing","Ready"]
+    .includes(order.status)
+  ).length;
+
+  $("posHomePending").textContent=pending;
+  $("posHomeActive").textContent=active;
+  $("posNavCount").textContent=pending;
+
+  $("posNavCount").style.display=
+   pending>0?"inline-block":"none";
+
+  $("posHomeRegister").textContent=
+   $("sessionStatus").textContent;
+ }
+
+ new MutationObserver(updateDashboard).observe(
+  $("onlinePendingCount"),
+  {
+   childList:true,
+   characterData:true,
+   subtree:true
+  }
+ );
+
+ new MutationObserver(updateDashboard).observe(
+  $("sessionStatus"),
+  {
+   childList:true,
+   characterData:true,
+   subtree:true
+  }
+ );
+
+ $("onlineFilter").addEventListener(
+  "change",
+  updateDashboard
+ );
+
+ updateDashboard();
+ showPage("home");
+})();
+</script>
+
 </body>
 </html>
