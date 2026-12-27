@@ -1295,97 +1295,6 @@ function openOnlineOrder(orderId){
 
  $("onlineDetailModal").classList.add("show");
 }
-let posAudioCtx = null;
-
-try {
- window.posOrderSoundEnabled =
-  localStorage.getItem("pos_order_sound") !== "off";
-} catch (e) {
- window.posOrderSoundEnabled = true;
- console.log("Sound settings unavailable");
-}
-
-function updateSoundButton() {
- const btn = document.getElementById("soundToggle");
- if (!btn) return;
-
- btn.textContent = window.posOrderSoundEnabled !== false
-  ? "Sound On"
-  : "Sound Off";
-
- btn.style.setProperty("background", window.posOrderSoundEnabled !== false ? "#168456" : "#f1f1f1", "important");
-
- btn.style.setProperty("color", window.posOrderSoundEnabled !== false ? "#ffffff" : "#777777", "important");
- btn.style.setProperty("border", window.posOrderSoundEnabled !== false ? "1px solid #168456" : "1px solid #ddd", "important");
- }
-
-let pendingPosSoundUntil=0;
-let posAudioResumePromise=null;
-
-function toggleOrderSound(){
- window.posOrderSoundEnabled=window.posOrderSoundEnabled===false;
- try{localStorage.setItem("pos_order_sound",window.posOrderSoundEnabled?"on":"off");}catch(e){}
- if(window.posOrderSoundEnabled)testPosSound();else pendingPosSoundUntil=0;
- updateSoundButton();
-}
-updateSoundButton();
-
-async function unlockPosAudio(){
- try{
-  const AudioCtor=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtor)return false;
-  if(!posAudioCtx||posAudioCtx.state==="closed")posAudioCtx=new AudioCtor();
-  if(posAudioCtx.state!=="running"){
-   if(!posAudioResumePromise)posAudioResumePromise=posAudioCtx.resume().catch(e=>console.warn("POS audio unlock failed:",e)).finally(()=>{posAudioResumePromise=null;});
-   await posAudioResumePromise;
-  }
-  if(posAudioCtx.state!=="running")return false;
-  if(pendingPosSoundUntil){
-   const recent=Date.now()<pendingPosSoundUntil;
-   pendingPosSoundUntil=0;
-   if(recent)playNewOrderSound();
-  }
-  return true;
- }catch(e){console.warn("POS audio unavailable:",e);return false;}
-}
-document.addEventListener("pointerdown",unlockPosAudio,{passive:true});
-document.addEventListener("keydown",unlockPosAudio);
-document.addEventListener("touchstart",unlockPosAudio,{passive:true});
-document.addEventListener("visibilitychange",()=>{
- if(!document.hidden)unlockPosAudio();
-});
-
-async function testPosSound(){
- if(window.posOrderSoundEnabled===false){notice("I-on muna ang Sound On.","error");return;}
- pendingPosSoundUntil=0;
- const ready=await unlockPosAudio();
- if(ready&&playNewOrderSound())notice("Test sound played. Lakasan ang volume ng device.","success");
- else notice("Hindi ma-play ang sound. I-tap muli ang Test Sound at i-check ang device volume.","error");
-}
-function playNewOrderSound(){
- if(window.posOrderSoundEnabled===false)return false;
- try{
-  if(!posAudioCtx||posAudioCtx.state!=="running"){
-   pendingPosSoundUntil=Date.now()+60000;
-   unlockPosAudio();
-   return false;
-  }
-  pendingPosSoundUntil=0;
-  const now=posAudioCtx.currentTime+0.02;
-  function beep(freq,start,duration){
-   const oscillator=posAudioCtx.createOscillator(),gain=posAudioCtx.createGain();
-   oscillator.type="sine";oscillator.frequency.value=freq;
-   gain.gain.setValueAtTime(0,start);
-   gain.gain.linearRampToValueAtTime(0.5,start+0.03);
-   gain.gain.setValueAtTime(0.5,start+duration-0.05);
-   gain.gain.linearRampToValueAtTime(0,start+duration);
-   oscillator.connect(gain);gain.connect(posAudioCtx.destination);
-   oscillator.start(start);oscillator.stop(start+duration);
-  }
-  beep(880,now,0.20);beep(1100,now+0.25,0.25);beep(880,now+0.65,0.20);beep(1100,now+0.90,0.30);
-  return true;
- }catch(e){console.warn("Sound alert error",e);return false;}
-}
 
 async function loadOnlineOrders(options={}){
  if(onlineLoading){onlineReloadRequested=true;return;}
@@ -1439,8 +1348,6 @@ async function loadOnlineOrders(options={}){
 
 
 if(justCancelled.length){
- playNewOrderSound();
-
  justCancelled.forEach(order=>{
   const number = orderNumber(order.id);
   const customer = order.customer_name || "Guest";
@@ -1456,7 +1363,7 @@ if(justCancelled.length){
 }
 
 
-  if(pendingNew.some(o=>!firstLoad||onlineRealtimeNewIds.has(o.id))){  playNewOrderSound();
+  if(pendingNew.some(o=>!firstLoad||onlineRealtimeNewIds.has(o.id))){
    notice(pendingNew.length+" new online order(s) received!","success");
 document.title=pendingNew.length+" NEW ORDER - Canteen Hub POS";
   }
@@ -2031,7 +1938,6 @@ async function init(){
  const allowed=await checkAccess();
  if(!allowed)return;
 
- unlockPosAudio();
  setupOnlineRealtime();
  await Promise.all([
   loadCategories(),
@@ -2072,21 +1978,6 @@ init();
  Enable Notifications
 </button>
 
-<button id="soundToggle"
-onclick="toggleOrderSound()"
-style="
-width:100%;
-margin-top:8px;
-padding:14px;
-border:none;
-border-radius:10px;
-cursor:pointer;
-font-weight:700;
-">
-🔔 Sound On
-</button>
-<button type="button" onclick="testPosSound()" style="width:100%;margin-top:8px;padding:10px;border:1px solid #168456;border-radius:10px;background:white;color:#168456;font-weight:700;cursor:pointer">Test Sound</button>
-
   <p id="pushStatus" style="
     font-size:12px;
     color:#78877f;
@@ -2099,7 +1990,6 @@ font-weight:700;
 const pushButton = document.getElementById("enablePush");
 const pushStatus = document.getElementById("pushStatus");
 
-updateSoundButton();
 const POS_VAPID_PUBLIC_KEY =
   "BESaBHYCOaddImuVqBZ8psoE4GCkZTxT0mIHcmhGyQBrYeNmqy2qx9WlILI6XmeTGlNhpt4STKA5xvFpqVrRit8";
 
