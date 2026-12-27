@@ -1001,27 +1001,31 @@ function renderCategories(){
 }
 
 async function loadMenu(){
- $("menuGrid").innerHTML='<div class="empty">Loading menu...</div>';
+ try{
+  $("menuGrid").innerHTML='<div class="empty">Loading menu...</div>';
 
- const {data,error}=await db.from("menu_items")
-  .select("*")
-  .eq("available",true)
-  .order("name");
+  const {data,error}=await db.from("menu_items")
+   .select("*")
+   .eq("available",true)
+   .order("name");
 
- if(error){
-  $("menuGrid").innerHTML='<div class="empty">Could not load menu.</div>';
-  notice("Menu error: "+error.message,"error");
-  return;
+  if(error)throw error;
+
+  menu=(data||[]).map(x=>({
+   ...x,
+   image_url:x.image_url||x.image||"",
+   stock_qty:x.stock_qty??x.stock_quantity??x.stock??0,
+   category:x.category||x.category_name||""
+  }));
+
+  renderMenu();
+
+ }catch(error){
+  console.error("MENU ERROR:",error);
+
+  $("menuGrid").innerHTML=
+   '<div class="empty">Menu error: '+esc(error.message||error)+'</div>';
  }
-
- menu=(data||[]).map(x=>({
-  ...x,
-  image_url:x.image_url||x.image||"",
-  stock_qty:x.stock_qty??x.stock_quantity??x.stock??0,
-  category:x.category||x.category_name||""
- }));
-
- renderMenu();
 }
 
 function renderMenu(){
