@@ -1215,7 +1215,7 @@ $("menuForm").addEventListener("submit",async event=>{
   button.textContent = "Saving...";
 
   try{
-    let image = $("itemImage").value || null;
+    let image = $("itemImage").value.trim();
     if(selectedMenuImage) image = await uploadMenuImage(selectedMenuImage);
 
     const payload = {
@@ -1224,13 +1224,15 @@ $("menuForm").addEventListener("submit",async event=>{
       category:$("itemCategory").value,
       description:$("itemDescription").value.trim(),
       price:Number($("itemPrice").value),
-      image_url: image,
       available:$("itemAvailable").checked,
       track_stock:$("itemTrackStock").checked,
       stock_qty:Number($("itemStock").value || 0)
     };
 
     const id = $("itemId").value;
+    if(selectedMenuImage || image){
+  payload.image_url = image;
+}
     let result;
 
     if(id){
