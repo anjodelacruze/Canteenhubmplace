@@ -1296,12 +1296,12 @@ function openOnlineOrder(orderId){
  $("onlineDetailModal").classList.add("show");
 }
 let posAudioCtx = null;
-let orderSoundEnabled = true;
 
 try {
- orderSoundEnabled =
+ window.posOrderSoundEnabled =
   localStorage.getItem("pos_order_sound") !== "off";
 } catch (e) {
+ window.posOrderSoundEnabled = true;
  console.log("Sound settings unavailable");
 }
 
@@ -1309,23 +1309,23 @@ function updateSoundButton() {
  const btn = document.getElementById("soundToggle");
  if (!btn) return;
 
- btn.textContent = orderSoundEnabled
+ btn.textContent = window.posOrderSoundEnabled !== false
   ? "Sound On"
   : "Sound Off";
 
- btn.style.setProperty("background", orderSoundEnabled ? "#168456" : "#f1f1f1", "important");
+ btn.style.setProperty("background", window.posOrderSoundEnabled !== false ? "#168456" : "#f1f1f1", "important");
 
- btn.style.setProperty("color", orderSoundEnabled ? "#ffffff" : "#777777", "important");
- btn.style.setProperty("border", orderSoundEnabled ? "1px solid #168456" : "1px solid #ddd", "important");
+ btn.style.setProperty("color", window.posOrderSoundEnabled !== false ? "#ffffff" : "#777777", "important");
+ btn.style.setProperty("border", window.posOrderSoundEnabled !== false ? "1px solid #168456" : "1px solid #ddd", "important");
  }
 
 let pendingPosSoundUntil=0;
 let posAudioResumePromise=null;
 
 function toggleOrderSound(){
- orderSoundEnabled=!orderSoundEnabled;
- try{localStorage.setItem("pos_order_sound",orderSoundEnabled?"on":"off");}catch(e){}
- if(orderSoundEnabled)testPosSound();else pendingPosSoundUntil=0;
+ window.posOrderSoundEnabled=window.posOrderSoundEnabled===false;
+ try{localStorage.setItem("pos_order_sound",window.posOrderSoundEnabled?"on":"off");}catch(e){}
+ if(window.posOrderSoundEnabled)testPosSound();else pendingPosSoundUntil=0;
  updateSoundButton();
 }
 updateSoundButton();
@@ -1350,19 +1350,24 @@ async function unlockPosAudio(){
 }
 document.addEventListener("pointerdown",unlockPosAudio,{passive:true});
 document.addEventListener("keydown",unlockPosAudio);
+document.addEventListener("touchstart",unlockPosAudio,{passive:true});
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)unlockPosAudio();
+});
 
 async function testPosSound(){
- if(!orderSoundEnabled){notice("I-on muna ang Sound On.","error");return;}
+ if(window.posOrderSoundEnabled===false){notice("I-on muna ang Sound On.","error");return;}
  pendingPosSoundUntil=0;
  const ready=await unlockPosAudio();
  if(ready&&playNewOrderSound())notice("Test sound played. Lakasan ang volume ng device.","success");
  else notice("Hindi ma-play ang sound. I-tap muli ang Test Sound at i-check ang device volume.","error");
 }
 function playNewOrderSound(){
- if(!orderSoundEnabled)return false;
+ if(window.posOrderSoundEnabled===false)return false;
  try{
   if(!posAudioCtx||posAudioCtx.state!=="running"){
    pendingPosSoundUntil=Date.now()+60000;
+   unlockPosAudio();
    return false;
   }
   pendingPosSoundUntil=0;
@@ -2026,6 +2031,7 @@ async function init(){
  const allowed=await checkAccess();
  if(!allowed)return;
 
+ unlockPosAudio();
  setupOnlineRealtime();
  await Promise.all([
   loadCategories(),
