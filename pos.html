@@ -952,7 +952,6 @@ async function checkAccess(){
   location.replace(role==="admin"?"admin.html":role==="manager"?"manager.html":"login.html");
   return false;
  }
- $("staffLabel").textContent=role.toUpperCase();
  return true;
 }
 
