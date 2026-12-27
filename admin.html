@@ -1004,8 +1004,8 @@ function renderMenu(){
   tbody.innerHTML = filtered.map(item=>`
     <tr>
       <td>
-        ${item.image
-          ? `<img class="food-thumb" src="${safe(item.image)}" alt="">`
+        ${item.image_url
+          ? `<img class="food-thumb" src="${safe(item.image_url)}" alt="">`
           : `<div class="food-thumb" style="display:grid;place-items:center">🍽️</div>`
         }
       </td>
@@ -1159,13 +1159,13 @@ async function editMenu(id){
   $("itemAvailable").checked = item.available!==false;
   $("itemTrackStock").checked = !!item.track_stock;
   $("itemStock").value = item.stock_qty || 0;
-  $("itemImage").value = item.image || "";
+  $("itemImage").value = item.image_url || "";
 
   populateCategorySelect();
   $("itemCategory").value = item.category || "";
 
-  if(item.image){
-    $("itemImagePreview").src = item.image;
+  if(item.image_url){
+    $("itemImagePreview").src = item.image_url;
     $("itemImagePreview").style.display = "block";
   }else{
     $("itemImagePreview").style.display = "none";
@@ -1234,7 +1234,7 @@ $("menuForm").addEventListener("submit",async event=>{
     let result;
 
     if(id){
-      result = await db.from("menu_items").update(payload).eq("id",id);
+      result = await db.from("menu_items")   .update(payload)   .eq("id",id)   .select("id")   .single();
     }else{
       result = await db.from("menu_items").insert(payload);
     }
