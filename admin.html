@@ -275,7 +275,17 @@ h1{font-size:21px}
 </div>
 <div class="panel">
 <div class="panel-head"><div><h3>Recent Orders</h3><p>Latest customer and POS transactions</p></div><button class="btn secondary" onclick="showPage('orders')">View all</button></div>
-<div class="table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>SOURCE</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody id="recentOrders"><tr><td colspan="5" class="empty">Loading orders...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr>
+  <th>ORDER ID</th>
+  <th>CUSTOMER</th>
+  <th>PHONE</th>
+  <th>SOURCE</th>
+  <th>PAYMENT</th>
+  <th>TOTAL</th>
+  <th>STATUS</th>
+  <th>CANCELLATION REASON</th>
+  <th>UPDATE</th>
+</tr></thead><tbody id="recentOrders"><tr><td colspan="5" class="empty">Loading orders...</td></tr></tbody></table></div>
 </div>
 </section>
 
@@ -854,7 +864,7 @@ async function loadDashboard(){
 
 /* CUSTOMER ORDERS */
 async function loadOrders(){
-  showTableSkeleton("ordersTable",8,6);
+  showTableSkeleton("ordersTable",9,6);
 
   const {data,error} = await db.from("orders")
     .select("*")
@@ -864,7 +874,7 @@ async function loadOrders(){
   if(error){
     console.error(error);
     notice("Unable to load customer orders.",true);
-    $("ordersTable").innerHTML = `<tr><td colspan="8" class="empty">Unable to load orders.</td></tr>`;
+    $("ordersTable").innerHTML = `<tr><td colspan="9" class="empty">Unable to load orders.</td></tr>`;
     return;
   }
 
@@ -894,6 +904,7 @@ function renderRecent(){
   `).join("");
 }
 
+
 function renderOrders(){
   const tbody = $("ordersTable");
   if(!tbody) return;
@@ -912,7 +923,7 @@ function renderOrders(){
   });
 
   if(!filtered.length){
-    tbody.innerHTML = `<tr><td colspan="8" class="empty">No matching orders found.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty">No matching orders found.</td></tr>`;
     return;
   }
 
@@ -925,6 +936,18 @@ function renderOrders(){
       <td>${safe(orderPayment(order))}</td>
       <td>${money(orderTotal(order))}</td>
       <td><span class="status ${statusClass(order.status)}">${safe(order.status)}</span></td>
+      <td>
+        ${order.status==="Cancelled" ? `
+          <div style="font-weight:600;color:#b42318;white-space:normal;min-width:180px">
+            ${safe(order.cancellation_reason || "No reason provided")}
+          </div>
+          ${order.cancelled_at ? `
+            <small style="display:block;color:#777;margin-top:4px">
+              ${safe(new Date(order.cancelled_at).toLocaleString())}
+            </small>
+          ` : ""}
+        ` : '<span style="color:#999">—</span>'}
+      </td>
       <td>
         <select class="staff-role-select"
           onchange="updateOrder('${safe(order.id)}',this.value)">
