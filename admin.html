@@ -1003,12 +1003,9 @@ async function updateOrder(id,status){
   notice("Order status updated to "+status+".");
   await loadOrders();
   await loadDashboard();
-}
+  }
 
-notice("Order status updated to "+status+".");
-  await loadOrders();
-  await loadDashboard();
-}
+  
 
 /* MENU MANAGEMENT */
 async function loadMenu(){
