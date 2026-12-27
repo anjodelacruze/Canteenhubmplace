@@ -283,7 +283,6 @@ h1{font-size:21px}
   <th>PAYMENT</th>
   <th>TOTAL</th>
   <th>STATUS</th>
-  <th>CANCELLATION REASON</th>
   <th>UPDATE</th>
 </tr></thead><tbody id="recentOrders"><tr><td colspan="5" class="empty">Loading orders...</td></tr></tbody></table></div>
 </div>
@@ -296,7 +295,7 @@ h1{font-size:21px}
 <input id="orderSearch" placeholder="Search customer or order ID...">
 <select id="orderFilter"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Preparing</option><option>Ready</option><option>Completed</option><option>Cancelled</option></select>
 </div>
-<div class="table-wrap"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>PHONE</th><th>SOURCE</th><th>PAYMENT</th><th>TOTAL</th><th>STATUS</th><th>CANCELLATION REASON</th><th>UPDATE</th></tr></thead><tbody id="ordersTable"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>PHONE</th><th>SOURCE</th><th>PAYMENT</th><th>TOTAL</th><th>STATUS</th><th>CANCELLATION REASON</th><th>UPDATE</th></tr></thead><tbody id="ordersTable"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody></table></div>
 </div>
 </section>
 
@@ -314,7 +313,7 @@ h1{font-size:21px}
 <div class="panel">
 <div class="panel-head"><div><h3>Menu Items</h3><p>Add, edit, disable or permanently delete menu items.</p></div></div>
 <div class="toolbar"><input id="menuSearch" placeholder="Search menu item..."><select id="canteenFilter"><option value="">All canteens</option><option>Canteen 1</option><option>Canteen 2</option></select></div>
-<div class="table-wrap"><table><thead><tr><th>PHOTO</th><th>ITEM</th><th>CANTEEN</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th>AVAILABILITY</th><th>ACTIONS</th></tr></thead><tbody id="menuTable"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>PHOTO</th><th>ITEM</th><th>CANTEEN</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th>AVAILABILITY</th><th>ACTIONS</th></tr></thead><tbody id="menuTable"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody></table></div>
 </div>
 </section>
 
@@ -1005,7 +1004,7 @@ async function updateOrder(id,status){
   await loadDashboard();
   }
 
-  
+
 
 /* MENU MANAGEMENT */
 async function loadMenu(){
