@@ -83,6 +83,22 @@ async function expectObjectBytes(path, expectedBytes, description) {
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), expectedBytes, description);
 }
 
+async function expectAuthenticatedUser(role, token) {
+  const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: headers(token),
+  });
+  await expectAllowed(response, `${role} test account authentication`);
+  const user = await response.json();
+  assert.match(
+    user.id,
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+  );
+}
+
+for (const [role, token] of Object.entries(tokens)) {
+  await expectAuthenticatedUser(role, token);
+}
+
 const adminToken = tokens.admin;
 const seedPath = `${prefix}-seed.jpg`;
 const adminContents = Buffer.from("admin overwrite");

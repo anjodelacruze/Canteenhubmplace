@@ -30,7 +30,7 @@ DECLARE
   role_name text;
   role_is_set boolean;
 BEGIN
-  IF auth.role() IS DISTINCT FROM 'authenticated' THEN
+  IF auth.uid() IS NULL THEN
     RETURN false;
   END IF;
 
@@ -41,13 +41,20 @@ BEGIN
 
   IF role_is_set THEN
     EXECUTE
-      'SELECT pg_catalog.to_jsonb(role_row) ' ||
-      'FROM public.pos_my_role() AS role_row LIMIT 1'
+      'SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(role_row)) ' ||
+      'FROM public.pos_my_role() AS role_row'
     INTO role_value;
   ELSE
     EXECUTE
       'SELECT pg_catalog.to_jsonb(public.pos_my_role())'
     INTO role_value;
+  END IF;
+
+  IF jsonb_typeof(role_value) = 'array' THEN
+    IF jsonb_array_length(role_value) <> 1 THEN
+      RETURN false;
+    END IF;
+    role_value := role_value -> 0;
   END IF;
 
   CASE jsonb_typeof(role_value)
@@ -59,16 +66,6 @@ BEGIN
         role_value ->> 'pos_my_role',
         role_value ->> 'my_role'
       );
-    WHEN 'array' THEN
-      IF jsonb_typeof(role_value -> 0) = 'string' THEN
-        role_name := role_value ->> 0;
-      ELSE
-        role_name := coalesce(
-          role_value -> 0 ->> 'role',
-          role_value -> 0 ->> 'pos_my_role',
-          role_value -> 0 ->> 'my_role'
-        );
-      END IF;
     ELSE
       role_name := NULL;
   END CASE;
@@ -153,7 +150,7 @@ WITH CHECK (
   CASE
     WHEN bucket_id = 'menu-images' THEN
       name LIKE 'menu/%'
-      AND auth.role() = 'authenticated'
+      AND auth.uid() IS NOT NULL
       AND public.canteen_menu_images_is_admin()
     ELSE true
   END
@@ -168,7 +165,7 @@ USING (
   CASE
     WHEN bucket_id = 'menu-images' THEN
       name LIKE 'menu/%'
-      AND auth.role() = 'authenticated'
+      AND auth.uid() IS NOT NULL
       AND public.canteen_menu_images_is_admin()
     ELSE true
   END
@@ -177,7 +174,7 @@ WITH CHECK (
   CASE
     WHEN bucket_id = 'menu-images' THEN
       name LIKE 'menu/%'
-      AND auth.role() = 'authenticated'
+      AND auth.uid() IS NOT NULL
       AND public.canteen_menu_images_is_admin()
     ELSE true
   END
@@ -192,7 +189,7 @@ USING (
   CASE
     WHEN bucket_id = 'menu-images' THEN
       name LIKE 'menu/%'
-      AND auth.role() = 'authenticated'
+      AND auth.uid() IS NOT NULL
       AND public.canteen_menu_images_is_admin()
     ELSE true
   END
