@@ -1245,18 +1245,44 @@ $("itemImageFile").addEventListener("change",event=>{
 });
 
 async function uploadMenuImage(file){
-  const extension = file.name.split(".").pop().toLowerCase();
-  const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
-  const path = `menu/${fileName}`;
+ const allowedTypes = {
+ "image/jpeg": "jpg",
+ "image/png": "png",
+ "image/webp": "webp",
+ "image/gif": "gif"
+ };
 
-  const {error} = await db.storage.from("menu-images").upload(path,file,{
-    cacheControl:"3600",upsert:false
-  });
+ if(!(file instanceof File)){
+ throw new Error("Invalid file.");
+ }
 
-  if(error) throw error;
+ if(!allowedTypes[file.type]){
+ throw new Error("Only JPG, PNG, WebP and GIF images are allowed.");
+ }
 
-  const {data} = db.storage.from("menu-images").getPublicUrl(path);
-  return data.publicUrl;
+ if(file.size === 0 || file.size > 5 * 1024 * 1024){
+ throw new Error("Image must be between 1 byte and 5 MB.");
+ }
+
+ const extension = allowedTypes[file.type];
+ const fileName = `${crypto.randomUUID()}.${extension}`;
+ const path = `menu/${fileName}`;
+
+ const {error} = await db.storage
+ .from("menu-images")
+ .upload(path, file, {
+  cacheControl: "3600",
+  contentType: file.type,
+  upsert: false
+ });
+
+ if(error) throw error;
+
+ const {data} = db.storage
+ .from("menu-images")
+ .getPublicUrl(path);
+
+ return data.publicUrl;
 }
 
 $("menuForm").addEventListener("submit",async event=>{
