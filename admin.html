@@ -1224,7 +1224,7 @@ $("menuForm").addEventListener("submit",async event=>{
       category:$("itemCategory").value,
       description:$("itemDescription").value.trim(),
       price:Number($("itemPrice").value),
-      image,
+      image_url: image,
       available:$("itemAvailable").checked,
       track_stock:$("itemTrackStock").checked,
       stock_qty:Number($("itemStock").value || 0)
