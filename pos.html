@@ -765,7 +765,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
   <div class="online-head">
    <button type="button" class="online-toggle" id="onlineToggle"
     aria-expanded="false" aria-controls="onlineCollapse">
-    <span class="online-icon">🛍️</span>
+    <span class="online-icon">  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">   <path d="M5 8h14l1 13H4L5 8z"/>   <path d="M9 9V6a3 3 0 0 1 6 0v3"/>  </svg> </span>
     <span class="online-title">
      <h2>Online Orders</h2>
      <p id="onlineSubtitle">Tap to view and manage customer orders</p>
@@ -825,8 +825,22 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:10px}
     <input class="full" id="customerName" value="Walk-in Customer">
     <label class="field-label">PAYMENT METHOD</label>
     <div class="payment-options">
-     <button class="pay-option active" data-payment="Cash">💵 Cash</button>
-     <button class="pay-option" data-payment="GCash">📱 GCash</button>
+     <button class="pay-option active" data-payment="Cash">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+  <rect x="2" y="5" width="20" height="14" rx="2"/>
+  <circle cx="12" cy="12" r="3"/>
+  <path d="M6 9h.01M18 15h.01"/>
+ </svg>
+ Cash
+</button>
+
+<button class="pay-option" data-payment="GCash">
+ <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+  <rect x="7" y="2" width="10" height="20" rx="2"/>
+  <path d="M11 18h2"/>
+ </svg>
+ GCash
+</button>
     </div>
     <div id="cashFields">
      <label class="field-label" for="cashReceived">CASH RECEIVED</label>
@@ -1031,7 +1045,7 @@ function renderMenu(){
   const soldOut=stockTracked&&stock<=0;
   const image=x.image_url
    ? `<img src="${esc(x.image_url)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`
-   : '<div class="item-placeholder">🍽️</div>';
+   : `<div class="item-placeholder">  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">   <path d="M3 3h18v18H3z"/>   <circle cx="8.5" cy="8.5" r="1.5"/>   <path d="m21 15-5-5L5 21"/>  </svg> </div>`;
 
   return `<article class="item" style="animation-delay:${Math.min(index*35,350)}ms">
    <div class="item-img">${image}</div>
@@ -1254,7 +1268,7 @@ function openOnlineOrder(orderId){
 
   <div class="online-items">${itemHTML}</div>
 
-  ${order.notes?`<div class="online-note">📝 Customer note: ${esc(order.notes)}</div>`:""}
+  ${order.notes?`<div class="online-note">  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>   <path d="M14 2v6h6M8 13h8M8 17h6"/>  </svg>  Customer note: ${esc(order.notes)} </div>`:""}
   ${order.status==="Cancelled"&&order.cancellation_reason?`
  <div class="online-note" style="color:#b42318;border:1px solid #f3c5c5;background:#fff5f5">
   <strong>Customer Cancellation Reason</strong>
@@ -1291,8 +1305,8 @@ function updateSoundButton() {
  if (!btn) return;
 
  btn.textContent = orderSoundEnabled
-  ? "🔔 Sound On"
-  : "🔕 Sound Off";
+  ? "Sound On"
+  ? "Sound On" : "Sound Off";
 
  btn.style.setProperty("background", orderSoundEnabled ? "#168456" : "#f1f1f1", "important");
 
@@ -1442,8 +1456,8 @@ if(justCancelled.length){
 
 
   if(!firstLoad&&pendingNew.length){  playNewOrderSound();
-   notice("🔔 "+pendingNew.length+" new online order(s) received!","success");
-   document.title="🔔 "+pendingNew.length+" NEW ORDER - Canteen Hub POS";
+   notice(pendingNew.length+" new online order(s) received!","success");
+document.title=pendingNew.length+" NEW ORDER - Canteen Hub POS";
   }
 
   orders.forEach(o=>seenOnlineOrderIds.add(o.id));
@@ -2051,7 +2065,7 @@ init();
  color:white;
  font-weight:700;
 ">
- 🔔 Enable Notifications
+ Enable Notifications
 </button>
 
 <button id="soundToggle"
@@ -2118,7 +2132,7 @@ async function preparePush() {
 
     if (Notification.permission === "granted") {
       pushButton.textContent =
-        "🔔 Finish Notification Setup";
+        "Finish Notification Setup";
     }
 
     pushStatus.textContent =
@@ -2509,28 +2523,28 @@ body[data-pos-page="history"] .online-list{
 
  <nav class="pos-nav">
   <button data-pos-nav="home" class="active">
-   <span>🏠</span> Home
+   <span></span> Home
   </button>
 
   <button data-pos-nav="cashier">
-   <span>🛒</span> Cashier POS
+   <span></span> Cashier POS
   </button>
 
   <button data-pos-nav="online">
-   <span>📦</span> Online Orders
+   <span></span> Online Orders
    <span class="pos-nav-badge" id="posNavCount">0</span>
   </button>
 
   <button data-pos-nav="history">
-   <span>📋</span> Order History
+   <span></span> Order History
   </button>
 
   <button id="posRegisterNav">
    <span>💰</span> Cash Register
   </button>
-
+ 
   <button id="posLogoutNav">
-   <span>🚪</span> Logout
+   <span></span> Logout
   </button>
  </nav>
 </aside>
