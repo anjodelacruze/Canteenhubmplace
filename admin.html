@@ -949,13 +949,19 @@ function renderOrders(){
         ` : '<span style="color:#999">—</span>'}
       </td>
       <td>
-        <select class="staff-role-select"
-          onchange="updateOrder('${safe(order.id)}',this.value)">
-          ${["Pending","Confirmed","Preparing","Ready","Completed","Cancelled"].map(status=>`
-            <option value="${status}" ${order.status===status?"selected":""}>${status}</option>
-          `).join("")}
-        </select>
-      </td>
+<select class="staff-role-select"
+  ${order.status==="Cancelled" ? "disabled" : ""}
+  onchange="updateOrder('${safe(order.id)}',this.value)">
+  ${["Pending","Confirmed","Preparing","Ready","Completed","Cancelled"].map(status=>`
+    <option value="${status}" ${order.status===status?"selected":""}>${status}</option>
+  `).join("")}
+</select>
+${order.status==="Cancelled" ? `
+  <small style="display:block;color:#b42318;margin-top:5px">
+    Status Locked
+  </small>
+` : ""}
+        </td>
     </tr>
   `).join("");
 }
@@ -963,8 +969,23 @@ function renderOrders(){
 $("orderSearch").addEventListener("input",renderOrders);
 $("orderFilter").addEventListener("change",renderOrders);
 
+
 async function updateOrder(id,status){
-  const {error} = await db.from("orders").update({status}).eq("id",id);
+  const existingOrder = allOrders.find(
+    order => String(order.id) === String(id)
+  );
+
+  if(!existingOrder || existingOrder.status === "Cancelled"){
+    notice("Cancelled orders are permanently locked.",true);
+    await loadOrders();
+    return;
+  }
+
+  const {data,error} = await db.from("orders")
+    .update({status})
+    .eq("id",id)
+    .neq("status","Cancelled")
+    .select("id");
 
   if(error){
     console.error(error);
@@ -973,7 +994,18 @@ async function updateOrder(id,status){
     return;
   }
 
+  if(!data || data.length === 0){
+    notice("This order is cancelled and locked.",true);
+    await loadOrders();
+    return;
+  }
+
   notice("Order status updated to "+status+".");
+  await loadOrders();
+  await loadDashboard();
+}
+
+notice("Order status updated to "+status+".");
   await loadOrders();
   await loadDashboard();
 }
@@ -1334,8 +1366,10 @@ function renderStaff(){
       <tr>
         <td>${safe(email)}</td>
         <td>
-          <select class="staff-role-select" onchange="changeStaffRole('${safe(id)}',this.value)">
-            <option value="cashier" ${role==="cashier"?"selected":""}>Cashier</option>
+<select class="staff-role-select"
+  ${order.status==="Cancelled" ? "disabled" : ""}
+  onchange="updateOrder('${safe(order.id)}',this.value)">
+          <option value="cashier" ${role==="cashier"?"selected":""}>Cashier</option>
             <option value="manager" ${role==="manager"?"selected":""}>Manager</option>
             <option value="admin" ${role==="admin"?"selected":""}>Admin</option>
           </select>
