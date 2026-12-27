@@ -515,6 +515,7 @@ let allMenu = [];
 let allStaff = [];
 let allCategories = [];
 let selectedMenuImage = null;
+let adminMenuChannel = null;
 
 let salesTrendChart = null;
 let bestSellerChart = null;
@@ -2197,6 +2198,22 @@ $("logoutBtn").addEventListener("click",async()=>{
   location.href = "login.html";
 });
 
+
+/* REALTIME MENU UPDATES */
+function setupAdminMenuRealtime(){
+  if(adminMenuChannel) db.removeChannel(adminMenuChannel);
+
+  adminMenuChannel = db.channel("admin-menu-items-live")
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "menu_items"
+    }, async () => {
+      await loadMenu();
+    })
+    .subscribe();
+}
+
 /* INITIALIZATION */
 async function initializeAdmin(){
   const allowed = await requireAdmin();
@@ -2211,6 +2228,7 @@ async function initializeAdmin(){
   updateSchedulePreview();
 
   await loadDashboard();
+  setupAdminMenuRealtime();
 
   console.log("Canteen Hub Admin Dashboard initialized.");
 }
