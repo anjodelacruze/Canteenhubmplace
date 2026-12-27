@@ -58,6 +58,19 @@ async function remove(token, paths) {
   });
 }
 
+async function uploadViaFunction(token) {
+  const form = new FormData();
+  form.append(
+    "file",
+    new File([imageBytes], "image.jpg", { type: "image/jpeg" }),
+  );
+  return fetch(`${supabaseUrl}/functions/v1/upload-menu-image`, {
+    method: "POST",
+    headers: headers(token),
+    body: form,
+  });
+}
+
 async function expectDenied(response, description) {
   assert.equal(response.ok, false, `${description} unexpectedly succeeded`);
 }
@@ -110,6 +123,14 @@ try {
     "admin upload",
   );
 
+  const functionUpload = await uploadViaFunction(adminToken);
+  await expectAllowed(functionUpload, "admin Edge Function upload");
+  const functionResult = await functionUpload.json();
+  if (typeof functionResult.path === "string") {
+    createdPaths.add(functionResult.path);
+  }
+  assert.match(functionResult.path, /^menu\/[0-9a-f-]+\.jpg$/i);
+
   const publicRead = await fetch(
     `${api}/object/public/${bucket}/${seedPath}`,
     { headers: { apikey: anonKey } },
@@ -131,6 +152,13 @@ try {
   for (const [role, token] of Object.entries(tokens)) {
     if (role === "admin") continue;
 
+    const functionAttempt = await uploadViaFunction(token);
+    if (functionAttempt.ok) {
+      const result = await functionAttempt.json();
+      if (typeof result.path === "string") createdPaths.add(result.path);
+    }
+    await expectDenied(functionAttempt, `${role} Edge Function upload`);
+
     const newPath = `${prefix}-${role}.jpg`;
     createdPaths.add(newPath);
     await upload(token, newPath);
@@ -149,6 +177,12 @@ try {
 
   const anonymousPath = `${prefix}-anonymous.jpg`;
   createdPaths.add(anonymousPath);
+  const anonymousFunctionAttempt = await uploadViaFunction(null);
+  if (anonymousFunctionAttempt.ok) {
+    const result = await anonymousFunctionAttempt.json();
+    if (typeof result.path === "string") createdPaths.add(result.path);
+  }
+  await expectDenied(anonymousFunctionAttempt, "anonymous Edge Function upload");
   await upload(null, anonymousPath);
   await expectObjectMissing(anonymousPath, "anonymous upload");
   await upload(null, seedPath, Buffer.from("overwrite"), "image/jpeg", true);
